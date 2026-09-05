@@ -1,9 +1,11 @@
-import { LayoutDashboard, Menu } from 'lucide-react';
+import { LayoutDashboard, Menu, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 
 import { Brand } from '@/components/layout/brand';
 import { Button } from '@/components/ui/button';
+import { LogoutButton } from '@/features/auth/components/logout-button';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import {
   Sheet,
   SheetContent,
@@ -16,9 +18,14 @@ import { cn } from '@/lib/utils';
 
 const navigation = [
   {
-    label: 'Nền tảng W1',
-    href: '/app',
+    label: 'Tổng quan',
+    href: '/app/dashboard',
     icon: LayoutDashboard,
+  },
+  {
+    label: 'Hồ sơ',
+    href: '/app/profile',
+    icon: UserRound,
   },
 ] as const;
 
@@ -56,6 +63,7 @@ function AppNavigation({ onNavigate }: AppNavigationProps) {
 
 export function AppLayout() {
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <div className="bg-muted/35 min-h-screen">
@@ -98,10 +106,13 @@ export function AppLayout() {
           <div className="lg:hidden">
             <Brand compact />
           </div>
-          <div className="ml-auto text-right">
-            <p className="text-sm font-medium">Frontend Foundation</p>
-            <p className="text-muted-foreground text-xs">Review gate W1</p>
+          <div className="ml-auto min-w-0 text-right">
+            <p className="truncate text-sm font-medium">{user?.fullName}</p>
+            <p className="text-muted-foreground truncate text-xs">
+              {user?.email}
+            </p>
           </div>
+          <LogoutButton compact />
         </header>
 
         <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">

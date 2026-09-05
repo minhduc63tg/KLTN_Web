@@ -1,40 +1,64 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 
-import { AppLayout } from '@/components/layout/app-layout';
-import { AuthLayout } from '@/components/layout/auth-layout';
-import { FoundationPage } from '@/pages/app/foundation-page';
-import { AuthPhasePage } from '@/pages/public/auth-phase-page';
+import {
+  AppLayout,
+  AuthLayout,
+  DashboardPage,
+  LoginPage,
+  ProfilePage,
+  RegisterPage,
+} from '@/app/route-components';
+import { ProtectedRoute } from '@/features/auth/routes/protected-route';
+import { PublicOnlyRoute } from '@/features/auth/routes/public-only-route';
 import { NotFoundPage } from '@/pages/public/not-found-page';
 import { RouteErrorPage } from '@/pages/public/route-error-page';
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate replace to="/app" />,
+    element: <Navigate replace to="/app/dashboard" />,
     errorElement: <RouteErrorPage />,
   },
   {
-    path: '/app',
-    element: <AppLayout />,
-    errorElement: <RouteErrorPage />,
+    element: <ProtectedRoute />,
     children: [
       {
-        index: true,
-        element: <FoundationPage />,
+        path: '/app',
+        element: <AppLayout />,
+        errorElement: <RouteErrorPage />,
+        children: [
+          {
+            index: true,
+            element: <Navigate replace to="dashboard" />,
+          },
+          {
+            path: 'dashboard',
+            element: <DashboardPage />,
+          },
+          {
+            path: 'profile',
+            element: <ProfilePage />,
+          },
+        ],
       },
     ],
   },
   {
-    element: <AuthLayout />,
-    errorElement: <RouteErrorPage />,
+    element: <PublicOnlyRoute />,
     children: [
       {
-        path: '/login',
-        element: <AuthPhasePage mode="login" />,
-      },
-      {
-        path: '/register',
-        element: <AuthPhasePage mode="register" />,
+        element: <AuthLayout />,
+        errorElement: <RouteErrorPage />,
+        children: [
+          {
+            path: '/login',
+            element: <LoginPage />,
+          },
+          {
+            path: '/register',
+            element: <RegisterPage />,
+          },
+        ],
       },
     ],
   },

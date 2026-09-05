@@ -1,6 +1,6 @@
 # ContractHub Web Frontend
 
-React web client for the electronic contract management system. The current review gate is **W1 — Frontend Foundation**; domain workflows start in later phases.
+React web client for the electronic contract management system. The current review gate is **W2 — Authentication + Profile**.
 
 ## Requirements
 
@@ -26,9 +26,10 @@ npm.cmd run format
 npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd run build
+npm.cmd test
 ```
 
-## W1 architecture
+## Architecture
 
 - `src/app` owns application providers, the query client, and routing.
 - `src/components/ui` contains shadcn/ui-compatible primitives.
@@ -39,3 +40,13 @@ npm.cmd run build
 - `src/pages` composes route-level screens.
 
 Swagger is served by the backend at `http://localhost:3000/api/v1/docs`.
+
+## W2 scope
+
+- Login and registration using the backend JSON token contract.
+- Session bootstrap through `GET /users/me`.
+- Single-flight refresh-token rotation and automatic request retry.
+- Public, protected, and admin route guards.
+- Profile update, password change, current-session logout, and logout-all.
+
+Changing a password or logging out all sessions clears the local session and requires a new login. Partner and contract workflows are intentionally deferred to later phases.
