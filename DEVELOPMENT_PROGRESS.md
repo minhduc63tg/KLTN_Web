@@ -21,15 +21,15 @@ Trước mỗi phase:
 | W3    | Partners                   | Hoàn tất        |
 | W4    | Contracts                  | Hoàn tất        |
 | W5    | Contract versions          | Hoàn tất        |
-| W6    | Appendices                 | Tiếp theo       |
-| W7    | Signer management          | Chưa triển khai |
+| W6    | Appendices                 | Hoàn tất        |
+| W7    | Signer management          | Tiếp theo       |
 | W8    | Registered signing         | Chưa triển khai |
 | W9    | Guest signing              | Chưa triển khai |
 | W10   | File hashing               | Chưa triển khai |
 | W11   | Admin users                | Chưa triển khai |
 | W12   | UX polish + extended tests | Chưa triển khai |
 
-Review gate hiện tại: **W5 đã hoàn tất; chưa bắt đầu W6**.
+Review gate hiện tại: **W6 đã hoàn tất; chưa bắt đầu W7**.
 
 ## Backend source of truth
 
@@ -78,7 +78,8 @@ src/
 │   ├── auth/            API, context, guards, forms, schemas, types
 │   ├── users/           profile API/form/schema
 │   ├── partners/        API, query keys, CRUD UI, schemas, adapters, types
-│   └── contracts/       contract/version API, query keys, workspace UI, schemas
+│   ├── contracts/       contract/version API, query keys, workspace UI, schemas
+│   └── appendices/      API, query keys, CRUD UI, schemas, adapters, types
 ├── lib/
 │   ├── api/             Axios client, normalized errors, token storage
 │   └── formatters/
@@ -113,6 +114,10 @@ TanStack Query quản lý server state; React Hook Form quản lý form state; U
 /app/contracts/:contractId/versions protected
 /app/contracts/:contractId/versions/new
 /app/contracts/:contractId/versions/:versionId
+/app/contracts/:contractId/appendices
+/app/contracts/:contractId/appendices/new
+/app/contracts/:contractId/appendices/:appendixId
+/app/contracts/:contractId/appendices/:appendixId/edit
 ```
 
 `PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute` đã tồn tại. `AdminRoute` chưa được gắn vào screen vì admin UI thuộc W11.
@@ -221,7 +226,7 @@ Quyết định chính:
 - Contract list có search code/title, filter status/partner và pagination lưu trong URL.
 - Status enum đúng backend: `DRAFT`, `PENDING_SIGNATURE`, `PARTIALLY_SIGNED`, `SIGNED`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `ARCHIVED`.
 - Desktop dùng table, mobile/tablet dùng cards; thao tác edit/delete chỉ hiện cho `DRAFT`.
-- Detail là workspace chính. Hiện chỉ có tab Tổng quan và Phiên bản; Appendices/Signers chưa xuất hiện vì thuộc W6/W7.
+- Detail là workspace chính; các tab được thêm theo phase. Hiện workspace có Tổng quan, Phiên bản và Phụ lục; Signers thuộc W7.
 - Contract code được uppercase khi create và readonly khi edit.
 - Date input giữ semantics `YYYY-MM-DD`, không round-trip qua local timezone.
 - Optional fields bị xoá khi update được map thành `null`; create bỏ qua field rỗng.
@@ -250,42 +255,77 @@ Quyết định chính:
 - Sau create, invalidate version list, contract detail count và contract lists.
 - Error code bổ sung: `CONTRACT_VERSION_ALREADY_EXISTS`, `CONTRACT_VERSION_NOT_FOUND`.
 
+## W6 — Appendices đã hoàn tất
+
+API đã tích hợp:
+
+```text
+POST   /contracts/:contractId/appendices
+GET    /contracts/:contractId/appendices
+GET    /appendices/:id
+PATCH  /appendices/:id
+DELETE /appendices/:id
+```
+
+Appendix list response thực tế:
+
+```ts
+interface PaginatedAppendicesResponse {
+  data: Appendix[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+```
+
+Quyết định chính:
+
+- Thêm tab Phụ lục vào contract workspace và liên kết appendix count từ Overview.
+- Appendix list có search code/title, status filter và pagination lưu trong URL.
+- Status enum đúng backend: `DRAFT`, `PENDING_SIGNATURE`, `SIGNED`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `ARCHIVED`.
+- Desktop dùng table; mobile/tablet dùng cards; có create/detail/edit/delete và external file open action.
+- Create chỉ cho contract `DRAFT`; edit/delete chỉ khi cả contract và appendix đều `DRAFT`. Direct routes cũng kiểm tra authoritative state.
+- Appendix code được uppercase và có thể đổi khi còn editable, đúng DTO hiện tại.
+- `fileUrl` và canonical `fileHash` nằm trực tiếp trên appendix. Không có appendix version type, API, route hoặc history UI.
+- Optional `effectiveDate` được bỏ qua khi create và map thành `null` khi bị xoá lúc update; date giữ semantics `YYYY-MM-DD`.
+- Route appendix detail/edit xác nhận `appendix.contractId` khớp contract trong URL trước khi render.
+- Create/delete invalidate appendix lists, contract detail count và contract lists; update chỉ invalidate appendix list/detail liên quan.
+- Error code đã map: `APPENDIX_NOT_FOUND`, `APPENDIX_CODE_ALREADY_EXISTS`, `APPENDIX_NOT_EDITABLE`, `NO_APPENDIX_CHANGES`, cùng contract ownership/state errors.
+
 ## Quality snapshot
 
-Lần kiểm tra gần nhất sau W5:
+Lần kiểm tra gần nhất sau W6:
 
 ```text
 npm run format      passed
 npm run lint        passed
 npm run typecheck   passed
-npm test            7 files, 19 tests passed
+npm test            10 files, 25 tests passed
 npm run build       passed, no bundle-size warning
 npm audit           0 vulnerabilities
 ```
 
 Live read-only checks đã xác nhận Swagger hoạt động và protected endpoints trả `401 AUTHENTICATION_REQUIRED` khi thiếu token. Không tạo dữ liệu test trong backend.
 
-## Điểm bắt đầu cho W6
+## Điểm bắt đầu cho W7
 
-Mục tiêu W6 theo guide:
+Mục tiêu W7 theo guide:
 
-- Appendix list trong contract workspace.
-- Create appendix.
-- Appendix detail.
-- Edit/delete chỉ khi backend status cho phép.
-- Thêm tab Phụ lục vào contract workspace.
-- Không tạo appendix version UI/type/route.
+- Contract signer list/add/remove/start signing.
+- Appendix signer list/add/remove/start signing.
+- Registered/guest indication chỉ khi backend response thực sự expose.
+- Invitation generation/renewal theo API hiện tại.
+- Không suy luận signer authorization từ account role hoặc email ở frontend.
 
-Trước khi code W6 phải đọc lại ít nhất:
+Trước khi code W7 phải đọc lại ít nhất:
 
 ```text
-../KLTN_25_Backend/src/modules/appendices/contract-appendices.controller.ts
-../KLTN_25_Backend/src/modules/appendices/appendices.controller.ts
-../KLTN_25_Backend/src/modules/appendices/appendices.service.ts
-../KLTN_25_Backend/src/modules/appendices/dto/create-appendix.dto.ts
-../KLTN_25_Backend/src/modules/appendices/dto/update-appendix.dto.ts
-../KLTN_25_Backend/src/modules/appendices/dto/list-appendices-query.dto.ts
-../KLTN_25_Backend/src/modules/appendices/dto/appendix-response.dto.ts
+../KLTN_25_Backend/src/modules/signers/signers.controller.ts
+../KLTN_25_Backend/src/modules/signers/signers.service.ts
+../KLTN_25_Backend/src/modules/signers/dto/create-signer.dto.ts
+../KLTN_25_Backend/src/modules/signers/dto/signer-response.dto.ts
+../KLTN_25_Backend/src/modules/signers/dto/sign-document.dto.ts
 ```
 
-Đồng thời kiểm tra Swagger live vì backend là source of truth. Appendices không có version table; tuyệt đối không triển khai appendix version.
+Đồng thời tìm và đọc các controller contract/appendix signer hoặc signing management nếu chúng nằm trong `signers.controller.ts`, rồi kiểm tra Swagger live. W7 quản lý signer; registered signing queue/action thuộc W8.

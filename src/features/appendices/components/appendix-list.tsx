@@ -1,0 +1,205 @@
+import { CalendarDays, ExternalLink, Eye, Files, Pencil } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { formatDate, formatDateOnly } from '@/lib/formatters/date';
+
+import type { Appendix } from '../types/appendix';
+import { AppendixStatusBadge } from './appendix-status-badge';
+import { DeleteAppendixDialog } from './delete-appendix-dialog';
+
+interface AppendixListProps {
+  appendices: Appendix[];
+  contractId: string;
+  contractIsDraft: boolean;
+}
+
+export function AppendixList({
+  appendices,
+  contractId,
+  contractIsDraft,
+}: AppendixListProps) {
+  return (
+    <>
+      <div className="bg-card hidden overflow-hidden rounded-xl border lg:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Phụ lục</TableHead>
+              <TableHead>Trạng thái</TableHead>
+              <TableHead>Ngày hiệu lực</TableHead>
+              <TableHead>SHA-256</TableHead>
+              <TableHead>Cập nhật</TableHead>
+              <TableHead className="text-right">Thao tác</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {appendices.map((appendix) => {
+              const canChange = contractIsDraft && appendix.status === 'DRAFT';
+              return (
+                <TableRow key={appendix.id}>
+                  <TableCell>
+                    <Link
+                      className="hover:text-primary block max-w-72 hover:underline"
+                      to={`/app/contracts/${contractId}/appendices/${appendix.id}`}
+                    >
+                      <span className="block font-mono text-xs font-semibold">
+                        {appendix.code}
+                      </span>
+                      <span className="mt-1 block truncate font-medium">
+                        {appendix.title}
+                      </span>
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    <AppendixStatusBadge status={appendix.status} />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatDateOnly(appendix.effectiveDate)}
+                  </TableCell>
+                  <TableCell>
+                    <code className="bg-muted block max-w-48 truncate rounded px-2 py-1 text-xs">
+                      {appendix.fileHash}
+                    </code>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatDate(appendix.updatedAt)}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        asChild
+                        aria-label={`Mở file ${appendix.code}`}
+                        size="icon"
+                        variant="ghost"
+                      >
+                        <a
+                          href={appendix.fileUrl}
+                          rel="noreferrer"
+                          target="_blank"
+                        >
+                          <ExternalLink aria-hidden="true" />
+                        </a>
+                      </Button>
+                      <Button
+                        asChild
+                        aria-label={`Xem ${appendix.code}`}
+                        size="icon"
+                        variant="ghost"
+                      >
+                        <Link
+                          to={`/app/contracts/${contractId}/appendices/${appendix.id}`}
+                        >
+                          <Eye aria-hidden="true" />
+                        </Link>
+                      </Button>
+                      {canChange ? (
+                        <>
+                          <Button
+                            asChild
+                            aria-label={`Sửa ${appendix.code}`}
+                            size="icon"
+                            variant="ghost"
+                          >
+                            <Link
+                              to={`/app/contracts/${contractId}/appendices/${appendix.id}/edit`}
+                            >
+                              <Pencil aria-hidden="true" />
+                            </Link>
+                          </Button>
+                          <DeleteAppendixDialog compact appendix={appendix} />
+                        </>
+                      ) : null}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="grid gap-4 lg:hidden">
+        {appendices.map((appendix) => {
+          const canChange = contractIsDraft && appendix.status === 'DRAFT';
+          return (
+            <Card key={appendix.id}>
+              <CardHeader>
+                <div className="flex items-start gap-3">
+                  <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                    <Files aria-hidden="true" className="size-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-semibold">
+                        {appendix.code}
+                      </span>
+                      <AppendixStatusBadge status={appendix.status} />
+                    </div>
+                    <CardTitle className="mt-2 truncate text-base">
+                      {appendix.title}
+                    </CardTitle>
+                    <CardDescription>
+                      Cập nhật {formatDate(appendix.updatedAt)}
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                  <CalendarDays aria-hidden="true" className="size-4" />
+                  Hiệu lực: {formatDateOnly(appendix.effectiveDate)}
+                </p>
+                <code className="bg-muted block truncate rounded p-2 text-xs">
+                  {appendix.fileHash}
+                </code>
+                <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                  <Button asChild size="sm" variant="outline">
+                    <Link
+                      to={`/app/contracts/${contractId}/appendices/${appendix.id}`}
+                    >
+                      Chi tiết
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <a href={appendix.fileUrl} rel="noreferrer" target="_blank">
+                      Mở file
+                      <ExternalLink aria-hidden="true" />
+                    </a>
+                  </Button>
+                  {canChange ? (
+                    <>
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          to={`/app/contracts/${contractId}/appendices/${appendix.id}/edit`}
+                        >
+                          Sửa
+                        </Link>
+                      </Button>
+                      <DeleteAppendixDialog compact appendix={appendix} />
+                    </>
+                  ) : null}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </>
+  );
+}

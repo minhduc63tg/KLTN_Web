@@ -71,6 +71,26 @@ export const ContractVersionDetailPage = lazy(async () => ({
     .ContractVersionDetailPage,
 }));
 
+export const ContractAppendicesPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/contract-appendices-page'))
+    .ContractAppendicesPage,
+}));
+
+export const CreateAppendixPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/create-appendix-page'))
+    .CreateAppendixPage,
+}));
+
+export const AppendixDetailPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/appendix-detail-page'))
+    .AppendixDetailPage,
+}));
+
+export const EditAppendixPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/edit-appendix-page'))
+    .EditAppendixPage,
+}));
+
 export const LoginPage = lazy(async () => ({
   default: (await import('@/pages/public/login-page')).LoginPage,
 }));

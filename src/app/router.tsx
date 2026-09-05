@@ -2,16 +2,20 @@ import { Navigate, createBrowserRouter } from 'react-router-dom';
 
 import {
   AppLayout,
+  AppendixDetailPage,
   AuthLayout,
   ContractDetailPage,
   ContractListPage,
   ContractVersionDetailPage,
   ContractVersionsPage,
+  ContractAppendicesPage,
+  CreateAppendixPage,
   CreateContractPage,
   CreateContractVersionPage,
   CreatePartnerPage,
   DashboardPage,
   EditContractPage,
+  EditAppendixPage,
   EditPartnerPage,
   LoginPage,
   PartnerDetailPage,
@@ -93,6 +97,22 @@ export const router = createBrowserRouter([
           {
             path: 'contracts/:contractId/versions/:versionId',
             element: <ContractVersionDetailPage />,
+          },
+          {
+            path: 'contracts/:contractId/appendices',
+            element: <ContractAppendicesPage />,
+          },
+          {
+            path: 'contracts/:contractId/appendices/new',
+            element: <CreateAppendixPage />,
+          },
+          {
+            path: 'contracts/:contractId/appendices/:appendixId',
+            element: <AppendixDetailPage />,
+          },
+          {
+            path: 'contracts/:contractId/appendices/:appendixId/edit',
+            element: <EditAppendixPage />,
           },
         ],
       },

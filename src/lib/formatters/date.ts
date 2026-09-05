@@ -7,6 +7,10 @@ export function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
 }
 
+export function toDateInputValue(value: string | null): string {
+  return value?.slice(0, 10) ?? '';
+}
+
 export function formatDateOnly(value: string | null): string {
   if (!value) {
     return 'Chưa thiết lập';

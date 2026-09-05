@@ -152,7 +152,10 @@ function ContractDetail({ contractId }: { contractId: string }) {
                 <span className="text-muted-foreground text-sm">Phiên bản</span>
               </span>
             </Link>
-            <div className="bg-muted/60 flex items-center gap-3 rounded-lg p-4">
+            <Link
+              className="bg-muted/60 hover:bg-accent flex items-center gap-3 rounded-lg p-4 transition-colors"
+              to={`/app/contracts/${contract.id}/appendices`}
+            >
               <Files aria-hidden="true" className="text-primary size-5" />
               <span>
                 <span className="block text-2xl font-semibold">
@@ -160,7 +163,7 @@ function ContractDetail({ contractId }: { contractId: string }) {
                 </span>
                 <span className="text-muted-foreground text-sm">Phụ lục</span>
               </span>
-            </div>
+            </Link>
           </CardContent>
         </Card>
       </div>

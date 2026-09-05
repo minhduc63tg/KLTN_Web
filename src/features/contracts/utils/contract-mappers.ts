@@ -1,4 +1,5 @@
 import type { ContractFormValues } from '../schemas/contract-schema';
+import { toDateInputValue } from '@/lib/formatters/date';
 import type { ContractVersionFormValues } from '../schemas/contract-version-schema';
 import type {
   Contract,
@@ -6,10 +7,6 @@ import type {
   UpdateContractPayload,
 } from '../types/contract';
 import type { CreateContractVersionPayload } from '../types/contract-version';
-
-export function toDateInputValue(value: string | null): string {
-  return value?.slice(0, 10) ?? '';
-}
 
 export function toCreateContractPayload(
   values: ContractFormValues,

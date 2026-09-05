@@ -15,12 +15,10 @@ import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractForm } from '@/features/contracts/components/contract-form';
 import type { ContractFormValues } from '@/features/contracts/schemas/contract-schema';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
-import {
-  toDateInputValue,
-  toUpdateContractPayload,
-} from '@/features/contracts/utils/contract-mappers';
+import { toUpdateContractPayload } from '@/features/contracts/utils/contract-mappers';
 import { listPartners } from '@/features/partners/api/partner-api';
 import { partnerKeys } from '@/features/partners/api/partner-keys';
+import { toDateInputValue } from '@/lib/formatters/date';
 
 const partnerParams = { page: 1, limit: 100 } as const;
 
