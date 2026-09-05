@@ -1,6 +1,6 @@
 # ContractHub Web Frontend
 
-React web client for the electronic contract management system. The current review gate is **W2 — Authentication + Profile**.
+React web client for the electronic contract management system. The current review gate is **W3 — Partners**.
 
 ## Requirements
 
@@ -49,4 +49,14 @@ Swagger is served by the backend at `http://localhost:3000/api/v1/docs`.
 - Public, protected, and admin route guards.
 - Profile update, password change, current-session logout, and logout-all.
 
-Changing a password or logging out all sessions clears the local session and requires a new login. Partner and contract workflows are intentionally deferred to later phases.
+Changing a password or logging out all sessions clears the local session and requires a new login. Contract workflows are intentionally deferred to later phases.
+
+## W3 scope
+
+- Owner-scoped partner list with URL-backed search and pagination.
+- Dedicated create, detail, and edit pages.
+- Responsive desktop table and mobile cards.
+- Confirmed partner deletion with precise linked-contract behavior.
+- Query-key scoped cache updates and invalidation.
+
+Contract workflows remain deferred to W4.

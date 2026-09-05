@@ -3,8 +3,12 @@ import { Navigate, createBrowserRouter } from 'react-router-dom';
 import {
   AppLayout,
   AuthLayout,
+  CreatePartnerPage,
   DashboardPage,
+  EditPartnerPage,
   LoginPage,
+  PartnerDetailPage,
+  PartnerListPage,
   ProfilePage,
   RegisterPage,
 } from '@/app/route-components';
@@ -38,6 +42,22 @@ export const router = createBrowserRouter([
           {
             path: 'profile',
             element: <ProfilePage />,
+          },
+          {
+            path: 'partners',
+            element: <PartnerListPage />,
+          },
+          {
+            path: 'partners/new',
+            element: <CreatePartnerPage />,
+          },
+          {
+            path: 'partners/:partnerId',
+            element: <PartnerDetailPage />,
+          },
+          {
+            path: 'partners/:partnerId/edit',
+            element: <EditPartnerPage />,
           },
         ],
       },

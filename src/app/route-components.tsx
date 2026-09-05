@@ -16,6 +16,26 @@ export const ProfilePage = lazy(async () => ({
   default: (await import('@/pages/app/profile-page')).ProfilePage,
 }));
 
+export const PartnerListPage = lazy(async () => ({
+  default: (await import('@/pages/app/partners/partner-list-page'))
+    .PartnerListPage,
+}));
+
+export const CreatePartnerPage = lazy(async () => ({
+  default: (await import('@/pages/app/partners/create-partner-page'))
+    .CreatePartnerPage,
+}));
+
+export const PartnerDetailPage = lazy(async () => ({
+  default: (await import('@/pages/app/partners/partner-detail-page'))
+    .PartnerDetailPage,
+}));
+
+export const EditPartnerPage = lazy(async () => ({
+  default: (await import('@/pages/app/partners/edit-partner-page'))
+    .EditPartnerPage,
+}));
+
 export const LoginPage = lazy(async () => ({
   default: (await import('@/pages/public/login-page')).LoginPage,
 }));

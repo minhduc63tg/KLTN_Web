@@ -1,4 +1,4 @@
-import { LayoutDashboard, Menu, UserRound } from 'lucide-react';
+import { Building2, LayoutDashboard, Menu, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 
@@ -21,6 +21,11 @@ const navigation = [
     label: 'Tổng quan',
     href: '/app/dashboard',
     icon: LayoutDashboard,
+  },
+  {
+    label: 'Đối tác',
+    href: '/app/partners',
+    icon: Building2,
   },
   {
     label: 'Hồ sơ',
