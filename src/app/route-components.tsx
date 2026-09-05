@@ -36,6 +36,41 @@ export const EditPartnerPage = lazy(async () => ({
     .EditPartnerPage,
 }));
 
+export const ContractListPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/contract-list-page'))
+    .ContractListPage,
+}));
+
+export const CreateContractPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/create-contract-page'))
+    .CreateContractPage,
+}));
+
+export const ContractDetailPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/contract-detail-page'))
+    .ContractDetailPage,
+}));
+
+export const EditContractPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/edit-contract-page'))
+    .EditContractPage,
+}));
+
+export const ContractVersionsPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/contract-versions-page'))
+    .ContractVersionsPage,
+}));
+
+export const CreateContractVersionPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/create-contract-version-page'))
+    .CreateContractVersionPage,
+}));
+
+export const ContractVersionDetailPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/contract-version-detail-page'))
+    .ContractVersionDetailPage,
+}));
+
 export const LoginPage = lazy(async () => ({
   default: (await import('@/pages/public/login-page')).LoginPage,
 }));

@@ -1,0 +1,62 @@
+import type { PaginatedResponse } from '@/types/pagination';
+
+export const contractStatuses = [
+  'DRAFT',
+  'PENDING_SIGNATURE',
+  'PARTIALLY_SIGNED',
+  'SIGNED',
+  'ACTIVE',
+  'EXPIRED',
+  'CANCELLED',
+  'ARCHIVED',
+] as const;
+
+export type ContractStatus = (typeof contractStatuses)[number];
+
+export interface ContractPartner {
+  id: string;
+  name: string;
+  email: string | null;
+}
+
+export interface Contract {
+  id: string;
+  code: string;
+  title: string;
+  status: ContractStatus;
+  partnerId: string | null;
+  createdBy: string;
+  effectiveDate: string | null;
+  expiryDate: string | null;
+  extractedData: unknown | null;
+  partner: ContractPartner | null;
+  versionCount: number;
+  appendixCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContractListParams {
+  page: number;
+  limit: number;
+  status?: ContractStatus;
+  partnerId?: string;
+  search?: string;
+}
+
+export interface CreateContractPayload {
+  code: string;
+  title: string;
+  partnerId?: string;
+  effectiveDate?: string;
+  expiryDate?: string;
+}
+
+export interface UpdateContractPayload {
+  title?: string;
+  partnerId?: string | null;
+  effectiveDate?: string | null;
+  expiryDate?: string | null;
+}
+
+export type PaginatedContracts = PaginatedResponse<Contract>;

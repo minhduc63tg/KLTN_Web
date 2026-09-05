@@ -3,8 +3,15 @@ import { Navigate, createBrowserRouter } from 'react-router-dom';
 import {
   AppLayout,
   AuthLayout,
+  ContractDetailPage,
+  ContractListPage,
+  ContractVersionDetailPage,
+  ContractVersionsPage,
+  CreateContractPage,
+  CreateContractVersionPage,
   CreatePartnerPage,
   DashboardPage,
+  EditContractPage,
   EditPartnerPage,
   LoginPage,
   PartnerDetailPage,
@@ -58,6 +65,34 @@ export const router = createBrowserRouter([
           {
             path: 'partners/:partnerId/edit',
             element: <EditPartnerPage />,
+          },
+          {
+            path: 'contracts',
+            element: <ContractListPage />,
+          },
+          {
+            path: 'contracts/new',
+            element: <CreateContractPage />,
+          },
+          {
+            path: 'contracts/:contractId',
+            element: <ContractDetailPage />,
+          },
+          {
+            path: 'contracts/:contractId/edit',
+            element: <EditContractPage />,
+          },
+          {
+            path: 'contracts/:contractId/versions',
+            element: <ContractVersionsPage />,
+          },
+          {
+            path: 'contracts/:contractId/versions/new',
+            element: <CreateContractVersionPage />,
+          },
+          {
+            path: 'contracts/:contractId/versions/:versionId',
+            element: <ContractVersionDetailPage />,
           },
         ],
       },
