@@ -1,0 +1,170 @@
+import { Mail, UserRound } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { formatDateTime } from '@/lib/formatters/date';
+
+import type { Signer } from '../types/signer';
+import { RemoveSignerDialog } from './remove-signer-dialog';
+import { RenewInvitationDialog } from './renew-invitation-dialog';
+import { SignerStatusBadge } from './signer-status-badge';
+
+interface SignerListProps {
+  signers: Signer[];
+  canManage: boolean;
+  pendingSignerId: string | null;
+  onRemove: (signer: Signer) => Promise<void>;
+  onRenewInvitation: (signer: Signer) => Promise<void>;
+}
+
+export function SignerList({
+  signers,
+  canManage,
+  pendingSignerId,
+  onRemove,
+  onRenewInvitation,
+}: SignerListProps) {
+  return (
+    <>
+      <div className="bg-card hidden overflow-hidden rounded-xl border lg:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Người ký</TableHead>
+              <TableHead>Vai trò ký</TableHead>
+              <TableHead>Loại</TableHead>
+              <TableHead>Trạng thái</TableHead>
+              <TableHead>Thời điểm ký</TableHead>
+              <TableHead className="text-right">Thao tác</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {signers.map((signer) => (
+              <TableRow key={signer.id}>
+                <TableCell>
+                  <p className="font-medium">{signer.fullName}</p>
+                  <p className="text-muted-foreground mt-1 text-xs">
+                    {signer.email}
+                  </p>
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {signer.signerRole ?? 'Chưa chỉ định'}
+                </TableCell>
+                <TableCell>
+                  <Badge variant="secondary">
+                    {signer.userId ? 'Tài khoản' : 'Khách'}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <SignerStatusBadge status={signer.status} />
+                </TableCell>
+                <TableCell className="text-muted-foreground">
+                  {signer.signedAt
+                    ? formatDateTime(signer.signedAt)
+                    : 'Chưa ký'}
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap justify-end gap-2">
+                    {!signer.userId && signer.status !== 'SIGNED' ? (
+                      <RenewInvitationDialog
+                        isPending={pendingSignerId === signer.id}
+                        onRenew={() => onRenewInvitation(signer)}
+                        signer={signer}
+                      />
+                    ) : null}
+                    {canManage && signer.status === 'PENDING' ? (
+                      <RemoveSignerDialog
+                        isPending={pendingSignerId === signer.id}
+                        onRemove={() => onRemove(signer)}
+                        signer={signer}
+                      />
+                    ) : null}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="grid gap-4 lg:hidden">
+        {signers.map((signer) => (
+          <Card key={signer.id}>
+            <CardHeader>
+              <div className="flex items-start gap-3">
+                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                  <UserRound aria-hidden="true" className="size-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CardTitle className="text-base">
+                      {signer.fullName}
+                    </CardTitle>
+                    <Badge variant="secondary">
+                      {signer.userId ? 'Tài khoản' : 'Khách'}
+                    </Badge>
+                  </div>
+                  <CardDescription className="mt-1 flex items-center gap-1.5">
+                    <Mail aria-hidden="true" className="size-3.5" />
+                    <span className="truncate">{signer.email}</span>
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-muted-foreground text-sm">
+                  {signer.signerRole ?? 'Chưa chỉ định vai trò ký'}
+                </span>
+                <SignerStatusBadge status={signer.status} />
+              </div>
+              {signer.signedAt ? (
+                <p className="text-muted-foreground text-xs">
+                  Đã ký lúc {formatDateTime(signer.signedAt)}
+                </p>
+              ) : null}
+              {!signer.userId && signer.status !== 'SIGNED' ? (
+                <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                  <RenewInvitationDialog
+                    isPending={pendingSignerId === signer.id}
+                    onRenew={() => onRenewInvitation(signer)}
+                    signer={signer}
+                  />
+                  {canManage && signer.status === 'PENDING' ? (
+                    <RemoveSignerDialog
+                      isPending={pendingSignerId === signer.id}
+                      onRemove={() => onRemove(signer)}
+                      signer={signer}
+                    />
+                  ) : null}
+                </div>
+              ) : canManage && signer.status === 'PENDING' ? (
+                <div className="flex justify-end border-t pt-4">
+                  <RemoveSignerDialog
+                    isPending={pendingSignerId === signer.id}
+                    onRemove={() => onRemove(signer)}
+                    signer={signer}
+                  />
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </>
+  );
+}

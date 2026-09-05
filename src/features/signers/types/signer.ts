@@ -1,0 +1,41 @@
+export const signerStatuses = [
+  'PENDING',
+  'OTP_VERIFIED',
+  'SIGNED',
+  'DECLINED',
+  'EXPIRED',
+] as const;
+
+export type SignerStatus = (typeof signerStatuses)[number];
+
+export interface Signer {
+  id: string;
+  contractId: string;
+  appendixId: string | null;
+  userId: string | null;
+  fullName: string;
+  email: string;
+  signerRole: string | null;
+  status: SignerStatus;
+  signatureImageUrl: string | null;
+  signedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSignerPayload {
+  fullName: string;
+  email: string;
+  signerRole?: string;
+}
+
+export interface Invitation {
+  invitationToken: string;
+  invitationExpiresAt: string;
+}
+
+export interface CreateSignerResponse extends Partial<Invitation> {
+  signer: Signer;
+}
+
+export type SignerDocumentType = 'contract' | 'appendix';

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
   CalendarDays,
@@ -27,6 +27,7 @@ import { getAppendixErrorMessage } from '@/features/appendices/utils/appendix-er
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
+import { SignerManagement } from '@/features/signers/components/signer-management';
 import { formatDate, formatDateOnly } from '@/lib/formatters/date';
 
 interface AppendixDetailProps {
@@ -36,6 +37,7 @@ interface AppendixDetailProps {
 
 function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const contractQuery = useQuery({
     queryKey: contractKeys.detail(contractId),
     queryFn: () => getContract(contractId),
@@ -70,6 +72,18 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
     );
   }
   const canChange = contract.status === 'DRAFT' && appendix.status === 'DRAFT';
+  const canManageSigners = appendix.status === 'DRAFT';
+
+  const handleSigningStarted = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: appendixKeys.detail(appendix.id),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: appendixKeys.contractLists(contract.id),
+      }),
+    ]);
+  };
 
   return (
     <div className="space-y-6">
@@ -178,6 +192,14 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
           </div>
         </CardContent>
       </Card>
+
+      <SignerManagement
+        canManage={canManageSigners}
+        documentId={appendix.id}
+        documentLabel="phụ lục"
+        documentType="appendix"
+        onSigningStarted={handleSigningStarted}
+      />
     </div>
   );
 }

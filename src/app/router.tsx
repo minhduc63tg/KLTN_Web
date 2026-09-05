@@ -6,6 +6,7 @@ import {
   AuthLayout,
   ContractDetailPage,
   ContractListPage,
+  ContractSignersPage,
   ContractVersionDetailPage,
   ContractVersionsPage,
   ContractAppendicesPage,
@@ -113,6 +114,10 @@ export const router = createBrowserRouter([
           {
             path: 'contracts/:contractId/appendices/:appendixId/edit',
             element: <EditAppendixPage />,
+          },
+          {
+            path: 'contracts/:contractId/signers',
+            element: <ContractSignersPage />,
           },
         ],
       },

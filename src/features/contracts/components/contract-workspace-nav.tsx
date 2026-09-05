@@ -1,4 +1,4 @@
-import { FileClock, Files, LayoutList } from 'lucide-react';
+import { FileClock, Files, LayoutList, UsersRound } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 import { cn } from '@/lib/utils';
@@ -21,6 +21,12 @@ export function ContractWorkspaceNav({ contractId }: { contractId: string }) {
       label: 'Phụ lục',
       to: `/app/contracts/${contractId}/appendices`,
       icon: Files,
+      end: false,
+    },
+    {
+      label: 'Người ký',
+      to: `/app/contracts/${contractId}/signers`,
+      icon: UsersRound,
       end: false,
     },
   ] as const;

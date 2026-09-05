@@ -2,9 +2,19 @@ const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'medium',
 });
 
+const dateTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
 export function formatDate(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : dateFormatter.format(date);
+}
+
+export function formatDateTime(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? '—' : dateTimeFormatter.format(date);
 }
 
 export function toDateInputValue(value: string | null): string {

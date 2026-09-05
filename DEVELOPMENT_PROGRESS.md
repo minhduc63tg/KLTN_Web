@@ -22,14 +22,14 @@ Trước mỗi phase:
 | W4    | Contracts                  | Hoàn tất        |
 | W5    | Contract versions          | Hoàn tất        |
 | W6    | Appendices                 | Hoàn tất        |
-| W7    | Signer management          | Tiếp theo       |
-| W8    | Registered signing         | Chưa triển khai |
+| W7    | Signer management          | Hoàn tất        |
+| W8    | Registered signing         | Tiếp theo       |
 | W9    | Guest signing              | Chưa triển khai |
 | W10   | File hashing               | Chưa triển khai |
 | W11   | Admin users                | Chưa triển khai |
 | W12   | UX polish + extended tests | Chưa triển khai |
 
-Review gate hiện tại: **W6 đã hoàn tất; chưa bắt đầu W7**.
+Review gate hiện tại: **W7 đã hoàn tất; chưa bắt đầu W8**.
 
 ## Backend source of truth
 
@@ -79,7 +79,8 @@ src/
 │   ├── users/           profile API/form/schema
 │   ├── partners/        API, query keys, CRUD UI, schemas, adapters, types
 │   ├── contracts/       contract/version API, query keys, workspace UI, schemas
-│   └── appendices/      API, query keys, CRUD UI, schemas, adapters, types
+│   ├── appendices/      API, query keys, CRUD UI, schemas, adapters, types
+│   └── signers/         management API, query keys, forms, lists, invitation UI
 ├── lib/
 │   ├── api/             Axios client, normalized errors, token storage
 │   └── formatters/
@@ -118,6 +119,7 @@ TanStack Query quản lý server state; React Hook Form quản lý form state; U
 /app/contracts/:contractId/appendices/new
 /app/contracts/:contractId/appendices/:appendixId
 /app/contracts/:contractId/appendices/:appendixId/edit
+/app/contracts/:contractId/signers
 ```
 
 `PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute` đã tồn tại. `AdminRoute` chưa được gắn vào screen vì admin UI thuộc W11.
@@ -226,7 +228,7 @@ Quyết định chính:
 - Contract list có search code/title, filter status/partner và pagination lưu trong URL.
 - Status enum đúng backend: `DRAFT`, `PENDING_SIGNATURE`, `PARTIALLY_SIGNED`, `SIGNED`, `ACTIVE`, `EXPIRED`, `CANCELLED`, `ARCHIVED`.
 - Desktop dùng table, mobile/tablet dùng cards; thao tác edit/delete chỉ hiện cho `DRAFT`.
-- Detail là workspace chính; các tab được thêm theo phase. Hiện workspace có Tổng quan, Phiên bản và Phụ lục; Signers thuộc W7.
+- Detail là workspace chính; các tab được thêm theo phase. Hiện workspace có Tổng quan, Phiên bản, Phụ lục và Người ký.
 - Contract code được uppercase khi create và readonly khi edit.
 - Date input giữ semantics `YYYY-MM-DD`, không round-trip qua local timezone.
 - Optional fields bị xoá khi update được map thành `null`; create bỏ qua field rỗng.
@@ -293,39 +295,70 @@ Quyết định chính:
 - Create/delete invalidate appendix lists, contract detail count và contract lists; update chỉ invalidate appendix list/detail liên quan.
 - Error code đã map: `APPENDIX_NOT_FOUND`, `APPENDIX_CODE_ALREADY_EXISTS`, `APPENDIX_NOT_EDITABLE`, `NO_APPENDIX_CHANGES`, cùng contract ownership/state errors.
 
+## W7 — Signer Management đã hoàn tất
+
+API đã tích hợp:
+
+```text
+POST   /contracts/:contractId/signers
+GET    /contracts/:contractId/signers
+POST   /appendices/:appendixId/signers
+GET    /appendices/:appendixId/signers
+POST   /contracts/:contractId/signing/start
+POST   /appendices/:appendixId/signing/start
+POST   /signers/:id/invitation
+DELETE /signers/:id
+```
+
+Quyết định chính:
+
+- Thêm tab Người ký vào contract workspace; appendix signer manager nằm trực tiếp trong appendix detail.
+- Signer form chỉ gửi `fullName`, normalized `email` và optional `signerRole` đúng DTO.
+- Loại “Tài khoản/Khách” dựa trực tiếp vào `userId` nullable trong backend response; frontend không tự dò hoặc suy luận account linkage từ email.
+- Status enum đúng backend: `PENDING`, `OTP_VERIFIED`, `SIGNED`, `DECLINED`, `EXPIRED`.
+- Contract signer add/remove chỉ khi contract `DRAFT`; appendix signer add/remove chỉ phụ thuộc appendix `DRAFT`, đúng service hiện tại.
+- Remove chỉ hiện cho signer `PENDING`; backend vẫn authoritative cho mọi state transition.
+- Contract start signing cần contract `DRAFT`, ít nhất một version và một signer. Appendix start signing cần appendix `DRAFT` và ít nhất một signer.
+- Start signing dùng confirmation dialog, không optimistic-update status; refetch document/list state từ backend sau thành công.
+- Guest invitation token từ create/renew chỉ giữ trong React dialog state, không log, không lưu storage và bị xoá khi đóng.
+- API chỉ trả raw invitation token, không trả public link; frontend không tự phát minh guest-signing URL trước W9.
+- Renew invitation có confirmation vì token/OTP challenge trước đó bị thay thế; registered signer không có invitation action.
+- W7 không gọi `GET /signers/me` hoặc `POST /signers/:id/sign`; hai API này thuộc W8.
+- Error mapping gồm signer not found/duplicate/not removable/invitation errors, missing version/signer prerequisites và concurrent signing-state error.
+
 ## Quality snapshot
 
-Lần kiểm tra gần nhất sau W6:
+Lần kiểm tra gần nhất sau W7:
 
 ```text
 npm run format      passed
 npm run lint        passed
 npm run typecheck   passed
-npm test            10 files, 25 tests passed
+npm test            13 files, 29 tests passed
 npm run build       passed, no bundle-size warning
 npm audit           0 vulnerabilities
 ```
 
 Live read-only checks đã xác nhận Swagger hoạt động và protected endpoints trả `401 AUTHENTICATION_REQUIRED` khi thiếu token. Không tạo dữ liệu test trong backend.
 
-## Điểm bắt đầu cho W7
+## Điểm bắt đầu cho W8
 
-Mục tiêu W7 theo guide:
+Mục tiêu W8 theo guide:
 
-- Contract signer list/add/remove/start signing.
-- Appendix signer list/add/remove/start signing.
-- Registered/guest indication chỉ khi backend response thực sự expose.
-- Invitation generation/renewal theo API hiện tại.
-- Không suy luận signer authorization từ account role hoặc email ở frontend.
+- Tạo protected signing queue bằng `GET /signers/me`.
+- Chỉ hiển thị assignment mà backend trả cho account hiện tại.
+- Registered signing action dùng `POST /signers/:id/sign`.
+- Form chữ ký chỉ nhận external `signatureImageUrl` theo DTO hiện tại.
+- Sau khi ký phải invalidate signer queue, owner signer lists và document detail/list state liên quan.
+- Không dựa vào account role để quyết định quyền ký.
 
-Trước khi code W7 phải đọc lại ít nhất:
+Trước khi code W8 phải đọc lại ít nhất:
 
 ```text
 ../KLTN_25_Backend/src/modules/signers/signers.controller.ts
 ../KLTN_25_Backend/src/modules/signers/signers.service.ts
-../KLTN_25_Backend/src/modules/signers/dto/create-signer.dto.ts
 ../KLTN_25_Backend/src/modules/signers/dto/signer-response.dto.ts
 ../KLTN_25_Backend/src/modules/signers/dto/sign-document.dto.ts
 ```
 
-Đồng thời tìm và đọc các controller contract/appendix signer hoặc signing management nếu chúng nằm trong `signers.controller.ts`, rồi kiểm tra Swagger live. W7 quản lý signer; registered signing queue/action thuộc W8.
+Đồng thời kiểm tra Swagger live và state rules trong `signAsRegistered`/`sign`. Không triển khai guest OTP/token flow trong W8; phần đó thuộc W9.

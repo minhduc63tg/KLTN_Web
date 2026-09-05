@@ -1,0 +1,33 @@
+import { ApiError } from '@/lib/api/api-error';
+
+const errorMessages: Record<string, string> = {
+  SIGNER_NOT_FOUND: 'Không tìm thấy người ký hoặc bạn không có quyền truy cập.',
+  SIGNER_ALREADY_EXISTS: 'Email này đã là người ký của tài liệu.',
+  SIGNER_INVITATION_NOT_REQUIRED:
+    'Tài khoản đã đăng ký không cần lời mời dành cho khách.',
+  SIGNER_ALREADY_SIGNED: 'Người ký này đã hoàn tất ký tài liệu.',
+  SIGNER_NOT_REMOVABLE: 'Chỉ người ký đang chờ mới có thể được xoá.',
+  SIGNER_REQUIRED: 'Cần thêm ít nhất một người ký trước khi bắt đầu ký.',
+  CONTRACT_VERSION_REQUIRED:
+    'Cần tạo ít nhất một phiên bản hợp đồng trước khi bắt đầu ký.',
+  CONTRACT_NOT_EDITABLE:
+    'Danh sách người ký chỉ có thể thay đổi khi hợp đồng còn là bản nháp.',
+  APPENDIX_NOT_EDITABLE:
+    'Danh sách người ký chỉ có thể thay đổi khi phụ lục còn là bản nháp.',
+  CONTRACT_NOT_FOUND:
+    'Không tìm thấy hợp đồng hoặc bạn không có quyền truy cập.',
+  APPENDIX_NOT_FOUND:
+    'Không tìm thấy phụ lục hoặc bạn không có quyền truy cập.',
+  SIGNING_STATE_CHANGED:
+    'Trạng thái ký vừa thay đổi đồng thời. Vui lòng tải lại và thử lại.',
+};
+
+export function getSignerErrorMessage(
+  error: unknown,
+  fallback: string,
+): string {
+  if (!(error instanceof ApiError)) return fallback;
+  const mappedMessage = error.code ? errorMessages[error.code] : undefined;
+  if (mappedMessage) return mappedMessage;
+  return error.status === 0 ? error.message : fallback;
+}
