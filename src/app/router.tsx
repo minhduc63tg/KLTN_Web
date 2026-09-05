@@ -1,6 +1,8 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom';
 
 import {
+  AdminUserDetailPage,
+  AdminUserListPage,
   AppLayout,
   AppendixDetailPage,
   AuthLayout,
@@ -19,6 +21,7 @@ import {
   EditAppendixPage,
   EditPartnerPage,
   GuestSigningPage,
+  HashingPage,
   LoginPage,
   PartnerDetailPage,
   PartnerListPage,
@@ -26,6 +29,7 @@ import {
   RegisterPage,
   SigningPage,
 } from '@/app/route-components';
+import { AdminRoute } from '@/features/auth/routes/admin-route';
 import { ProtectedRoute } from '@/features/auth/routes/protected-route';
 import { PublicOnlyRoute } from '@/features/auth/routes/public-only-route';
 import { NotFoundPage } from '@/pages/public/not-found-page';
@@ -60,6 +64,10 @@ export const router = createBrowserRouter([
           {
             path: 'signing',
             element: <SigningPage />,
+          },
+          {
+            path: 'hashing',
+            element: <HashingPage />,
           },
           {
             path: 'partners',
@@ -124,6 +132,19 @@ export const router = createBrowserRouter([
           {
             path: 'contracts/:contractId/signers',
             element: <ContractSignersPage />,
+          },
+          {
+            element: <AdminRoute />,
+            children: [
+              {
+                path: 'admin/users',
+                element: <AdminUserListPage />,
+              },
+              {
+                path: 'admin/users/:userId',
+                element: <AdminUserDetailPage />,
+              },
+            ],
           },
         ],
       },

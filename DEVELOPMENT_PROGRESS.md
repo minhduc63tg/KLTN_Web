@@ -14,22 +14,22 @@ Trước mỗi phase:
 
 ## Trạng thái phase
 
-| Phase | Phạm vi                    | Trạng thái      |
-| ----- | -------------------------- | --------------- |
-| W1    | Frontend foundation        | Hoàn tất        |
-| W2    | Authentication + profile   | Hoàn tất        |
-| W3    | Partners                   | Hoàn tất        |
-| W4    | Contracts                  | Hoàn tất        |
-| W5    | Contract versions          | Hoàn tất        |
-| W6    | Appendices                 | Hoàn tất        |
-| W7    | Signer management          | Hoàn tất        |
-| W8    | Registered signing         | Hoàn tất        |
-| W9    | Guest signing              | Hoàn tất        |
-| W10   | File hashing               | Tiếp theo       |
-| W11   | Admin users                | Chưa triển khai |
-| W12   | UX polish + extended tests | Chưa triển khai |
+| Phase | Phạm vi                    | Trạng thái |
+| ----- | -------------------------- | ---------- |
+| W1    | Frontend foundation        | Hoàn tất   |
+| W2    | Authentication + profile   | Hoàn tất   |
+| W3    | Partners                   | Hoàn tất   |
+| W4    | Contracts                  | Hoàn tất   |
+| W5    | Contract versions          | Hoàn tất   |
+| W6    | Appendices                 | Hoàn tất   |
+| W7    | Signer management          | Hoàn tất   |
+| W8    | Registered signing         | Hoàn tất   |
+| W9    | Guest signing              | Hoàn tất   |
+| W10   | File hashing               | Hoàn tất   |
+| W11   | Admin users                | Hoàn tất   |
+| W12   | UX polish + extended tests | Tiếp theo  |
 
-Review gate hiện tại: **W9 đã hoàn tất; chưa bắt đầu W10**.
+Review gate hiện tại: **W11 đã hoàn tất; chưa bắt đầu W12**.
 
 ## Backend source of truth
 
@@ -76,11 +76,13 @@ src/
 │   └── ui/              shadcn-compatible primitives
 ├── features/
 │   ├── auth/            API, context, guards, forms, schemas, types
+│   ├── admin-users/     admin-only list/detail/account-role management
 │   ├── users/           profile API/form/schema
 │   ├── partners/        API, query keys, CRUD UI, schemas, adapters, types
 │   ├── contracts/       contract/version API, query keys, workspace UI, schemas
 │   ├── appendices/      API, query keys, CRUD UI, schemas, adapters, types
 │   ├── guest-signing/   isolated guest API, OTP/signing forms, session storage
+│   ├── hashing/         protected multipart hashing form/result/schema
 │   └── signers/         management + registered signing API/UI/schema
 ├── lib/
 │   ├── api/             Axios client, normalized errors, token storage
@@ -122,10 +124,13 @@ TanStack Query quản lý server state; React Hook Form quản lý form state; U
 /app/contracts/:contractId/appendices/:appendixId/edit
 /app/contracts/:contractId/signers
 /app/signing                        protected, registered signing queue
+/app/hashing                        protected, transient file hashing utility
+/app/admin/users                    protected, ADMIN only
+/app/admin/users/:userId            protected, ADMIN only
 /guest-signing                      public, isolated guest OTP/signing flow
 ```
 
-`PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute` đã tồn tại. `AdminRoute` chưa được gắn vào screen vì admin UI thuộc W11.
+`PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute` đều đã được gắn vào route tree. Toàn bộ `/app/admin/*` nằm sau cả authenticated guard và account-role guard.
 
 Các page/layout được lazy-load qua `src/app/route-components.tsx` để giữ bundle chính dưới ngưỡng cảnh báo.
 
@@ -408,38 +413,116 @@ Quyết định chính:
 - Error mapping bao phủ invitation invalid/expired/not-pending, OTP invalid/expired/attempts/resend/already-used/delivery, guest-token invalid/scope invalid và document/signing state conflicts.
 - Runtime caveat backend hiện tại: khi chưa có notification provider và `OTP_EXPOSE_IN_RESPONSE=false`, request OTP chủ động trả `503 OTP_DELIVERY_NOT_CONFIGURED`. Chỉ local non-production được phép bật development OTP; frontend không giả lập gửi mã.
 
+## W10 — File Hashing đã hoàn tất
+
+API đã tích hợp:
+
+```text
+POST /hashing/file
+Content-Type: multipart/form-data
+field name: file
+response status: 201
+```
+
+Response đúng Swagger:
+
+```ts
+interface FileHashResult {
+  fileName: string;
+  mimeType: string;
+  size: number;
+  fileHash: string;
+}
+```
+
+Quyết định chính:
+
+- Thêm protected route `/app/hashing` và navigation “Tính hash”.
+- Form dùng React Hook Form + Zod; kiểm tra UX file không rỗng, PDF/PNG/JPEG và tối đa 20 MiB. File input có `accept` tương ứng và khoá trong lúc upload.
+- Frontend validation chỉ dựa trên MIME/extension metadata để phản hồi sớm. Backend vẫn authoritative và kiểm tra magic bytes thật: `%PDF-`, PNG signature hoặc JPEG SOI.
+- API adapter tạo `FormData` với đúng field `file`; không tự đặt `Content-Type`, để browser/Axios sinh multipart boundary.
+- Hashing là transient mutation, không dùng TanStack Query cache, không lưu lịch sử/file/result vào browser storage. Chọn file mới sẽ xoá result cũ.
+- Result hiển thị nguyên `fileName`, `mimeType`, `size` và canonical `fileHash` backend trả về; có định dạng size binary và copy hash action.
+- UI nói rõ endpoint chỉ đọc bytes trong memory để tính hash, không lưu file, không tạo contract version và không thay thế external file storage.
+- Error mapping có `DOCUMENT_FILE_TYPE_UNSUPPORTED`, HTTP 413 và fallback chuẩn hoá. Không tự tính hash phía client hoặc giả kết quả khi API lỗi.
+
+## W11 — Admin Users đã hoàn tất
+
+API đã tích hợp:
+
+```text
+GET   /users
+GET   /users/:id
+PATCH /users/:id/role
+```
+
+List contract đã xác nhận từ source và Swagger:
+
+```ts
+interface PaginatedUsersResponse {
+  data: UserResponse[];
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+interface UserResponse {
+  id: string;
+  email: string;
+  phone: string | null;
+  fullName: string;
+  role: 'USER' | 'ADMIN';
+  createdAt: string;
+  updatedAt: string;
+}
+```
+
+Quyết định chính:
+
+- Thêm admin-only routes `/app/admin/users` và `/app/admin/users/:userId`; cả route tree dùng `AdminRoute`, trong khi backend `JwtAuthGuard + RolesGuard` vẫn authoritative.
+- Navigation “Người dùng” chỉ render khi session user có role `ADMIN`, trên cả desktop và mobile. Ẩn navigation không được dùng thay cho authorization.
+- List dùng page mặc định 1, limit 20, sort `createdAt desc` từ backend; search case-insensitive theo email/họ tên, tối đa 255 ký tự, debounce 350 ms và lưu trong URL.
+- Desktop dùng table, mobile dùng cards; detail chỉ render các field công khai trong `UserResponseDto`, không hiển thị password/session/token.
+- Account role chỉ có `USER | ADMIN`. Không tạo role `SIGNER`, role filter hoặc CRUD user vì backend không cung cấp contract đó.
+- Đổi role là explicit toggle `USER ↔ ADMIN` trong confirmation dialog. Response backend cập nhật detail cache; mọi admin user list được invalidate sau thành công, không optimistic-update.
+- Tài khoản đang đăng nhập không hiển thị action tự đổi role và có giải thích rule; backend vẫn bắt `SELF_ROLE_CHANGE_FORBIDDEN` nếu request cạnh tranh hoặc bị gọi ngoài UI.
+- Backend hiện cho phép đổi role của admin khác và cho phép gửi lại cùng role; frontend chỉ cung cấp toggle nên luôn gửi role khác hiện tại.
+- Error mapping gồm `USER_NOT_FOUND`, `SELF_ROLE_CHANGE_FORBIDDEN`, `INSUFFICIENT_ROLE` và network fallback chuẩn hoá.
+
 ## Quality snapshot
 
-Lần kiểm tra gần nhất sau W9:
+Lần kiểm tra gần nhất sau W11:
 
 ```text
 npm run format      passed
 npm run format:check passed
 npm run lint        passed
 npm run typecheck   passed
-npm test            18 files, 52 tests passed
+npm test            21 files, 63 tests passed
 npm run build       passed, no bundle-size warning
 npm audit           0 vulnerabilities
 ```
 
-Live read-only checks đã xác nhận Swagger W9, public route contract, request/response schemas và việc guest token nằm trong body. Không tạo dữ liệu test trong backend.
+Live read-only checks đã xác nhận Swagger W11: ba endpoint đều bearer-protected; list query/response, UUID path, update body và exact `UserResponseDto` khớp source. Không tạo dữ liệu test trong backend.
 
-## Điểm bắt đầu cho W10
+## Điểm bắt đầu cho W12
 
-Mục tiêu W10 theo guide:
+Mục tiêu W12 theo guide:
 
-- Tạo protected hashing utility cho `POST /hashing/file`.
-- Chỉ nhận PDF, PNG, JPEG và giới hạn UX 20 MiB; backend vẫn xác minh bytes/MIME thực tế.
-- Gửi đúng multipart field `file` bằng `FormData`; không tự đặt multipart boundary.
-- Hiển thị filename, MIME type, size và canonical lowercase `0x`-prefixed SHA-256 từ backend.
-- Cho phép copy hash nhưng tuyệt đối không tuyên bố endpoint đã lưu file.
+- Rà soát UX xuyên suốt W1–W11: responsive, accessibility, empty/loading/error states, confirmation và feedback.
+- Bổ sung extended tests theo risk thay vì mở rộng domain hoặc dựng API chưa tồn tại.
+- Kiểm tra direct-route guards, session/guest token isolation, URL params và query invalidation của các flow chính.
+- Giữ nguyên contract backend đã xác nhận; mọi phát hiện contract mới phải kiểm tra source + Swagger trước khi sửa.
 
-Trước khi code W10 phải đọc lại ít nhất:
+Trước khi code W12 phải đọc lại ít nhất:
 
 ```text
-../KLTN_25_Backend/src/modules/hashing/hashing.controller.ts
-../KLTN_25_Backend/src/modules/hashing/hashing.service.ts
-../KLTN_25_Backend/src/modules/hashing/dto/file-hash-response.dto.ts
+AGENTS_FRONTEND_WEB.md (W12/review checklist)
+src/app/router.tsx
+src/features/auth/routes/*
+src/lib/api/*
+Các test hiện có trong src/features/**/*.test.ts
 ```
 
-Đồng thời kiểm tra Swagger live và exact validation/error response trước khi code. Endpoint dùng in-memory upload, không lưu file bytes vĩnh viễn; không tạo fake storage adapter hoặc upload history.
+W12 không được tự mở rộng sang audit/report/notification, blockchain, Merkle, QR hoặc AI khi backend chưa có API tương ứng.

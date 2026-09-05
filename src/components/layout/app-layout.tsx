@@ -2,9 +2,11 @@ import {
   Building2,
   FileSignature,
   FileText,
+  Hash,
   LayoutDashboard,
   Menu,
   UserRound,
+  UsersRound,
 } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
@@ -40,6 +42,11 @@ const navigation = [
     icon: FileSignature,
   },
   {
+    label: 'Tính hash',
+    href: '/app/hashing',
+    icon: Hash,
+  },
+  {
     label: 'Đối tác',
     href: '/app/partners',
     icon: Building2,
@@ -51,14 +58,25 @@ const navigation = [
   },
 ] as const;
 
+const adminNavigation = [
+  {
+    label: 'Người dùng',
+    href: '/app/admin/users',
+    icon: UsersRound,
+  },
+] as const;
+
 interface AppNavigationProps {
   onNavigate?: () => void;
+  isAdmin: boolean;
 }
 
-function AppNavigation({ onNavigate }: AppNavigationProps) {
+function AppNavigation({ isAdmin, onNavigate }: AppNavigationProps) {
+  const items = isAdmin ? [...navigation, ...adminNavigation] : navigation;
+
   return (
     <nav aria-label="Điều hướng ứng dụng" className="space-y-1 px-3">
-      {navigation.map((item) => {
+      {items.map((item) => {
         const Icon = item.icon;
 
         return (
@@ -94,7 +112,7 @@ export function AppLayout() {
           <Brand />
         </div>
         <div className="py-4">
-          <AppNavigation />
+          <AppNavigation isAdmin={user?.role === 'ADMIN'} />
         </div>
       </aside>
 
@@ -121,7 +139,10 @@ export function AppLayout() {
                   Điều hướng chính của ứng dụng
                 </SheetDescription>
               </SheetHeader>
-              <AppNavigation onNavigate={() => setNavigationOpen(false)} />
+              <AppNavigation
+                isAdmin={user?.role === 'ADMIN'}
+                onNavigate={() => setNavigationOpen(false)}
+              />
             </SheetContent>
           </Sheet>
 
