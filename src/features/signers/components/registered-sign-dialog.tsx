@@ -1,0 +1,133 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { FileSignature, LoaderCircle } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+
+import { FormField } from '@/components/common/form-field';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { FormApiError } from '@/features/auth/components/form-api-error';
+
+import {
+  signDocumentSchema,
+  type SignDocumentFormValues,
+} from '../schemas/sign-document-schema';
+import type { Signer } from '../types/signer';
+import { getSignerErrorMessage } from '../utils/signer-error-message';
+import { getSignerDocumentReference } from '../utils/signing-assignment';
+
+interface RegisteredSignDialogProps {
+  signer: Signer;
+  onSign: (values: SignDocumentFormValues) => Promise<void>;
+}
+
+const emptyValues: SignDocumentFormValues = { signatureImageUrl: '' };
+
+export function RegisteredSignDialog({
+  signer,
+  onSign,
+}: RegisteredSignDialogProps) {
+  const [open, setOpen] = useState(false);
+  const document = getSignerDocumentReference(signer);
+  const form = useForm<SignDocumentFormValues>({
+    resolver: zodResolver(signDocumentSchema),
+    defaultValues: emptyValues,
+  });
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (form.formState.isSubmitting && !nextOpen) return;
+    setOpen(nextOpen);
+    if (!nextOpen) form.reset(emptyValues);
+  };
+
+  const handleSubmit = form.handleSubmit(async (values) => {
+    form.clearErrors('root');
+    try {
+      await onSign(values);
+      form.reset(emptyValues);
+      setOpen(false);
+    } catch (error) {
+      form.setError('root', {
+        message: getSignerErrorMessage(
+          error,
+          'Không thể hoàn tất ký tài liệu. Vui lòng thử lại.',
+        ),
+      });
+    }
+  });
+
+  return (
+    <AlertDialog onOpenChange={handleOpenChange} open={open}>
+      <AlertDialogTrigger asChild>
+        <Button size="sm" type="button">
+          <FileSignature aria-hidden="true" />
+          Ký tài liệu
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            Xác nhận ký {document.label.toLowerCase()}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Bạn đang ký với tư cách “{signer.signerRole ?? signer.fullName}” cho
+            tài liệu có mã định danh {document.documentId}. Backend sẽ lưu URL
+            ảnh chữ ký và cập nhật trạng thái tài liệu ngay khi xác nhận.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+
+        <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+          <FormApiError message={form.formState.errors.root?.message} />
+          <FormField
+            error={form.formState.errors.signatureImageUrl?.message}
+            hint="URL http/https tới ảnh chữ ký đã được lưu trên dịch vụ bên ngoài."
+            id={`signature-image-url-${signer.id}`}
+            label="URL ảnh chữ ký"
+          >
+            <Input
+              aria-invalid={Boolean(form.formState.errors.signatureImageUrl)}
+              autoComplete="url"
+              id={`signature-image-url-${signer.id}`}
+              maxLength={2048}
+              placeholder="https://storage.example.com/signature.png"
+              type="url"
+              {...form.register('signatureImageUrl')}
+            />
+          </FormField>
+
+          <p className="text-muted-foreground text-xs leading-5">
+            Hành động này xác nhận chữ ký của bạn trên lượt ký được chỉ định và
+            không thể thực hiện lại sau khi backend ghi nhận thành công.
+          </p>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel
+              disabled={form.formState.isSubmitting}
+              type="button"
+            >
+              Huỷ
+            </AlertDialogCancel>
+            <Button disabled={form.formState.isSubmitting} type="submit">
+              {form.formState.isSubmitting ? (
+                <LoaderCircle aria-hidden="true" className="animate-spin" />
+              ) : (
+                <FileSignature aria-hidden="true" />
+              )}
+              {form.formState.isSubmitting ? 'Đang ký…' : 'Xác nhận ký'}
+            </Button>
+          </AlertDialogFooter>
+        </form>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}

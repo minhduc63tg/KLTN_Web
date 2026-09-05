@@ -4,6 +4,7 @@ import type {
   CreateSignerPayload,
   CreateSignerResponse,
   Invitation,
+  SignDocumentPayload,
   Signer,
   SignerDocumentType,
 } from '../types/signer';
@@ -58,4 +59,20 @@ export async function startDocumentSigning(
       ? `/contracts/${documentId}/signing/start`
       : `/appendices/${documentId}/signing/start`;
   await apiClient.post(path);
+}
+
+export async function listMySigningAssignments(): Promise<Signer[]> {
+  const { data } = await apiClient.get<Signer[]>('/signers/me');
+  return data;
+}
+
+export async function signAsRegistered(
+  signerId: string,
+  payload: SignDocumentPayload,
+): Promise<Signer> {
+  const { data } = await apiClient.post<Signer>(
+    `/signers/${signerId}/sign`,
+    payload,
+  );
+  return data;
 }

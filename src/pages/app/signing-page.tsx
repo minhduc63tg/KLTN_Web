@@ -1,0 +1,168 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CircleAlert, Clock3, FileCheck2, Files } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { EmptyState } from '@/components/common/empty-state';
+import { ErrorState } from '@/components/common/error-state';
+import { PageSkeleton } from '@/components/common/loading-state';
+import { PageHeader } from '@/components/common/page-header';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { appendixKeys } from '@/features/appendices/api/appendix-keys';
+import { contractKeys } from '@/features/contracts/api/contract-keys';
+import {
+  listMySigningAssignments,
+  signAsRegistered,
+} from '@/features/signers/api/signer-api';
+import { signerKeys } from '@/features/signers/api/signer-keys';
+import { SigningAssignmentList } from '@/features/signers/components/signing-assignment-list';
+import type { SignDocumentFormValues } from '@/features/signers/schemas/sign-document-schema';
+import type { Signer } from '@/features/signers/types/signer';
+import { getSignerErrorMessage } from '@/features/signers/utils/signer-error-message';
+import {
+  canSignAsRegistered,
+  getSignerDocumentReference,
+} from '@/features/signers/utils/signing-assignment';
+
+interface SignRequest {
+  signer: Signer;
+  values: SignDocumentFormValues;
+}
+
+interface SummaryCardProps {
+  label: string;
+  value: number;
+  icon: typeof Files;
+}
+
+function SummaryCard({ label, value, icon: Icon }: SummaryCardProps) {
+  return (
+    <Card>
+      <CardHeader className="flex-row items-center justify-between gap-3">
+        <CardTitle className="text-sm font-medium">{label}</CardTitle>
+        <Icon aria-hidden="true" className="text-muted-foreground size-4" />
+      </CardHeader>
+      <CardContent>
+        <p className="text-2xl font-semibold">{value}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function SigningPage() {
+  const queryClient = useQueryClient();
+  const assignmentsQuery = useQuery({
+    queryKey: signerKeys.mine(),
+    queryFn: listMySigningAssignments,
+  });
+  const signMutation = useMutation({
+    mutationFn: ({ signer, values }: SignRequest) =>
+      signAsRegistered(signer.id, {
+        signatureImageUrl: values.signatureImageUrl,
+      }),
+  });
+
+  if (assignmentsQuery.isPending) return <PageSkeleton />;
+  if (assignmentsQuery.isError) {
+    return (
+      <ErrorState
+        message={getSignerErrorMessage(
+          assignmentsQuery.error,
+          'Không thể tải danh sách tài liệu cần ký.',
+        )}
+        onRetry={() => void assignmentsQuery.refetch()}
+      />
+    );
+  }
+
+  const assignments = assignmentsQuery.data;
+  const pendingCount = assignments.filter(canSignAsRegistered).length;
+  const signedCount = assignments.filter(
+    (assignment) => assignment.status === 'SIGNED',
+  ).length;
+
+  const handleSign = async (signer: Signer, values: SignDocumentFormValues) => {
+    const updatedSigner = await signMutation.mutateAsync({ signer, values });
+    const document = getSignerDocumentReference(updatedSigner);
+
+    queryClient.setQueryData<Signer[]>(signerKeys.mine(), (current) =>
+      current?.map((item) =>
+        item.id === updatedSigner.id ? updatedSigner : item,
+      ),
+    );
+
+    const refreshes = [
+      queryClient.invalidateQueries({ queryKey: signerKeys.mine() }),
+      queryClient.invalidateQueries({
+        queryKey: signerKeys.document(document.type, document.documentId),
+      }),
+    ];
+
+    if (document.type === 'appendix') {
+      refreshes.push(
+        queryClient.invalidateQueries({
+          queryKey: appendixKeys.detail(document.documentId),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: appendixKeys.contractLists(updatedSigner.contractId),
+        }),
+      );
+    } else {
+      refreshes.push(
+        queryClient.invalidateQueries({
+          queryKey: contractKeys.detail(updatedSigner.contractId),
+        }),
+        queryClient.invalidateQueries({ queryKey: contractKeys.lists() }),
+      );
+    }
+
+    await Promise.all(refreshes);
+    toast.success(`Đã ký ${document.label.toLowerCase()} thành công.`);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        description="Các lượt ký được backend gán trực tiếp cho tài khoản hiện tại. Quyền ký được kiểm tra lại khi bạn xác nhận."
+        title="Tài liệu cần ký"
+      />
+
+      <Alert>
+        <div className="flex items-start gap-3">
+          <CircleAlert
+            aria-hidden="true"
+            className="text-primary mt-0.5 size-4 shrink-0"
+          />
+          <div>
+            <AlertTitle>Thông tin tài liệu hiện có</AlertTitle>
+            <AlertDescription>
+              API danh sách ký hiện chỉ trả mã định danh hợp đồng/phụ lục và
+              thông tin lượt ký, chưa trả tên, mã nghiệp vụ hoặc file tài liệu.
+              Giao diện hiển thị đúng dữ liệu này và không suy đoán metadata.
+            </AlertDescription>
+          </div>
+        </div>
+      </Alert>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <SummaryCard
+          icon={Files}
+          label="Tổng lượt ký"
+          value={assignments.length}
+        />
+        <SummaryCard icon={Clock3} label="Đang chờ ký" value={pendingCount} />
+        <SummaryCard icon={FileCheck2} label="Đã ký" value={signedCount} />
+      </div>
+
+      {assignments.length === 0 ? (
+        <EmptyState
+          description="Backend chưa gán tài liệu nào cho tài khoản của bạn."
+          icon={FileCheck2}
+          title="Không có tài liệu cần ký"
+        />
+      ) : (
+        <SigningAssignmentList assignments={assignments} onSign={handleSign} />
+      )}
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ interface SignerStatusPresentation {
 
 const presentationByStatus: Record<SignerStatus, SignerStatusPresentation> = {
   PENDING: {
-    label: 'Chờ xác thực',
+    label: 'Đang chờ',
     className: 'border-amber-200 bg-amber-50 text-amber-700',
   },
   OTP_VERIFIED: {

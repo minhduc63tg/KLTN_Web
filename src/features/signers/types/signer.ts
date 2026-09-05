@@ -29,6 +29,10 @@ export interface CreateSignerPayload {
   signerRole?: string;
 }
 
+export interface SignDocumentPayload {
+  signatureImageUrl: string;
+}
+
 export interface Invitation {
   invitationToken: string;
   invitationExpiresAt: string;

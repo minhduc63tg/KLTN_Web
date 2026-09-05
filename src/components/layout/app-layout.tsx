@@ -1,5 +1,6 @@
 import {
   Building2,
+  FileSignature,
   FileText,
   LayoutDashboard,
   Menu,
@@ -32,6 +33,11 @@ const navigation = [
     label: 'Hợp đồng',
     href: '/app/contracts',
     icon: FileText,
+  },
+  {
+    label: 'Cần ký',
+    href: '/app/signing',
+    icon: FileSignature,
   },
   {
     label: 'Đối tác',

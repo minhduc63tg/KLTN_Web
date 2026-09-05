@@ -23,13 +23,13 @@ Trước mỗi phase:
 | W5    | Contract versions          | Hoàn tất        |
 | W6    | Appendices                 | Hoàn tất        |
 | W7    | Signer management          | Hoàn tất        |
-| W8    | Registered signing         | Tiếp theo       |
-| W9    | Guest signing              | Chưa triển khai |
+| W8    | Registered signing         | Hoàn tất        |
+| W9    | Guest signing              | Tiếp theo       |
 | W10   | File hashing               | Chưa triển khai |
 | W11   | Admin users                | Chưa triển khai |
 | W12   | UX polish + extended tests | Chưa triển khai |
 
-Review gate hiện tại: **W7 đã hoàn tất; chưa bắt đầu W8**.
+Review gate hiện tại: **W8 đã hoàn tất; chưa bắt đầu W9**.
 
 ## Backend source of truth
 
@@ -80,7 +80,7 @@ src/
 │   ├── partners/        API, query keys, CRUD UI, schemas, adapters, types
 │   ├── contracts/       contract/version API, query keys, workspace UI, schemas
 │   ├── appendices/      API, query keys, CRUD UI, schemas, adapters, types
-│   └── signers/         management API, query keys, forms, lists, invitation UI
+│   └── signers/         management + registered signing API/UI/schema
 ├── lib/
 │   ├── api/             Axios client, normalized errors, token storage
 │   └── formatters/
@@ -120,6 +120,7 @@ TanStack Query quản lý server state; React Hook Form quản lý form state; U
 /app/contracts/:contractId/appendices/:appendixId
 /app/contracts/:contractId/appendices/:appendixId/edit
 /app/contracts/:contractId/signers
+/app/signing                        protected, registered signing queue
 ```
 
 `PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute` đã tồn tại. `AdminRoute` chưa được gắn vào screen vì admin UI thuộc W11.
@@ -323,42 +324,73 @@ Quyết định chính:
 - Guest invitation token từ create/renew chỉ giữ trong React dialog state, không log, không lưu storage và bị xoá khi đóng.
 - API chỉ trả raw invitation token, không trả public link; frontend không tự phát minh guest-signing URL trước W9.
 - Renew invitation có confirmation vì token/OTP challenge trước đó bị thay thế; registered signer không có invitation action.
-- W7 không gọi `GET /signers/me` hoặc `POST /signers/:id/sign`; hai API này thuộc W8.
+- Luồng quản lý W7 không gọi API ký trực tiếp; trang `/app/signing` của W8 đảm nhiệm phần này.
 - Error mapping gồm signer not found/duplicate/not removable/invitation errors, missing version/signer prerequisites và concurrent signing-state error.
+
+## W8 — Registered Signing đã hoàn tất
+
+API đã tích hợp:
+
+```text
+GET  /signers/me
+POST /signers/:id/sign
+```
+
+Request ký đúng backend DTO:
+
+```ts
+interface SignDocumentPayload {
+  signatureImageUrl: string; // external http/https URL, tối đa 2048 ký tự
+}
+```
+
+Quyết định chính:
+
+- Thêm protected route `/app/signing` và mục “Cần ký” trong app navigation.
+- Queue render nguyên danh sách `SignerResponseDto[]` do backend owner-scope theo `current user.id`; frontend không lọc theo account role và không suy luận quyền ký từ email.
+- `SignerResponseDto` chỉ có `contractId`, nullable `appendixId` và thông tin signer; không có title/code/file URL của tài liệu. UI vì vậy chỉ hiển thị định danh được trả về, không gọi owner-only contract/appendix detail để enrich và không dựng metadata giả.
+- Tài liệu được phân loại là appendix khi `appendixId` khác null, ngược lại là contract. Với appendix vẫn hiển thị parent `contractId` từ cùng response.
+- Nút ký chỉ xuất hiện cho signer liên kết account (`userId` khác null) và status `PENDING`; backend vẫn kiểm tra exact signer ownership và document state khi submit.
+- Form dùng React Hook Form + Zod, chỉ nhận external `signatureImageUrl` qua http/https, không có base64 canvas hoặc upload giả.
+- Dialog mô tả rõ hành động ký không thể lặp lại; không optimistic-update trước response. Sau thành công thay row bằng response backend rồi invalidate queue, document signer list và detail/list cache liên quan.
+- Contract phải ở `PENDING_SIGNATURE | PARTIALLY_SIGNED`; appendix phải ở `PENDING_SIGNATURE`. UI map các lỗi `SIGNER_NOT_AUTHORIZED`, `SIGNER_AUTHORIZATION_REQUIRED`, `SIGNER_ALREADY_SIGNED`, `CONTRACT_SIGNING_NOT_OPEN`, `APPENDIX_SIGNING_NOT_OPEN`, `SIGNING_STATE_CHANGED`.
+- Có responsive desktop table/mobile cards, summary tổng/chờ/đã ký, loading, load error, empty state và external action xem ảnh chữ ký đã lưu.
+- W8 không triển khai guest invitation landing, OTP hoặc scoped guest token; toàn bộ guest flow thuộc W9.
 
 ## Quality snapshot
 
-Lần kiểm tra gần nhất sau W7:
+Lần kiểm tra gần nhất sau W8:
 
 ```text
 npm run format      passed
+npm run format:check passed
 npm run lint        passed
 npm run typecheck   passed
-npm test            13 files, 29 tests passed
+npm test            15 files, 38 tests passed
 npm run build       passed, no bundle-size warning
 npm audit           0 vulnerabilities
 ```
 
 Live read-only checks đã xác nhận Swagger hoạt động và protected endpoints trả `401 AUTHENTICATION_REQUIRED` khi thiếu token. Không tạo dữ liệu test trong backend.
 
-## Điểm bắt đầu cho W8
+## Điểm bắt đầu cho W9
 
-Mục tiêu W8 theo guide:
+Mục tiêu W9 theo guide:
 
-- Tạo protected signing queue bằng `GET /signers/me`.
-- Chỉ hiển thị assignment mà backend trả cho account hiện tại.
-- Registered signing action dùng `POST /signers/:id/sign`.
-- Form chữ ký chỉ nhận external `signatureImageUrl` theo DTO hiện tại.
-- Sau khi ký phải invalidate signer queue, owner signer lists và document detail/list state liên quan.
-- Không dựa vào account role để quyết định quyền ký.
+- Tạo guest flow tách khỏi app layout và normal account session.
+- Request OTP, verify OTP rồi ký bằng short-lived scoped guest token.
+- Không log hoặc persist invitation token, OTP hay guest token ngoài phạm vi tối thiểu của flow.
+- Xử lý rõ invitation/token/OTP invalid, expired, exhausted và signer/document state conflicts.
+- Tái sử dụng schema URL ảnh chữ ký nhưng phải kiểm tra lại exact guest signing DTO và auth header contract.
 
-Trước khi code W8 phải đọc lại ít nhất:
+Trước khi code W9 phải đọc lại ít nhất:
 
 ```text
-../KLTN_25_Backend/src/modules/signers/signers.controller.ts
 ../KLTN_25_Backend/src/modules/signers/signers.service.ts
-../KLTN_25_Backend/src/modules/signers/dto/signer-response.dto.ts
+../KLTN_25_Backend/src/modules/signers/signers.controller.ts
+../KLTN_25_Backend/src/modules/signers/dto/guest-otp.dto.ts
 ../KLTN_25_Backend/src/modules/signers/dto/sign-document.dto.ts
+../KLTN_25_Backend/src/modules/signers/types/guest-signing-payload.type.ts
 ```
 
-Đồng thời kiểm tra Swagger live và state rules trong `signAsRegistered`/`sign`. Không triển khai guest OTP/token flow trong W8; phần đó thuộc W9.
+Đồng thời kiểm tra Swagger live, response của verify OTP, cách truyền guest token và state rules trong guest service trước khi thiết kế route hoặc storage. Không tái sử dụng normal access/refresh-token storage cho guest flow.

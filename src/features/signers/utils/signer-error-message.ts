@@ -5,7 +5,10 @@ const errorMessages: Record<string, string> = {
   SIGNER_ALREADY_EXISTS: 'Email này đã là người ký của tài liệu.',
   SIGNER_INVITATION_NOT_REQUIRED:
     'Tài khoản đã đăng ký không cần lời mời dành cho khách.',
+  SIGNER_NOT_AUTHORIZED: 'Bạn không được chỉ định cho lượt ký này.',
   SIGNER_ALREADY_SIGNED: 'Người ký này đã hoàn tất ký tài liệu.',
+  SIGNER_AUTHORIZATION_REQUIRED:
+    'Lượt ký chưa ở trạng thái cho phép tài khoản này ký.',
   SIGNER_NOT_REMOVABLE: 'Chỉ người ký đang chờ mới có thể được xoá.',
   SIGNER_REQUIRED: 'Cần thêm ít nhất một người ký trước khi bắt đầu ký.',
   CONTRACT_VERSION_REQUIRED:
@@ -18,6 +21,8 @@ const errorMessages: Record<string, string> = {
     'Không tìm thấy hợp đồng hoặc bạn không có quyền truy cập.',
   APPENDIX_NOT_FOUND:
     'Không tìm thấy phụ lục hoặc bạn không có quyền truy cập.',
+  CONTRACT_SIGNING_NOT_OPEN: 'Hợp đồng hiện chưa mở để ký.',
+  APPENDIX_SIGNING_NOT_OPEN: 'Phụ lục hiện chưa mở để ký.',
   SIGNING_STATE_CHANGED:
     'Trạng thái ký vừa thay đổi đồng thời. Vui lòng tải lại và thử lại.',
 };

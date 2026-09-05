@@ -23,6 +23,7 @@ import {
   PartnerListPage,
   ProfilePage,
   RegisterPage,
+  SigningPage,
 } from '@/app/route-components';
 import { ProtectedRoute } from '@/features/auth/routes/protected-route';
 import { PublicOnlyRoute } from '@/features/auth/routes/public-only-route';
@@ -54,6 +55,10 @@ export const router = createBrowserRouter([
           {
             path: 'profile',
             element: <ProfilePage />,
+          },
+          {
+            path: 'signing',
+            element: <SigningPage />,
           },
           {
             path: 'partners',
