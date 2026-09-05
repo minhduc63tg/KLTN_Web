@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { buildGuestSigningUrl } from '@/features/guest-signing/utils/invitation-link';
 import { formatDateTime } from '@/lib/formatters/date';
 
 import type { Invitation } from '../types/signer';
@@ -27,13 +28,18 @@ export function InvitationTokenDialog({
   signerName,
   onClose,
 }: InvitationTokenDialogProps) {
-  const copyToken = async () => {
+  const invitationUrl =
+    invitation && typeof window !== 'undefined'
+      ? buildGuestSigningUrl(window.location.origin, invitation.invitationToken)
+      : '';
+
+  const copyInvitationUrl = async () => {
     if (!invitation) return;
     try {
-      await navigator.clipboard.writeText(invitation.invitationToken);
-      toast.success('Đã sao chép invitation token.');
+      await navigator.clipboard.writeText(invitationUrl);
+      toast.success('Đã sao chép liên kết ký dành cho khách.');
     } catch {
-      toast.error('Không thể sao chép tự động. Hãy chọn và sao chép token.');
+      toast.error('Không thể sao chép tự động. Hãy chọn và sao chép liên kết.');
     }
   };
 
@@ -49,27 +55,28 @@ export function InvitationTokenDialog({
             Lời mời dành cho {signerName}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Token chỉ được API trả về tại thời điểm này và không được lưu trong
-            frontend. Hãy chuyển token qua kênh an toàn. Public invitation URL
-            sẽ được xác định khi triển khai guest signing ở W9.
+            Liên kết chỉ được tạo trong bộ nhớ từ token API trả về và không được
+            lưu trong frontend. Hãy chuyển liên kết qua kênh an toàn; token
+            trong URL fragment sẽ được xoá khỏi thanh địa chỉ khi người ký mở
+            trang.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {invitation ? (
           <div className="space-y-3">
-            <label className="text-sm font-medium" htmlFor="invitation-token">
-              Invitation token
+            <label className="text-sm font-medium" htmlFor="invitation-url">
+              Liên kết ký dành cho khách
             </label>
             <div className="flex gap-2">
               <Input
                 className="font-mono text-xs"
-                id="invitation-token"
+                id="invitation-url"
                 onFocus={(event) => event.currentTarget.select()}
                 readOnly
-                value={invitation.invitationToken}
+                value={invitationUrl}
               />
               <Button
-                aria-label="Sao chép invitation token"
-                onClick={() => void copyToken()}
+                aria-label="Sao chép liên kết ký dành cho khách"
+                onClick={() => void copyInvitationUrl()}
                 size="icon"
                 type="button"
                 variant="outline"
@@ -83,7 +90,9 @@ export function InvitationTokenDialog({
           </div>
         ) : null}
         <AlertDialogFooter>
-          <AlertDialogAction onClick={onClose}>Đã lưu token</AlertDialogAction>
+          <AlertDialogAction onClick={onClose}>
+            Đã lưu liên kết
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

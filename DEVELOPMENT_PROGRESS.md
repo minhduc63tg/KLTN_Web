@@ -24,12 +24,12 @@ Trước mỗi phase:
 | W6    | Appendices                 | Hoàn tất        |
 | W7    | Signer management          | Hoàn tất        |
 | W8    | Registered signing         | Hoàn tất        |
-| W9    | Guest signing              | Tiếp theo       |
-| W10   | File hashing               | Chưa triển khai |
+| W9    | Guest signing              | Hoàn tất        |
+| W10   | File hashing               | Tiếp theo       |
 | W11   | Admin users                | Chưa triển khai |
 | W12   | UX polish + extended tests | Chưa triển khai |
 
-Review gate hiện tại: **W8 đã hoàn tất; chưa bắt đầu W9**.
+Review gate hiện tại: **W9 đã hoàn tất; chưa bắt đầu W10**.
 
 ## Backend source of truth
 
@@ -80,6 +80,7 @@ src/
 │   ├── partners/        API, query keys, CRUD UI, schemas, adapters, types
 │   ├── contracts/       contract/version API, query keys, workspace UI, schemas
 │   ├── appendices/      API, query keys, CRUD UI, schemas, adapters, types
+│   ├── guest-signing/   isolated guest API, OTP/signing forms, session storage
 │   └── signers/         management + registered signing API/UI/schema
 ├── lib/
 │   ├── api/             Axios client, normalized errors, token storage
@@ -121,6 +122,7 @@ TanStack Query quản lý server state; React Hook Form quản lý form state; U
 /app/contracts/:contractId/appendices/:appendixId/edit
 /app/contracts/:contractId/signers
 /app/signing                        protected, registered signing queue
+/guest-signing                      public, isolated guest OTP/signing flow
 ```
 
 `PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute` đã tồn tại. `AdminRoute` chưa được gắn vào screen vì admin UI thuộc W11.
@@ -357,40 +359,87 @@ Quyết định chính:
 - Có responsive desktop table/mobile cards, summary tổng/chờ/đã ký, loading, load error, empty state và external action xem ảnh chữ ký đã lưu.
 - W8 không triển khai guest invitation landing, OTP hoặc scoped guest token; toàn bộ guest flow thuộc W9.
 
+## W9 — Guest OTP / Signing đã hoàn tất
+
+API đã tích hợp:
+
+```text
+POST /guest-signing/otp/request
+POST /guest-signing/otp/verify
+POST /guest-signing/signers/:id/sign
+```
+
+Contract chính đã xác nhận từ source và Swagger:
+
+```ts
+interface RequestGuestOtpPayload {
+  invitationToken: string; // 32..256
+}
+
+interface VerifyGuestOtpPayload extends RequestGuestOtpPayload {
+  otp: string; // đúng 6 chữ số
+}
+
+interface GuestSigningAuthorization {
+  guestSigningToken: string;
+  expiresAt: string;
+  signerId: string;
+  contractId: string;
+  appendixId: string | null;
+}
+
+interface GuestSignDocumentPayload {
+  signatureImageUrl: string; // external http/https URL, tối đa 2048
+  guestSigningToken: string; // body field, không phải Authorization header
+}
+```
+
+Quyết định chính:
+
+- Thêm public route `/guest-signing` ngoài `AppLayout`, `ProtectedRoute` và `PublicOnlyRoute`; guest flow không hiển thị normal account navigation.
+- Flow theo state rõ ràng: invitation → request OTP → verify OTP → scoped signing → success. Có resend OTP, đổi lời mời, expiration display và confirmation trước khi xoá phiên đã xác minh.
+- Thêm `unauthenticatedApiClient` không gắn normal bearer token và không chạy refresh-token interceptor. Guest API hoàn toàn tách khỏi normal account session.
+- Invitation link được frontend tạo dạng `/guest-signing#invitation=...`; fragment không được gửi tới web server và được xoá khỏi thanh địa chỉ ngay khi page đọc xong.
+- Invitation token và OTP chỉ nằm trong React/form state, không log, không ghi local/session storage. Development OTP chỉ render khi backend trả optional `developmentOtp`.
+- Sau verify, chỉ `GuestSigningAuthorization` scoped được lưu tạm trong `sessionStorage` của tab để chịu được refresh; storage validation xoá record malformed/expired. Token được xoá khi ký thành công hoặc người dùng chủ động huỷ phiên.
+- Owner invitation dialog giờ cung cấp shareable guest URL thay cho placeholder W7; link/token vẫn chỉ tồn tại trong dialog state cho tới khi đóng.
+- Signature URL tái sử dụng schema W8. Guest signing gửi token trong request body đúng `GuestSignDocumentDto`, không tạo normal user session và không dùng account role.
+- Verify response chỉ có signer/document IDs, không có tên/nội dung/file tài liệu. Signing UI cảnh báo người ký phải đối chiếu tài liệu từ người gửi, không gọi owner-only endpoints và không dựng metadata giả.
+- Error mapping bao phủ invitation invalid/expired/not-pending, OTP invalid/expired/attempts/resend/already-used/delivery, guest-token invalid/scope invalid và document/signing state conflicts.
+- Runtime caveat backend hiện tại: khi chưa có notification provider và `OTP_EXPOSE_IN_RESPONSE=false`, request OTP chủ động trả `503 OTP_DELIVERY_NOT_CONFIGURED`. Chỉ local non-production được phép bật development OTP; frontend không giả lập gửi mã.
+
 ## Quality snapshot
 
-Lần kiểm tra gần nhất sau W8:
+Lần kiểm tra gần nhất sau W9:
 
 ```text
 npm run format      passed
 npm run format:check passed
 npm run lint        passed
 npm run typecheck   passed
-npm test            15 files, 38 tests passed
+npm test            18 files, 52 tests passed
 npm run build       passed, no bundle-size warning
 npm audit           0 vulnerabilities
 ```
 
-Live read-only checks đã xác nhận Swagger hoạt động và protected endpoints trả `401 AUTHENTICATION_REQUIRED` khi thiếu token. Không tạo dữ liệu test trong backend.
+Live read-only checks đã xác nhận Swagger W9, public route contract, request/response schemas và việc guest token nằm trong body. Không tạo dữ liệu test trong backend.
 
-## Điểm bắt đầu cho W9
+## Điểm bắt đầu cho W10
 
-Mục tiêu W9 theo guide:
+Mục tiêu W10 theo guide:
 
-- Tạo guest flow tách khỏi app layout và normal account session.
-- Request OTP, verify OTP rồi ký bằng short-lived scoped guest token.
-- Không log hoặc persist invitation token, OTP hay guest token ngoài phạm vi tối thiểu của flow.
-- Xử lý rõ invitation/token/OTP invalid, expired, exhausted và signer/document state conflicts.
-- Tái sử dụng schema URL ảnh chữ ký nhưng phải kiểm tra lại exact guest signing DTO và auth header contract.
+- Tạo protected hashing utility cho `POST /hashing/file`.
+- Chỉ nhận PDF, PNG, JPEG và giới hạn UX 20 MiB; backend vẫn xác minh bytes/MIME thực tế.
+- Gửi đúng multipart field `file` bằng `FormData`; không tự đặt multipart boundary.
+- Hiển thị filename, MIME type, size và canonical lowercase `0x`-prefixed SHA-256 từ backend.
+- Cho phép copy hash nhưng tuyệt đối không tuyên bố endpoint đã lưu file.
 
-Trước khi code W9 phải đọc lại ít nhất:
+Trước khi code W10 phải đọc lại ít nhất:
 
 ```text
-../KLTN_25_Backend/src/modules/signers/signers.service.ts
-../KLTN_25_Backend/src/modules/signers/signers.controller.ts
-../KLTN_25_Backend/src/modules/signers/dto/guest-otp.dto.ts
-../KLTN_25_Backend/src/modules/signers/dto/sign-document.dto.ts
-../KLTN_25_Backend/src/modules/signers/types/guest-signing-payload.type.ts
+../KLTN_25_Backend/src/modules/hashing/hashing.controller.ts
+../KLTN_25_Backend/src/modules/hashing/hashing.service.ts
+../KLTN_25_Backend/src/modules/hashing/dto/file-hash-response.dto.ts
 ```
 
-Đồng thời kiểm tra Swagger live, response của verify OTP, cách truyền guest token và state rules trong guest service trước khi thiết kế route hoặc storage. Không tái sử dụng normal access/refresh-token storage cho guest flow.
+Đồng thời kiểm tra Swagger live và exact validation/error response trước khi code. Endpoint dùng in-memory upload, không lưu file bytes vĩnh viễn; không tạo fake storage adapter hoặc upload history.

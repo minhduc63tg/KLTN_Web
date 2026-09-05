@@ -1,0 +1,29 @@
+import type { Signer } from '@/features/signers/types/signer';
+
+export interface RequestGuestOtpPayload {
+  invitationToken: string;
+}
+
+export interface VerifyGuestOtpPayload extends RequestGuestOtpPayload {
+  otp: string;
+}
+
+export interface OtpChallenge {
+  expiresAt: string;
+  developmentOtp?: string;
+}
+
+export interface GuestSigningAuthorization {
+  guestSigningToken: string;
+  expiresAt: string;
+  signerId: string;
+  contractId: string;
+  appendixId: string | null;
+}
+
+export interface GuestSignDocumentPayload {
+  signatureImageUrl: string;
+  guestSigningToken: string;
+}
+
+export type GuestSigningResult = Signer;

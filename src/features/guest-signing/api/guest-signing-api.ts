@@ -1,0 +1,42 @@
+import { unauthenticatedApiClient } from '@/lib/api/api-client';
+
+import type {
+  GuestSignDocumentPayload,
+  GuestSigningAuthorization,
+  GuestSigningResult,
+  OtpChallenge,
+  RequestGuestOtpPayload,
+  VerifyGuestOtpPayload,
+} from '../types/guest-signing';
+
+export async function requestGuestOtp(
+  payload: RequestGuestOtpPayload,
+): Promise<OtpChallenge> {
+  const { data } = await unauthenticatedApiClient.post<OtpChallenge>(
+    '/guest-signing/otp/request',
+    payload,
+  );
+  return data;
+}
+
+export async function verifyGuestOtp(
+  payload: VerifyGuestOtpPayload,
+): Promise<GuestSigningAuthorization> {
+  const { data } =
+    await unauthenticatedApiClient.post<GuestSigningAuthorization>(
+      '/guest-signing/otp/verify',
+      payload,
+    );
+  return data;
+}
+
+export async function signAsGuest(
+  signerId: string,
+  payload: GuestSignDocumentPayload,
+): Promise<GuestSigningResult> {
+  const { data } = await unauthenticatedApiClient.post<GuestSigningResult>(
+    `/guest-signing/signers/${signerId}/sign`,
+    payload,
+  );
+  return data;
+}

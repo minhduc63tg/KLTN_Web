@@ -42,6 +42,15 @@ export const apiClient = axios.create({
   timeout: 15_000,
 });
 
+export const unauthenticatedApiClient = axios.create({
+  baseURL: env.apiBaseUrl,
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+  timeout: 15_000,
+});
+
 let refreshRequest: Promise<TokenPair> | null = null;
 
 function notifySessionExpired(): void {
@@ -133,4 +142,9 @@ apiClient.interceptors.response.use(
       return Promise.reject(normalizeApiError(refreshError));
     }
   },
+);
+
+unauthenticatedApiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => Promise.reject(normalizeApiError(error)),
 );
