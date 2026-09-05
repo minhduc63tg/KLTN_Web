@@ -1,0 +1,5 @@
+dist
+node_modules
+.npm-cache
+package-lock.json
+AGENTS_FRONTEND_WEB.md
