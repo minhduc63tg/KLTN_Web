@@ -107,6 +107,12 @@ export function GuestSigningPage() {
 
   return (
     <div className="bg-muted/30 min-h-screen">
+      <a
+        className="bg-background text-foreground focus-visible:ring-ring fixed top-3 left-3 z-50 -translate-y-20 rounded-md px-4 py-2 text-sm font-medium shadow-lg transition-transform focus:translate-y-0 focus-visible:ring-2"
+        href="#guest-signing-content"
+      >
+        Bỏ qua đầu trang
+      </a>
       <header className="bg-background border-b">
         <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           <Brand />
@@ -122,7 +128,11 @@ export function GuestSigningPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <main
+        className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-12"
+        id="guest-signing-content"
+        tabIndex={-1}
+      >
         <div className="text-center">
           <p className="text-primary text-sm font-medium">Guest signing</p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">

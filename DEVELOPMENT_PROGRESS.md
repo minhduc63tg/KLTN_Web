@@ -27,9 +27,9 @@ Trước mỗi phase:
 | W9    | Guest signing              | Hoàn tất   |
 | W10   | File hashing               | Hoàn tất   |
 | W11   | Admin users                | Hoàn tất   |
-| W12   | UX polish + extended tests | Tiếp theo  |
+| W12   | UX polish + extended tests | Hoàn tất   |
 
-Review gate hiện tại: **W11 đã hoàn tất; chưa bắt đầu W12**.
+Review gate hiện tại: **W12 đã hoàn tất; toàn bộ frontend Stage 1–4 đang ở review gate cuối**.
 
 ## Backend source of truth
 
@@ -86,7 +86,8 @@ src/
 │   └── signers/         management + registered signing API/UI/schema
 ├── lib/
 │   ├── api/             Axios client, normalized errors, token storage
-│   └── formatters/
+│   ├── formatters/
+│   └── url-search-params.ts shared list URL parsing/updating
 ├── pages/               route-level composition
 ├── styles/
 └── types/               cross-feature response types
@@ -490,39 +491,57 @@ Quyết định chính:
 - Backend hiện cho phép đổi role của admin khác và cho phép gửi lại cùng role; frontend chỉ cung cấp toggle nên luôn gửi role khác hiện tại.
 - Error mapping gồm `USER_NOT_FOUND`, `SELF_ROLE_CHANGE_FORBIDDEN`, `INSUFFICIENT_ROLE` và network fallback chuẩn hoá.
 
+## W12 — UX Polish + Responsive + Extended Tests đã hoàn tất
+
+W12 không thêm API hoặc domain mới. Phạm vi là hardening và kiểm tra lại các flow W1–W11.
+
+Quyết định và cải tiến chính:
+
+- Tách pure route-access decisions cho `PublicOnlyRoute`, `ProtectedRoute` và `AdminRoute`, có test đủ loading/error/unauthenticated/USER/ADMIN. Public-only route giờ giữ recoverable session error và cho retry thay vì vô tình render login form.
+- Harden account token storage: từ chối token rỗng hoặc expiry timestamp malformed, xoá refresh token hết hạn và không ném lỗi lần hai khi browser storage bị chặn. Guest token vẫn dùng module/session storage tách biệt như W9.
+- Chuẩn hoá URL list helpers cho positive page, đổi page và đổi filter. Partner, contract, appendix và admin-user list cùng reset page khi filter đổi, giữ filter khi phân trang và có unit tests cho invalid URL input.
+- `FormField` tự gắn `aria-describedby`/`aria-invalid` vào control và error có live alert semantics; có component-level markup tests. Các form vẫn giữ Zod/RHF và backend validation authoritative.
+- Thêm skip link cho authenticated app, auth pages và guest signing; main targets có thể nhận keyboard focus. Global focus ring được giữ nguyên và animation/transition tôn trọng `prefers-reduced-motion`.
+- `PageHeader` actions wrap/full-width tốt hơn trên mobile. Sidebar navigation có viewport scroll, nút đóng mobile drawer có vùng bấm lớn hơn và confirmation dialog có max-height/scroll trên màn hình thấp.
+- Pagination dùng semantic `nav`, accessible labels và live page/total announcement. Clear-search action áp dụng ngay thay vì chờ debounce timer.
+- Thêm reusable inline operation error cho delete partner/contract/appendix, remove signer, start signing, renew guest invitation, logout-all và admin role update. Dialog giữ mở khi backend từ chối; success vẫn dùng toast và query invalidation cũ.
+- Logout-all confirmation giờ chặn default close trong lúc async mutation, disable duplicate submit và chỉ rời dialog/session sau response thành công.
+- Extended tests bao phủ API error normalization, safe public messages, token storage, route access, URL params và form accessibility. Không thêm testing framework lớn hoặc mock API khi pure/component coverage hiện tại đủ cho scope W12.
+- Swagger/backend guest OTP được kiểm tra lại khi rà UX resend: `OtpChallengeResponseDto` không cung cấp cooldown duration hoặc `resendAvailableAt`; frontend không đoán countdown và tiếp tục hiển thị exact backend error `OTP_RESEND_TOO_SOON`.
+
 ## Quality snapshot
 
-Lần kiểm tra gần nhất sau W11:
+Lần kiểm tra gần nhất sau W12:
 
 ```text
 npm run format      passed
 npm run format:check passed
 npm run lint        passed
 npm run typecheck   passed
-npm test            21 files, 63 tests passed
+npm test            26 files, 90 tests passed
 npm run build       passed, no bundle-size warning
 npm audit           0 vulnerabilities
 ```
 
-Live read-only checks đã xác nhận Swagger W11: ba endpoint đều bearer-protected; list query/response, UUID path, update body và exact `UserResponseDto` khớp source. Không tạo dữ liệu test trong backend.
+Không có API integration mới trong W12. Live/source read-only check chỉ xác nhận lại guest OTP response không có cooldown metadata; không tạo dữ liệu test và không sửa backend.
 
-## Điểm bắt đầu cho W12
+## Trạng thái sau W12
 
-Mục tiêu W12 theo guide:
+Frontend đã hoàn tất delivery plan W1–W12 cho backend Stage 1–4. Trước thay đổi tiếp theo:
 
-- Rà soát UX xuyên suốt W1–W11: responsive, accessibility, empty/loading/error states, confirmation và feedback.
-- Bổ sung extended tests theo risk thay vì mở rộng domain hoặc dựng API chưa tồn tại.
-- Kiểm tra direct-route guards, session/guest token isolation, URL params và query invalidation của các flow chính.
-- Giữ nguyên contract backend đã xác nhận; mọi phát hiện contract mới phải kiểm tra source + Swagger trước khi sửa.
+- Review thủ công các end-to-end flow với backend/local test accounts ở mobile, tablet và desktop viewport.
+- Chỉ bắt đầu Stage 5–6 sau khi backend controller/DTO/Swagger tương ứng tồn tại.
+- Nếu backend contract thay đổi, cập nhật file này cùng types/adapters/tests liên quan.
+- Tiếp tục giữ backend authoritative và guest/account authentication tách biệt.
 
-Trước khi code W12 phải đọc lại ít nhất:
+Nguồn cần đọc lại cho lần mở rộng kế tiếp:
 
 ```text
-AGENTS_FRONTEND_WEB.md (W12/review checklist)
+AGENTS_FRONTEND_WEB.md
+DEVELOPMENT_PROGRESS.md
+../KLTN_25_Backend/DEVELOPMENT_PROGRESS.md
 src/app/router.tsx
-src/features/auth/routes/*
 src/lib/api/*
-Các test hiện có trong src/features/**/*.test.ts
 ```
 
-W12 không được tự mở rộng sang audit/report/notification, blockchain, Merkle, QR hoặc AI khi backend chưa có API tương ứng.
+Không tự mở rộng sang audit/report/notification, blockchain, Merkle, QR hoặc AI khi backend chưa có API tương ứng.

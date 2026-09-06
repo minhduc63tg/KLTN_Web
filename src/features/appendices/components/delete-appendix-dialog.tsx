@@ -3,6 +3,7 @@ import { LoaderCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,11 +36,13 @@ export function DeleteAppendixDialog({
 }: DeleteAppendixDialogProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const deleteMutation = useMutation({
     mutationFn: () => deleteAppendix(appendix.id),
   });
 
   const handleDelete = async () => {
+    setErrorMessage(null);
     try {
       await deleteMutation.mutateAsync();
       queryClient.removeQueries({ queryKey: appendixKeys.detail(appendix.id) });
@@ -56,17 +59,23 @@ export function DeleteAppendixDialog({
       toast.success(`Đã xoá phụ lục “${appendix.code}”.`);
       onDeleted?.();
     } catch (error) {
-      toast.error(
-        getAppendixErrorMessage(
-          error,
-          'Không thể xoá phụ lục. Vui lòng thử lại.',
-        ),
+      const message = getAppendixErrorMessage(
+        error,
+        'Không thể xoá phụ lục. Vui lòng thử lại.',
       );
+      setErrorMessage(message);
+      toast.error(message);
     }
   };
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
+    <AlertDialog
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setErrorMessage(null);
+      }}
+      open={open}
+    >
       <AlertDialogTrigger asChild>
         <Button
           aria-label={compact ? `Xoá ${appendix.code}` : undefined}
@@ -86,6 +95,7 @@ export function DeleteAppendixDialog({
             này không thể hoàn tác.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <OperationError message={errorMessage} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleteMutation.isPending}>
             Huỷ

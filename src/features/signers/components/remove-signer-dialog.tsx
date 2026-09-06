@@ -1,6 +1,7 @@
 import { LoaderCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 import type { Signer } from '../types/signer';
+import { getSignerErrorMessage } from '../utils/signer-error-message';
 
 interface RemoveSignerDialogProps {
   signer: Signer;
@@ -28,18 +30,26 @@ export function RemoveSignerDialog({
   onRemove,
 }: RemoveSignerDialogProps) {
   const [open, setOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleRemove = async () => {
+    setErrorMessage(null);
     try {
       await onRemove();
       setOpen(false);
-    } catch {
-      // The manager keeps the dialog open and shows the normalized error toast.
+    } catch (error) {
+      setErrorMessage(getSignerErrorMessage(error, 'Không thể xoá người ký.'));
     }
   };
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
+    <AlertDialog
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setErrorMessage(null);
+      }}
+      open={open}
+    >
       <AlertDialogTrigger asChild>
         <Button
           aria-label={`Xoá người ký ${signer.fullName}`}
@@ -58,6 +68,7 @@ export function RemoveSignerDialog({
             của người ký khách cũng sẽ không còn sử dụng được.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <OperationError message={errorMessage} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Huỷ</AlertDialogCancel>
           <AlertDialogAction

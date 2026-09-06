@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import { cloneElement, isValidElement, type PropsWithChildren } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -10,6 +10,11 @@ interface FormFieldProps extends PropsWithChildren {
   className?: string;
 }
 
+interface DescribedControlProps {
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+}
+
 export function FormField({
   id,
   label,
@@ -19,15 +24,26 @@ export function FormField({
   children,
 }: FormFieldProps) {
   const descriptionId = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const control = isValidElement<DescribedControlProps>(children)
+    ? cloneElement(children, {
+        'aria-describedby': children.props['aria-describedby'] ?? descriptionId,
+        'aria-invalid':
+          children.props['aria-invalid'] ?? (error ? true : undefined),
+      })
+    : children;
 
   return (
     <div className={cn('space-y-2', className)}>
       <label className="text-sm font-medium" htmlFor={id}>
         {label}
       </label>
-      {children}
+      {control}
       {error ? (
-        <p className="text-destructive text-xs leading-5" id={descriptionId}>
+        <p
+          className="text-destructive text-xs leading-5"
+          id={descriptionId}
+          role="alert"
+        >
           {error}
         </p>
       ) : hint ? (

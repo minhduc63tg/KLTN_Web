@@ -15,17 +15,17 @@ import { adminUserKeys } from '@/features/admin-users/api/admin-user-keys';
 import { AdminUserList } from '@/features/admin-users/components/admin-user-list';
 import type { AdminUserListParams } from '@/features/admin-users/types/admin-user';
 import { getAdminUserErrorMessage } from '@/features/admin-users/utils/admin-user-error-message';
+import {
+  readPositivePage,
+  updateListFilter,
+  updateListPage,
+} from '@/lib/url-search-params';
 
 const PAGE_SIZE = 20;
 
-function readPage(value: string | null): number {
-  const page = Number(value);
-  return Number.isInteger(page) && page > 0 ? page : 1;
-}
-
 export function AdminUserListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = readPage(searchParams.get('page'));
+  const page = readPositivePage(searchParams.get('page'));
   const search = searchParams.get('search')?.trim() ?? '';
   const params = useMemo<AdminUserListParams>(
     () => ({
@@ -43,11 +43,7 @@ export function AdminUserListPage() {
 
   const setPage = useCallback(
     (nextPage: number) => {
-      setSearchParams((current) => {
-        const next = new URLSearchParams(current);
-        next.set('page', String(nextPage));
-        return next;
-      });
+      setSearchParams((current) => updateListPage(current, nextPage));
     },
     [setSearchParams],
   );
@@ -55,18 +51,7 @@ export function AdminUserListPage() {
   const setSearch = useCallback(
     (nextSearch: string) => {
       setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          next.delete('page');
-
-          if (nextSearch) {
-            next.set('search', nextSearch);
-          } else {
-            next.delete('search');
-          }
-
-          return next;
-        },
+        (current) => updateListFilter(current, 'search', nextSearch),
         { replace: true },
       );
     },

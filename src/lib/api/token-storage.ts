@@ -16,10 +16,22 @@ function isTokenPair(value: unknown): value is TokenPair {
 
   return (
     typeof candidate.accessToken === 'string' &&
+    candidate.accessToken.length > 0 &&
     typeof candidate.refreshToken === 'string' &&
+    candidate.refreshToken.length > 0 &&
     typeof candidate.accessTokenExpiresAt === 'string' &&
-    typeof candidate.refreshTokenExpiresAt === 'string'
+    Number.isFinite(Date.parse(candidate.accessTokenExpiresAt)) &&
+    typeof candidate.refreshTokenExpiresAt === 'string' &&
+    Number.isFinite(Date.parse(candidate.refreshTokenExpiresAt))
   );
+}
+
+function removeStoredTokens(): void {
+  try {
+    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // Clearing an unavailable storage area is already effectively complete.
+  }
 }
 
 function read(): TokenPair | null {
@@ -37,18 +49,18 @@ function read(): TokenPair | null {
     const tokens: unknown = JSON.parse(serializedTokens);
 
     if (!isTokenPair(tokens)) {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      removeStoredTokens();
       return null;
     }
 
     if (Date.parse(tokens.refreshTokenExpiresAt) <= Date.now()) {
-      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+      removeStoredTokens();
       return null;
     }
 
     return tokens;
   } catch {
-    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    removeStoredTokens();
     return null;
   }
 }
@@ -66,7 +78,7 @@ function clear(): void {
     return;
   }
 
-  window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  removeStoredTokens();
 }
 
 export const tokenStorage = Object.freeze({

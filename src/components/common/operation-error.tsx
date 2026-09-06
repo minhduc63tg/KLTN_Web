@@ -1,0 +1,21 @@
+import { CircleAlert } from 'lucide-react';
+
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
+export function OperationError({ message }: { message: string | null }) {
+  if (!message) return null;
+
+  return (
+    <Alert className="border-destructive/30 bg-destructive/5">
+      <div className="flex items-start gap-2.5">
+        <CircleAlert
+          aria-hidden="true"
+          className="text-destructive mt-0.5 size-4 shrink-0"
+        />
+        <AlertDescription className="text-foreground">
+          {message}
+        </AlertDescription>
+      </div>
+    </Alert>
+  );
+}

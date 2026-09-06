@@ -4,16 +4,18 @@ import { ErrorState } from '@/components/common/error-state';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 
 import { SessionLoadingScreen } from '../components/session-loading-screen';
+import { getProtectedRouteDecision } from '../utils/route-access';
 
 export function ProtectedRoute() {
   const location = useLocation();
   const { status, retrySession } = useAuth();
+  const decision = getProtectedRouteDecision(status);
 
-  if (status === 'loading') {
+  if (decision === 'loading') {
     return <SessionLoadingScreen />;
   }
 
-  if (status === 'error') {
+  if (decision === 'error') {
     return (
       <main className="grid min-h-screen place-items-center p-6">
         <ErrorState
@@ -26,7 +28,7 @@ export function ProtectedRoute() {
     );
   }
 
-  if (status !== 'authenticated') {
+  if (decision === 'login') {
     return <Navigate replace state={{ from: location }} to="/login" />;
   }
 

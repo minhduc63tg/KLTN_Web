@@ -4,16 +4,18 @@ import { ErrorState } from '@/components/common/error-state';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 
 import { SessionLoadingScreen } from '../components/session-loading-screen';
+import { getAdminRouteDecision } from '../utils/route-access';
 
 export function AdminRoute() {
   const location = useLocation();
   const { status, user, retrySession } = useAuth();
+  const decision = getAdminRouteDecision(status, user?.role);
 
-  if (status === 'loading') {
+  if (decision === 'loading') {
     return <SessionLoadingScreen />;
   }
 
-  if (status === 'error') {
+  if (decision === 'error') {
     return (
       <main className="grid min-h-screen place-items-center p-6">
         <ErrorState
@@ -26,11 +28,11 @@ export function AdminRoute() {
     );
   }
 
-  if (status !== 'authenticated') {
+  if (decision === 'login') {
     return <Navigate replace state={{ from: location }} to="/login" />;
   }
 
-  if (user?.role !== 'ADMIN') {
+  if (decision === 'dashboard') {
     return <Navigate replace to="/app/dashboard" />;
   }
 

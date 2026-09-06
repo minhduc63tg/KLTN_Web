@@ -15,17 +15,17 @@ import { partnerKeys } from '@/features/partners/api/partner-keys';
 import { PartnerList } from '@/features/partners/components/partner-list';
 import type { PartnerListParams } from '@/features/partners/types/partner';
 import { getPartnerErrorMessage } from '@/features/partners/utils/partner-error-message';
+import {
+  readPositivePage,
+  updateListFilter,
+  updateListPage,
+} from '@/lib/url-search-params';
 
 const PAGE_SIZE = 20;
 
-function readPage(value: string | null): number {
-  const page = Number(value);
-  return Number.isInteger(page) && page > 0 ? page : 1;
-}
-
 export function PartnerListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = readPage(searchParams.get('page'));
+  const page = readPositivePage(searchParams.get('page'));
   const search = searchParams.get('search')?.trim() ?? '';
   const params = useMemo<PartnerListParams>(
     () => ({
@@ -43,11 +43,7 @@ export function PartnerListPage() {
 
   const setPage = useCallback(
     (nextPage: number) => {
-      setSearchParams((current) => {
-        const next = new URLSearchParams(current);
-        next.set('page', String(nextPage));
-        return next;
-      });
+      setSearchParams((current) => updateListPage(current, nextPage));
     },
     [setSearchParams],
   );
@@ -55,18 +51,7 @@ export function PartnerListPage() {
   const setSearch = useCallback(
     (nextSearch: string) => {
       setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          next.delete('page');
-
-          if (nextSearch) {
-            next.set('search', nextSearch);
-          } else {
-            next.delete('search');
-          }
-
-          return next;
-        },
+        (current) => updateListFilter(current, 'search', nextSearch),
         { replace: true },
       );
     },

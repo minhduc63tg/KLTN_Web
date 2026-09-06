@@ -1,6 +1,7 @@
 import { LoaderCircle, Send } from 'lucide-react';
 import { useState } from 'react';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,6 +14,8 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+
+import { getSignerErrorMessage } from '../utils/signer-error-message';
 
 interface StartSigningDialogProps {
   documentLabel: string;
@@ -28,19 +31,29 @@ export function StartSigningDialog({
   onStart,
 }: StartSigningDialogProps) {
   const [open, setOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleStart = async () => {
+    setErrorMessage(null);
     try {
       await onStart();
       setOpen(false);
-    } catch {
-      // The manager keeps the dialog open and shows the normalized error toast.
+    } catch (error) {
+      setErrorMessage(
+        getSignerErrorMessage(error, `Không thể mở ${documentLabel} để ký.`),
+      );
     }
   };
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <AlertDialog onOpenChange={setOpen} open={open}>
+      <AlertDialog
+        onOpenChange={(nextOpen) => {
+          setOpen(nextOpen);
+          if (!nextOpen) setErrorMessage(null);
+        }}
+        open={open}
+      >
         <AlertDialogTrigger asChild>
           <Button disabled={Boolean(disabledReason)} type="button">
             <Send aria-hidden="true" />
@@ -56,6 +69,7 @@ export function StartSigningDialog({
               đổi theo workflow hiện tại.
             </AlertDialogDescription>
           </AlertDialogHeader>
+          <OperationError message={errorMessage} />
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>Huỷ</AlertDialogCancel>
             <AlertDialogAction

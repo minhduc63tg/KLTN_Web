@@ -3,6 +3,7 @@ import { LoaderCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,11 +35,13 @@ export function DeleteContractDialog({
 }: DeleteContractDialogProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const deleteMutation = useMutation({
     mutationFn: () => deleteContract(contract.id),
   });
 
   const handleDelete = async () => {
+    setErrorMessage(null);
     try {
       await deleteMutation.mutateAsync();
       queryClient.removeQueries({ queryKey: contractKeys.detail(contract.id) });
@@ -50,17 +53,23 @@ export function DeleteContractDialog({
       toast.success(`Đã xoá hợp đồng “${contract.code}”.`);
       onDeleted?.();
     } catch (error) {
-      toast.error(
-        getContractErrorMessage(
-          error,
-          'Không thể xoá hợp đồng. Vui lòng thử lại.',
-        ),
+      const message = getContractErrorMessage(
+        error,
+        'Không thể xoá hợp đồng. Vui lòng thử lại.',
       );
+      setErrorMessage(message);
+      toast.error(message);
     }
   };
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
+    <AlertDialog
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setErrorMessage(null);
+      }}
+      open={open}
+    >
       <AlertDialogTrigger asChild>
         <Button
           aria-label={compact ? `Xoá ${contract.code}` : undefined}
@@ -80,6 +89,7 @@ export function DeleteContractDialog({
             tác này không thể hoàn tác.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <OperationError message={errorMessage} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleteMutation.isPending}>
             Huỷ

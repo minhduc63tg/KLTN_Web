@@ -5,6 +5,12 @@ import { Brand } from '@/components/layout/brand';
 export function AuthLayout() {
   return (
     <div className="bg-muted/30 grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(28rem,0.8fr)]">
+      <a
+        className="bg-background text-foreground focus-visible:ring-ring fixed top-3 left-3 z-50 -translate-y-20 rounded-md px-4 py-2 text-sm font-medium shadow-lg transition-transform focus:translate-y-0 focus-visible:ring-2"
+        href="#auth-content"
+      >
+        Bỏ qua phần giới thiệu
+      </a>
       <section className="hidden bg-slate-950 p-12 text-slate-50 lg:flex lg:flex-col lg:justify-between">
         <Brand className="[&_span]:text-slate-50" />
         <div className="max-w-xl">
@@ -22,7 +28,11 @@ export function AuthLayout() {
         <p className="text-xs text-slate-400">ContractHub · Web application</p>
       </section>
 
-      <main className="flex min-h-screen flex-col">
+      <main
+        className="flex min-h-screen flex-col"
+        id="auth-content"
+        tabIndex={-1}
+      >
         <div className="bg-background border-b px-5 py-4 lg:hidden">
           <Brand />
         </div>

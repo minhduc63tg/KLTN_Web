@@ -61,7 +61,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="text-muted-foreground hover:text-foreground absolute top-4 right-4 rounded-sm p-1 transition-colors">
+        <SheetPrimitive.Close className="text-muted-foreground hover:text-foreground absolute top-3 right-3 flex size-10 items-center justify-center rounded-md transition-colors">
           <X aria-hidden="true" />
           <span className="sr-only">Đóng</span>
         </SheetPrimitive.Close>

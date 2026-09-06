@@ -1,8 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
 import { LoaderCircle, LogOut, ShieldX } from 'lucide-react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,21 +33,24 @@ import { LogoutButton } from './logout-button';
 export function SessionActions() {
   const navigate = useNavigate();
   const { endSession } = useAuth();
+  const [logoutAllOpen, setLogoutAllOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const logoutAllMutation = useMutation({ mutationFn: logoutAll });
 
   const handleLogoutAll = async () => {
+    setErrorMessage(null);
     try {
       await logoutAllMutation.mutateAsync();
       endSession();
       toast.success('Đã đăng xuất khỏi tất cả thiết bị.');
       await navigate('/login', { replace: true });
     } catch (error) {
-      toast.error(
-        getAuthErrorMessage(
-          error,
-          'Không thể thu hồi các phiên đăng nhập. Vui lòng thử lại.',
-        ),
+      const message = getAuthErrorMessage(
+        error,
+        'Không thể thu hồi các phiên đăng nhập. Vui lòng thử lại.',
       );
+      setErrorMessage(message);
+      toast.error(message);
     }
   };
 
@@ -60,7 +65,13 @@ export function SessionActions() {
       <CardContent className="flex flex-col gap-3 sm:flex-row">
         <LogoutButton />
 
-        <AlertDialog>
+        <AlertDialog
+          onOpenChange={(nextOpen) => {
+            setLogoutAllOpen(nextOpen);
+            if (!nextOpen) setErrorMessage(null);
+          }}
+          open={logoutAllOpen}
+        >
           <AlertDialogTrigger asChild>
             <Button variant="outline">
               <ShieldX aria-hidden="true" />
@@ -77,13 +88,17 @@ export function SessionActions() {
                 hồi. Bạn cần đăng nhập lại để tiếp tục.
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <OperationError message={errorMessage} />
             <AlertDialogFooter>
               <AlertDialogCancel disabled={logoutAllMutation.isPending}>
                 Huỷ
               </AlertDialogCancel>
               <AlertDialogAction
                 disabled={logoutAllMutation.isPending}
-                onClick={() => void handleLogoutAll()}
+                onClick={(event) => {
+                  event.preventDefault();
+                  void handleLogoutAll();
+                }}
               >
                 {logoutAllMutation.isPending ? (
                   <LoaderCircle aria-hidden="true" className="animate-spin" />

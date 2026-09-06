@@ -41,6 +41,15 @@ export function SearchInput({
     timer.current = setTimeout(() => onSearch(nextValue.trim()), delay);
   };
 
+  const clearSearch = () => {
+    setValue('');
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
+    onSearch('');
+  };
+
   return (
     <div className="relative w-full sm:max-w-sm">
       <Search
@@ -60,7 +69,7 @@ export function SearchInput({
         <Button
           aria-label="Xoá nội dung tìm kiếm"
           className="text-muted-foreground absolute top-1/2 right-1 size-8 -translate-y-1/2"
-          onClick={() => queueSearch('')}
+          onClick={clearSearch}
           size="icon"
           type="button"
           variant="ghost"

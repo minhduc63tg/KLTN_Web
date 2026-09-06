@@ -25,13 +25,13 @@ import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractStatusBadge } from '@/features/contracts/components/contract-status-badge';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
+import {
+  readPositivePage,
+  updateListFilter,
+  updateListPage,
+} from '@/lib/url-search-params';
 
 const PAGE_SIZE = 20;
-
-function readPage(value: string | null): number {
-  const page = Number(value);
-  return Number.isInteger(page) && page > 0 ? page : 1;
-}
 
 function readStatus(value: string | null): AppendixStatus | undefined {
   return appendixStatuses.find((status) => status === value);
@@ -39,7 +39,7 @@ function readStatus(value: string | null): AppendixStatus | undefined {
 
 function ContractAppendices({ contractId }: { contractId: string }) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = readPage(searchParams.get('page'));
+  const page = readPositivePage(searchParams.get('page'));
   const search = searchParams.get('search')?.trim() ?? '';
   const status = readStatus(searchParams.get('status'));
   const params = useMemo<AppendixListParams>(
@@ -63,26 +63,15 @@ function ContractAppendices({ contractId }: { contractId: string }) {
 
   const updateFilter = useCallback(
     (name: 'search' | 'status', value: string) => {
-      setSearchParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          next.delete('page');
-          if (value) next.set(name, value);
-          else next.delete(name);
-          return next;
-        },
-        { replace: true },
-      );
+      setSearchParams((current) => updateListFilter(current, name, value), {
+        replace: true,
+      });
     },
     [setSearchParams],
   );
   const setPage = useCallback(
     (nextPage: number) => {
-      setSearchParams((current) => {
-        const next = new URLSearchParams(current);
-        next.set('page', String(nextPage));
-        return next;
-      });
+      setSearchParams((current) => updateListPage(current, nextPage));
     },
     [setSearchParams],
   );

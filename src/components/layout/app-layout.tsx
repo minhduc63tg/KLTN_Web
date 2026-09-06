@@ -107,11 +107,17 @@ export function AppLayout() {
 
   return (
     <div className="bg-muted/35 min-h-screen">
-      <aside className="bg-card fixed inset-y-0 left-0 z-30 hidden w-64 border-r lg:block">
+      <a
+        className="bg-background text-foreground focus-visible:ring-ring fixed top-3 left-3 z-50 -translate-y-20 rounded-md px-4 py-2 text-sm font-medium shadow-lg transition-transform focus:translate-y-0 focus-visible:ring-2"
+        href="#main-content"
+      >
+        Bỏ qua điều hướng
+      </a>
+      <aside className="bg-card fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r lg:flex">
         <div className="flex h-16 items-center border-b px-5">
           <Brand />
         </div>
-        <div className="py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto py-4">
           <AppNavigation isAdmin={user?.role === 'ADMIN'} />
         </div>
       </aside>
@@ -158,7 +164,11 @@ export function AppLayout() {
           <LogoutButton compact />
         </header>
 
-        <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+        <main
+          className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8"
+          id="main-content"
+          tabIndex={-1}
+        >
           <Outlet />
         </main>
       </div>

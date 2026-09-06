@@ -3,6 +3,7 @@ import { LoaderCircle, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,11 +35,13 @@ export function DeletePartnerDialog({
 }: DeletePartnerDialogProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const deleteMutation = useMutation({
     mutationFn: () => deletePartner(partner.id),
   });
 
   const handleDelete = async () => {
+    setErrorMessage(null);
     try {
       await deleteMutation.mutateAsync();
       queryClient.removeQueries({ queryKey: partnerKeys.detail(partner.id) });
@@ -47,17 +50,23 @@ export function DeletePartnerDialog({
       toast.success(`Đã xoá đối tác “${partner.name}”.`);
       onDeleted?.();
     } catch (error) {
-      toast.error(
-        getPartnerErrorMessage(
-          error,
-          'Không thể xoá đối tác. Vui lòng thử lại.',
-        ),
+      const message = getPartnerErrorMessage(
+        error,
+        'Không thể xoá đối tác. Vui lòng thử lại.',
       );
+      setErrorMessage(message);
+      toast.error(message);
     }
   };
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
+    <AlertDialog
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setErrorMessage(null);
+      }}
+      open={open}
+    >
       <AlertDialogTrigger asChild>
         <Button
           aria-label={compact ? `Xoá ${partner.name}` : undefined}
@@ -78,6 +87,7 @@ export function DeletePartnerDialog({
             trống. Thao tác này không thể hoàn tác.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <OperationError message={errorMessage} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={deleteMutation.isPending}>
             Huỷ

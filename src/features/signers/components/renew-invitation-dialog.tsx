@@ -1,6 +1,7 @@
 import { KeyRound, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 
+import { OperationError } from '@/components/common/operation-error';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 import type { Signer } from '../types/signer';
+import { getSignerErrorMessage } from '../utils/signer-error-message';
 
 interface RenewInvitationDialogProps {
   signer: Signer;
@@ -28,18 +30,28 @@ export function RenewInvitationDialog({
   onRenew,
 }: RenewInvitationDialogProps) {
   const [open, setOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleRenew = async () => {
+    setErrorMessage(null);
     try {
       await onRenew();
       setOpen(false);
-    } catch {
-      // The manager keeps the dialog open and shows the normalized error toast.
+    } catch (error) {
+      setErrorMessage(
+        getSignerErrorMessage(error, 'Không thể tạo lại lời mời người ký.'),
+      );
     }
   };
 
   return (
-    <AlertDialog onOpenChange={setOpen} open={open}>
+    <AlertDialog
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setErrorMessage(null);
+      }}
+      open={open}
+    >
       <AlertDialogTrigger asChild>
         <Button size="sm" type="button" variant="outline">
           <KeyRound aria-hidden="true" />
@@ -56,6 +68,7 @@ export function RenewInvitationDialog({
             hiển thị một lần sau khi API xử lý thành công.
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <OperationError message={errorMessage} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isPending}>Huỷ</AlertDialogCancel>
           <AlertDialogAction
