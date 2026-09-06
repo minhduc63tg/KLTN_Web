@@ -1,4 +1,11 @@
-import { CalendarDays, Eye, FileText, Pencil, UsersRound } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarDays,
+  Eye,
+  FileText,
+  Pencil,
+  UsersRound,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -26,7 +33,7 @@ import { DeleteContractDialog } from './delete-contract-dialog';
 export function ContractList({ contracts }: { contracts: Contract[] }) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border lg:block">
+      <div className="bg-card border-border/80 hidden overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.025)] lg:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -44,13 +51,13 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
               <TableRow key={contract.id}>
                 <TableCell>
                   <Link
-                    className="text-foreground hover:text-primary block max-w-72 hover:underline"
+                    className="text-foreground hover:text-primary block max-w-72 rounded-sm"
                     to={`/app/contracts/${contract.id}`}
                   >
-                    <span className="block font-mono text-xs font-semibold">
+                    <span className="text-primary block font-mono text-xs font-bold tracking-wide">
                       {contract.code}
                     </span>
-                    <span className="mt-1 block truncate font-medium">
+                    <span className="mt-1.5 block truncate font-semibold">
                       {contract.title}
                     </span>
                   </Link>
@@ -72,14 +79,10 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
-                    <Button
-                      asChild
-                      aria-label={`Xem ${contract.code}`}
-                      size="icon"
-                      variant="ghost"
-                    >
+                    <Button asChild size="sm" variant="outline">
                       <Link to={`/app/contracts/${contract.id}`}>
                         <Eye aria-hidden="true" />
+                        Xem
                       </Link>
                     </Button>
                     {contract.status === 'DRAFT' ? (
@@ -107,21 +110,29 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
 
       <div className="grid gap-4 lg:hidden">
         {contracts.map((contract) => (
-          <Card key={contract.id}>
+          <Card
+            className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            key={contract.id}
+          >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                   <FileText aria-hidden="true" className="size-5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-semibold">
+                    <span className="text-primary font-mono text-xs font-bold tracking-wide">
                       {contract.code}
                     </span>
                     <ContractStatusBadge status={contract.status} />
                   </div>
-                  <CardTitle className="mt-2 truncate text-base">
-                    {contract.title}
+                  <CardTitle className="mt-2 text-base">
+                    <Link
+                      className="hover:text-primary rounded-sm transition-colors"
+                      to={`/app/contracts/${contract.id}`}
+                    >
+                      {contract.title}
+                    </Link>
                   </CardTitle>
                   <CardDescription>
                     Cập nhật {formatDate(contract.updatedAt)}
@@ -130,14 +141,14 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="text-muted-foreground grid gap-2 text-sm sm:grid-cols-2">
-                <p className="flex items-center gap-2">
+              <div className="bg-surface-subtle/70 text-muted-foreground grid gap-3 rounded-xl p-3.5 text-sm sm:grid-cols-2">
+                <p className="flex min-w-0 items-center gap-2">
                   <UsersRound aria-hidden="true" className="size-4" />
                   <span className="truncate">
                     {contract.partner?.name ?? 'Chưa chọn đối tác'}
                   </span>
                 </p>
-                <p className="flex items-center gap-2">
+                <p className="flex items-center gap-2 sm:justify-end">
                   <CalendarDays aria-hidden="true" className="size-4" />
                   <span>
                     {formatDateOnly(contract.effectiveDate)} –{' '}
@@ -145,9 +156,12 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                   </span>
                 </p>
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-                <Button asChild size="sm" variant="outline">
-                  <Link to={`/app/contracts/${contract.id}`}>Xem</Link>
+              <div className="border-border/70 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+                <Button asChild className="mr-auto" size="sm">
+                  <Link to={`/app/contracts/${contract.id}`}>
+                    Mở hợp đồng
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
                 </Button>
                 {contract.status === 'DRAFT' ? (
                   <>

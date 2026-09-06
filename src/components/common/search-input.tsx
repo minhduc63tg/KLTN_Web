@@ -51,14 +51,14 @@ export function SearchInput({
   };
 
   return (
-    <div className="relative w-full sm:max-w-sm">
+    <div className="group relative w-full sm:max-w-sm">
       <Search
         aria-hidden="true"
-        className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2"
+        className="text-muted-foreground group-focus-within:text-primary absolute top-1/2 left-3.5 size-4 -translate-y-1/2 transition-colors"
       />
       <Input
         aria-label="Tìm kiếm"
-        className="pr-10 pl-9"
+        className="pr-11 pl-10"
         maxLength={maxLength}
         onChange={(event) => queueSearch(event.target.value)}
         placeholder={placeholder}

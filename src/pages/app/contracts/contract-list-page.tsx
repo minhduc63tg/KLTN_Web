@@ -91,11 +91,15 @@ export function ContractListPage() {
             </Link>
           </Button>
         }
-        description="Quản lý các hợp đồng thuộc tài khoản hiện tại và mở không gian làm việc của từng hợp đồng."
+        description="Tìm kiếm, theo dõi trạng thái và mở không gian làm việc của từng hợp đồng."
+        eyebrow="Tài liệu"
         title="Hợp đồng"
       />
 
-      <div className="bg-card grid gap-3 rounded-xl border p-4 md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_14rem_16rem_auto]">
+      <section
+        aria-label="Bộ lọc hợp đồng"
+        className="bg-card border-border/80 grid gap-3 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(15,23,42,0.025)] md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_14rem_16rem_auto]"
+      >
         <SearchInput
           initialValue={search}
           key={search}
@@ -141,10 +145,14 @@ export function ContractListPage() {
           <RotateCcw aria-hidden="true" />
           Xoá bộ lọc
         </Button>
-      </div>
+      </section>
 
       {contractsQuery.isFetching && !contractsQuery.isPending ? (
-        <p className="text-muted-foreground text-xs" role="status">
+        <p
+          className="text-primary flex items-center gap-2 text-xs font-medium"
+          role="status"
+        >
+          <span className="bg-primary size-1.5 animate-pulse rounded-full" />
           Đang cập nhật danh sách…
         </p>
       ) : null}

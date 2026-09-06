@@ -31,7 +31,7 @@ function AlertDialogOverlay({
   return (
     <AlertDialogPrimitive.Overlay
       className={cn(
-        'fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[1px]',
+        'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]',
         className,
       )}
       data-slot="alert-dialog-overlay"
@@ -49,7 +49,7 @@ function AlertDialogContent({
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
         className={cn(
-          'bg-background fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-xl border p-6 shadow-xl',
+          'bg-surface-raised border-border/80 fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto rounded-2xl border p-5 shadow-[0_24px_80px_rgba(15,23,42,0.24)] sm:p-6',
           className,
         )}
         data-slot="alert-dialog-content"
@@ -88,7 +88,7 @@ function AlertDialogTitle({
 }: ComponentProps<typeof AlertDialogPrimitive.Title>) {
   return (
     <AlertDialogPrimitive.Title
-      className={cn('text-lg font-semibold', className)}
+      className={cn('text-lg font-semibold tracking-tight', className)}
       data-slot="alert-dialog-title"
       {...props}
     />

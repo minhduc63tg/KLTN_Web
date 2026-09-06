@@ -8,23 +8,23 @@ interface SignerStatusPresentation {
 const presentationByStatus: Record<SignerStatus, SignerStatusPresentation> = {
   PENDING: {
     label: 'Đang chờ',
-    className: 'border-amber-200 bg-amber-50 text-amber-700',
+    className: 'border-warning/25 bg-warning-soft text-warning-foreground',
   },
   OTP_VERIFIED: {
     label: 'Đã xác thực OTP',
-    className: 'border-sky-200 bg-sky-50 text-sky-700',
+    className: 'border-info/20 bg-info-soft text-info-foreground',
   },
   SIGNED: {
     label: 'Đã ký',
-    className: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    className: 'border-success/20 bg-success-soft text-success-foreground',
   },
   DECLINED: {
     label: 'Từ chối',
-    className: 'border-red-200 bg-red-50 text-red-700',
+    className: 'border-destructive/20 bg-destructive/10 text-destructive',
   },
   EXPIRED: {
     label: 'Hết hạn',
-    className: 'border-orange-200 bg-orange-50 text-orange-700',
+    className: 'border-warning/25 bg-warning-soft text-warning-foreground',
   },
 };
 

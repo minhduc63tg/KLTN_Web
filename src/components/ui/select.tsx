@@ -10,7 +10,7 @@ function Select({
   return (
     <select
       className={cn(
-        'border-input bg-background ring-offset-background flex h-10 w-full rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50',
+        'border-input bg-surface-raised ring-offset-background disabled:bg-muted/60 flex h-11 w-full rounded-lg border px-3.5 py-2 text-sm shadow-xs transition-[border-color,box-shadow,background-color] disabled:cursor-not-allowed disabled:opacity-70',
         className,
       )}
       data-slot="select"

@@ -28,7 +28,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        'fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[1px]',
+        'fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px]',
         className,
       )}
       {...props}
@@ -50,7 +50,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          'bg-background fixed z-50 flex flex-col gap-4 border shadow-xl',
+          'bg-surface-raised fixed z-50 flex flex-col gap-4 border shadow-[0_24px_80px_rgba(15,23,42,0.2)]',
           side === 'left' && 'inset-y-0 left-0 h-full w-4/5 max-w-xs border-r',
           side === 'right' &&
             'inset-y-0 right-0 h-full w-4/5 max-w-xs border-l',
@@ -61,7 +61,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="text-muted-foreground hover:text-foreground absolute top-3 right-3 flex size-10 items-center justify-center rounded-md transition-colors">
+        <SheetPrimitive.Close className="text-muted-foreground hover:bg-accent hover:text-foreground absolute top-3 right-3 flex size-10 items-center justify-center rounded-lg transition-colors">
           <X aria-hidden="true" />
           <span className="sr-only">Đóng</span>
         </SheetPrimitive.Close>

@@ -21,10 +21,28 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-raised: var(--surface-raised);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-foreground: var(--info-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
 :root {
@@ -37,25 +55,42 @@
     BlinkMacSystemFont,
     'Segoe UI',
     sans-serif;
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.004 247.9);
-  --foreground: oklch(0.208 0.042 265.8);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.208 0.042 265.8);
+  --radius: 0.75rem;
+  --background: oklch(0.976 0.006 252.6);
+  --foreground: oklch(0.205 0.036 263.3);
+  --card: oklch(0.998 0.002 247.8);
+  --card-foreground: oklch(0.205 0.036 263.3);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.208 0.042 265.8);
-  --primary: oklch(0.35 0.11 255.8);
+  --popover-foreground: oklch(0.205 0.036 263.3);
+  --primary: oklch(0.43 0.155 257.8);
   --primary-foreground: oklch(0.985 0.002 247.8);
-  --secondary: oklch(0.956 0.012 255.5);
-  --secondary-foreground: oklch(0.278 0.055 257.4);
-  --muted: oklch(0.956 0.008 247.9);
-  --muted-foreground: oklch(0.48 0.035 257.3);
-  --accent: oklch(0.932 0.027 252.5);
-  --accent-foreground: oklch(0.278 0.055 257.4);
-  --destructive: oklch(0.58 0.22 27.3);
-  --border: oklch(0.9 0.014 255.5);
-  --input: oklch(0.9 0.014 255.5);
-  --ring: oklch(0.56 0.14 252.4);
+  --secondary: oklch(0.95 0.018 255.8);
+  --secondary-foreground: oklch(0.29 0.064 257.4);
+  --muted: oklch(0.948 0.009 252.2);
+  --muted-foreground: oklch(0.47 0.031 257.1);
+  --accent: oklch(0.936 0.031 252.4);
+  --accent-foreground: oklch(0.292 0.068 257.2);
+  --destructive: oklch(0.565 0.215 27.2);
+  --border: oklch(0.889 0.014 252.5);
+  --input: oklch(0.865 0.018 252.5);
+  --ring: oklch(0.55 0.16 256.2);
+  --surface: oklch(0.991 0.003 247.8);
+  --surface-subtle: oklch(0.958 0.011 252.5);
+  --surface-raised: oklch(1 0 0);
+  --sidebar: oklch(0.225 0.049 262.2);
+  --sidebar-foreground: oklch(0.965 0.008 252.2);
+  --sidebar-muted: oklch(0.73 0.027 254.5);
+  --sidebar-accent: oklch(0.31 0.07 258.5);
+  --sidebar-border: oklch(0.35 0.055 260.4);
+  --success: oklch(0.515 0.145 159.2);
+  --success-soft: oklch(0.955 0.039 157.6);
+  --success-foreground: oklch(0.36 0.102 158.3);
+  --warning: oklch(0.67 0.148 74.8);
+  --warning-soft: oklch(0.967 0.047 82.2);
+  --warning-foreground: oklch(0.43 0.105 68.2);
+  --info: oklch(0.56 0.142 238.7);
+  --info-soft: oklch(0.956 0.032 237.8);
+  --info-foreground: oklch(0.39 0.112 242.7);
 }
 
 @layer base {
@@ -64,11 +99,27 @@
   }
 
   html {
-    @apply bg-background min-h-full;
+    @apply bg-background min-h-full scroll-smooth;
   }
 
   body {
     @apply bg-background text-foreground min-h-screen antialiased;
+    line-height: 1.5;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   button,

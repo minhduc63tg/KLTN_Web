@@ -545,3 +545,72 @@ src/lib/api/*
 ```
 
 Không tự mở rộng sang audit/report/notification, blockchain, Merkle, QR hoặc AI khi backend chưa có API tương ứng.
+
+## UI/UX modernization — U1 đã triển khai
+
+Kế hoạch chi tiết nằm tại `UI_UX_UPGRADE_PLAN.md`. U1 tập trung vào design foundations và một số màn hình đại diện, không thêm API/domain mới.
+
+Thay đổi chính:
+
+- Bổ sung semantic color tokens cho surface, sidebar, success, warning và info; tinh chỉnh primary, neutral, radius và typography nền.
+- Chuẩn hoá button, badge, card, input, textarea, select, table, alert, dialog, sheet và skeleton.
+- Nâng cấp PageHeader, FormField, SearchInput, Pagination, EmptyState, ErrorState và PageSkeleton.
+- App shell có sidebar enterprise đậm, active state rõ hơn, user summary và content spacing mới; nested route hiện giữ đúng active navigation.
+- Auth layout chuyển từ nội dung mô tả kỹ thuật sang value proposition và benefit của sản phẩm.
+- Dashboard bỏ placeholder “Authentication đã sẵn sàng”, thay bằng hero, quick actions, workspace links, hashing và profile entry point. Dashboard metrics/data widgets thật vẫn thuộc U3.
+- Contract list là data-view đại diện: filter surface, refresh feedback, table hierarchy, mobile card và primary/secondary actions rõ hơn.
+- Contract/appendix/signer status dùng semantic tokens thống nhất thay vì màu Tailwind hard-code riêng lẻ.
+- Không thay đổi API client, query invalidation, authorization hoặc business state rules.
+
+U0 live baseline caveat:
+
+- Source/code audit đã hoàn tất.
+- Backend không lắng nghe trên cổng `3000` trong phiên U1, vì vậy live E2E/visual baseline với dữ liệu thật chưa được chạy. Việc này cần thực hiện trước hoặc trong review U2.
+
+Quality snapshot sau U1:
+
+```text
+npm run format       passed
+npm run format:check passed
+npm run lint         passed
+npm run typecheck    passed
+npm test             26 files, 90 tests passed
+npm run build        passed, no bundle-size warning
+```
+
+Review gate hiện tại: **U1 đã hoàn tất về code và automated checks; chờ manual visual review trước U2**.
+
+## UI/UX modernization — U2 đã triển khai
+
+U2 nâng cấp application shell và navigation, không thay đổi route guard hoặc API contract.
+
+Thay đổi chính:
+
+- Tách navigation thành component riêng và phân nhóm `Công việc`, `Công cụ`, `Quản trị`.
+- `Hồ sơ` được chuyển khỏi navigation chính sang user menu và profile shortcut cuối sidebar.
+- Nhóm quản trị và shortcut quản trị chỉ xuất hiện cho tài khoản `ADMIN`.
+- Nested contract/partner/admin routes giữ đúng active section trong sidebar.
+- Thêm breadcrumb theo route cho toàn bộ route app hiện tại, bao gồm contract version, appendix và các trang edit/detail động.
+- Mobile topbar dùng context title gọn; desktop topbar dùng breadcrumb đầy đủ.
+- Thêm accessible user dropdown với thông tin tài khoản, link hồ sơ, admin shortcut và logout.
+- User dropdown dùng `@radix-ui/react-dropdown-menu` để có keyboard navigation, focus management và dismiss behavior nhất quán với các Radix primitive hiện có.
+- Thêm unit/markup tests cho route breadcrumb mapping, navigation groups, admin visibility và nested active state.
+
+Dependency thêm trong U2:
+
+```text
+@radix-ui/react-dropdown-menu
+```
+
+Quality snapshot sau U2:
+
+```text
+npm run format    passed
+npm run lint      passed
+npm run typecheck passed
+npm test          28 files, 96 tests passed
+npm run build     passed, no bundle-size warning
+npm audit         0 vulnerabilities
+```
+
+Review gate hiện tại: **U2 đã hoàn tất về code và automated checks; chờ review trước U3 Dashboard**.

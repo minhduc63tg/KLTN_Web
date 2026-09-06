@@ -21,15 +21,15 @@ export function ErrorState({
   return (
     <div
       className={cn(
-        'bg-card flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center',
+        'bg-surface border-destructive/25 flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center',
         className,
       )}
       role="alert"
     >
-      <div className="bg-destructive/10 text-destructive mb-4 flex size-11 items-center justify-center rounded-full">
-        <AlertTriangle aria-hidden="true" className="size-5" />
+      <div className="bg-destructive/10 text-destructive ring-destructive/10 mb-4 flex size-12 items-center justify-center rounded-2xl ring-1">
+        <AlertTriangle aria-hidden="true" className="size-5.5" />
       </div>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       <p className="text-muted-foreground mt-2 max-w-md text-sm leading-6">
         {message}
       </p>

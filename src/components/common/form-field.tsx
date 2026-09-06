@@ -33,14 +33,14 @@ export function FormField({
     : children;
 
   return (
-    <div className={cn('space-y-2', className)}>
-      <label className="text-sm font-medium" htmlFor={id}>
+    <div className={cn('space-y-2.5', className)}>
+      <label className="text-sm font-semibold" htmlFor={id}>
         {label}
       </label>
       {control}
       {error ? (
         <p
-          className="text-destructive text-xs leading-5"
+          className="text-destructive flex items-start gap-1.5 text-xs leading-5 font-medium"
           id={descriptionId}
           role="alert"
         >
