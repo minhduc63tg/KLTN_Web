@@ -38,7 +38,7 @@ function ContractDetail({ contractId }: { contractId: string }) {
     queryFn: () => getContract(contractId),
   });
 
-  if (contractQuery.isPending) return <PageSkeleton />;
+  if (contractQuery.isPending) return <PageSkeleton variant="detail" />;
   if (contractQuery.isError) {
     return (
       <ErrorState

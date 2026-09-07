@@ -88,12 +88,27 @@ export function SessionActions() {
                 hồi. Bạn cần đăng nhập lại để tiếp tục.
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
+              <div className="grid grid-cols-[7rem_1fr] gap-3">
+                <dt className="text-muted-foreground">Phạm vi</dt>
+                <dd className="font-semibold">Tất cả thiết bị</dd>
+              </div>
+              <div className="grid grid-cols-[7rem_1fr] gap-3">
+                <dt className="text-muted-foreground">Phiên hiện tại</dt>
+                <dd>Cũng sẽ kết thúc</dd>
+              </div>
+              <div className="grid grid-cols-[7rem_1fr] gap-3">
+                <dt className="text-muted-foreground">Tiếp theo</dt>
+                <dd>Đăng nhập lại để tiếp tục sử dụng</dd>
+              </div>
+            </dl>
             <OperationError message={errorMessage} />
             <AlertDialogFooter>
               <AlertDialogCancel disabled={logoutAllMutation.isPending}>
                 Huỷ
               </AlertDialogCancel>
               <AlertDialogAction
+                className="bg-destructive hover:bg-destructive/90 text-white"
                 disabled={logoutAllMutation.isPending}
                 onClick={(event) => {
                   event.preventDefault();
@@ -105,7 +120,7 @@ export function SessionActions() {
                 ) : (
                   <LogOut aria-hidden="true" />
                 )}
-                Xác nhận đăng xuất
+                Đăng xuất tất cả
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

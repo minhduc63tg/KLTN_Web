@@ -46,7 +46,7 @@ function ContractVersionDetail({
   });
 
   if (contractQuery.isPending || versionQuery.isPending) {
-    return <PageSkeleton />;
+    return <PageSkeleton variant="detail" />;
   }
   if (contractQuery.isError || versionQuery.isError) {
     return (

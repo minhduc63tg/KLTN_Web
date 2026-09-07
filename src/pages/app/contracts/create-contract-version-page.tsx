@@ -32,7 +32,7 @@ function CreateContractVersion({ contractId }: { contractId: string }) {
       createContractVersion(contractId, toCreateContractVersionPayload(values)),
   });
 
-  if (contractQuery.isPending) return <PageSkeleton />;
+  if (contractQuery.isPending) return <PageSkeleton variant="form" />;
   if (contractQuery.isError) {
     return (
       <ErrorState

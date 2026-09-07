@@ -50,7 +50,7 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
   });
 
   if (contractQuery.isPending || appendixQuery.isPending)
-    return <PageSkeleton />;
+    return <PageSkeleton variant="detail" />;
   if (contractQuery.isError || appendixQuery.isError) {
     return (
       <ErrorState

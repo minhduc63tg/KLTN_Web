@@ -44,9 +44,9 @@ export function AuthLayout() {
           <p className="text-sm font-semibold tracking-[0.18em] text-blue-300 uppercase">
             Không gian hợp đồng số
           </p>
-          <h1 className="mt-5 text-4xl leading-[1.15] font-semibold tracking-[-0.035em] xl:text-5xl">
+          <p className="mt-5 text-4xl leading-[1.15] font-semibold tracking-[-0.035em] xl:text-5xl">
             Mọi hợp đồng, một quy trình rõ ràng.
-          </h1>
+          </p>
           <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 xl:text-lg">
             Tạo, quản lý phiên bản và theo dõi tiến trình ký tài liệu trong một
             không gian làm việc tập trung.
@@ -59,7 +59,7 @@ export function AuthLayout() {
                   <div className="mb-3 flex size-9 items-center justify-center rounded-lg bg-white/8 ring-1 ring-white/10">
                     <Icon aria-hidden="true" className="size-4 text-blue-300" />
                   </div>
-                  <h2 className="text-sm font-semibold">{item.title}</h2>
+                  <p className="text-sm font-semibold">{item.title}</p>
                   <p className="mt-1.5 text-xs leading-5 text-slate-400">
                     {item.description}
                   </p>

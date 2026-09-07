@@ -55,10 +55,9 @@ export function InvitationTokenDialog({
             Lời mời dành cho {signerName}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Liên kết chỉ được tạo trong bộ nhớ từ token API trả về và không được
-            lưu trong frontend. Hãy chuyển liên kết qua kênh an toàn; token
-            trong URL fragment sẽ được xoá khỏi thanh địa chỉ khi người ký mở
-            trang.
+            Liên kết chỉ được tạo tạm thời và không được lưu lâu dài trên trình
+            duyệt. Hãy chuyển liên kết qua kênh an toàn; mã lời mời trong URL
+            fragment sẽ được xoá khỏi thanh địa chỉ khi người ký mở trang.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {invitation ? (

@@ -37,7 +37,7 @@ function AdminUserDetail({ userId }: { userId: string }) {
   });
 
   if (userQuery.isPending) {
-    return <PageSkeleton />;
+    return <PageSkeleton variant="detail" />;
   }
 
   if (userQuery.isError) {
@@ -57,6 +57,13 @@ function AdminUserDetail({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to="/app/admin/users">
+          <ArrowLeft aria-hidden="true" />
+          Danh sách người dùng
+        </Link>
+      </Button>
+
       <PageHeader
         actions={
           isCurrentUser ? undefined : <UpdateAccountRoleDialog user={user} />
@@ -65,20 +72,13 @@ function AdminUserDetail({ userId }: { userId: string }) {
         title={user.fullName}
       />
 
-      <Button asChild variant="ghost">
-        <Link to="/app/admin/users">
-          <ArrowLeft aria-hidden="true" />
-          Danh sách người dùng
-        </Link>
-      </Button>
-
       {isCurrentUser ? (
         <Alert>
           <Info aria-hidden="true" className="mb-2 size-4" />
           <AlertTitle>Đây là tài khoản đang đăng nhập</AlertTitle>
           <AlertDescription>
-            Backend không cho phép quản trị viên tự thay đổi vai trò của chính
-            mình. Hãy dùng một tài khoản quản trị khác nếu cần cập nhật.
+            Bạn không thể tự thay đổi vai trò của chính mình. Hãy dùng một tài
+            khoản quản trị khác nếu cần cập nhật.
           </AlertDescription>
         </Alert>
       ) : null}

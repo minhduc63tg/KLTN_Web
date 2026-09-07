@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound, LoaderCircle, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { ClockAlert, KeyRound, LoaderCircle, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
@@ -24,6 +24,11 @@ import {
 } from '../schemas/guest-signing-schema';
 import type { OtpChallenge } from '../types/guest-signing';
 import { getGuestSigningErrorMessage } from '../utils/guest-signing-error-message';
+import {
+  formatOtpRemainingTime,
+  getOtpRemainingSeconds,
+  normalizeOtpInput,
+} from '../utils/otp-expiry';
 
 interface GuestOtpFormProps {
   challenge: OtpChallenge;
@@ -39,10 +44,22 @@ export function GuestOtpForm({
   onVerify,
 }: GuestOtpFormProps) {
   const [isResending, setIsResending] = useState(false);
+  const [now, setNow] = useState(() => Date.parse(challenge.expiresAt) - 1);
   const form = useForm<GuestOtpFormValues>({
     resolver: zodResolver(guestOtpSchema),
     defaultValues: { otp: '' },
   });
+  const remainingSeconds = getOtpRemainingSeconds(challenge.expiresAt, now);
+  const isExpired = remainingSeconds === 0;
+
+  useEffect(() => {
+    const initialUpdate = window.setTimeout(() => setNow(Date.now()), 0);
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      window.clearTimeout(initialUpdate);
+      window.clearInterval(timer);
+    };
+  }, [challenge.expiresAt]);
 
   const handleSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
@@ -87,19 +104,34 @@ export function GuestOtpForm({
         </div>
         <CardTitle>Nhập mã OTP</CardTitle>
         <CardDescription className="leading-6">
-          Nhập mã gồm 6 chữ số. Mã hiện tại hết hạn lúc{' '}
+          Nhập mã gồm 6 chữ số được gửi cho bạn. Hạn dùng:{' '}
           {formatDateTime(challenge.expiresAt)}.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div
+          aria-live={isExpired ? 'polite' : undefined}
+          className={
+            isExpired
+              ? 'bg-destructive/10 text-destructive flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium'
+              : 'bg-info-soft text-info-foreground flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium'
+          }
+          role={isExpired ? 'status' : undefined}
+        >
+          <ClockAlert aria-hidden="true" className="size-4" />
+          {isExpired
+            ? 'Mã OTP đã hết hạn. Hãy gửi lại để nhận mã mới.'
+            : `Mã còn hiệu lực ${formatOtpRemainingTime(remainingSeconds)}`}
+        </div>
+
         {challenge.developmentOtp ? (
-          <Alert className="border-amber-300 bg-amber-50">
-            <AlertTitle className="flex items-center gap-2 text-amber-900">
-              OTP môi trường phát triển
-              <Badge variant="outline">Local only</Badge>
+          <Alert className="border-warning/30 bg-warning-soft">
+            <AlertTitle className="text-warning-foreground flex items-center gap-2">
+              Mã kiểm thử
+              <Badge variant="outline">Chỉ môi trường local</Badge>
             </AlertTitle>
-            <AlertDescription className="text-amber-900">
-              Backend đang bật chế độ kiểm thử và trả OTP trực tiếp:{' '}
+            <AlertDescription className="text-warning-foreground">
+              Môi trường hiện tại cung cấp mã OTP trực tiếp để kiểm thử:{' '}
               <code className="font-semibold tracking-[0.2em]">
                 {challenge.developmentOtp}
               </code>
@@ -118,16 +150,27 @@ export function GuestOtpForm({
             <Input
               aria-invalid={Boolean(form.formState.errors.otp)}
               autoComplete="one-time-code"
-              className="text-center font-mono text-lg tracking-[0.35em]"
+              autoFocus
+              className="text-center font-mono text-xl tracking-[0.45em]"
+              disabled={isBusy || isExpired}
+              enterKeyHint="done"
               id="guest-otp"
               inputMode="numeric"
               maxLength={6}
               pattern="[0-9]*"
               placeholder="000000"
-              {...form.register('otp')}
+              {...form.register('otp', {
+                onChange: (event) => {
+                  event.target.value = normalizeOtpInput(event.target.value);
+                },
+              })}
             />
           </FormField>
-          <Button className="w-full" disabled={isBusy} type="submit">
+          <Button
+            className="w-full"
+            disabled={isBusy || isExpired}
+            type="submit"
+          >
             {form.formState.isSubmitting ? (
               <LoaderCircle aria-hidden="true" className="animate-spin" />
             ) : (

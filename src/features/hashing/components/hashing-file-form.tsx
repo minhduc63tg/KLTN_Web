@@ -143,7 +143,7 @@ export function HashingFileForm({
                         {selectedFile.name}
                       </p>
                       <p className="text-muted-foreground mt-1 text-xs">
-                        {selectedFile.type || 'Không có MIME metadata'} ·{' '}
+                        {selectedFile.type || 'Không có thông tin loại file'} ·{' '}
                         {formatFileSize(selectedFile.size)}
                       </p>
                       <p className="text-primary mt-3 text-sm font-medium">

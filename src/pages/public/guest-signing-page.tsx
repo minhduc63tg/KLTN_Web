@@ -1,4 +1,4 @@
-import { FileSignature, KeyRound, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ import { GuestInvitationForm } from '@/features/guest-signing/components/guest-i
 import { GuestOtpForm } from '@/features/guest-signing/components/guest-otp-form';
 import { GuestSignatureForm } from '@/features/guest-signing/components/guest-signature-form';
 import { GuestSigningSuccess } from '@/features/guest-signing/components/guest-signing-success';
+import { GuestSigningStepper } from '@/features/guest-signing/components/guest-signing-stepper';
 import { guestSigningStorage } from '@/features/guest-signing/lib/guest-signing-storage';
 import type { GuestInvitationFormValues } from '@/features/guest-signing/schemas/guest-signing-schema';
 import type { GuestOtpFormValues } from '@/features/guest-signing/schemas/guest-signing-schema';
@@ -134,42 +135,19 @@ export function GuestSigningPage() {
         tabIndex={-1}
       >
         <div className="text-center">
-          <p className="text-primary text-sm font-medium">Guest signing</p>
+          <p className="text-primary text-sm font-semibold tracking-[0.12em] uppercase">
+            Ký với lời mời
+          </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
             Ký tài liệu bằng lời mời
           </h1>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
-            Luồng này độc lập với tài khoản ContractHub và chỉ cấp quyền cho
-            đúng lượt ký sau khi OTP được xác minh.
+            Xác minh lời mời bằng mã OTP, kiểm tra đúng tài liệu và xác nhận chữ
+            ký trong một phiên bảo mật riêng.
           </p>
         </div>
 
-        <ol
-          aria-label="Tiến trình ký dành cho khách"
-          className="grid grid-cols-3 gap-2"
-        >
-          {[
-            { step: 1, label: 'Lời mời', icon: KeyRound },
-            { step: 2, label: 'OTP', icon: ShieldCheck },
-            { step: 3, label: 'Ký', icon: FileSignature },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = currentStep >= item.step;
-            return (
-              <li
-                className={
-                  active
-                    ? 'bg-primary/10 text-primary rounded-lg border px-3 py-2 text-center text-xs font-medium'
-                    : 'text-muted-foreground rounded-lg border px-3 py-2 text-center text-xs'
-                }
-                key={item.step}
-              >
-                <Icon aria-hidden="true" className="mx-auto mb-1 size-4" />
-                {item.label}
-              </li>
-            );
-          })}
-        </ol>
+        <GuestSigningStepper currentStep={currentStep} />
 
         {result ? (
           <GuestSigningSuccess
@@ -197,8 +175,8 @@ export function GuestSigningPage() {
         )}
 
         <p className="text-muted-foreground text-center text-xs leading-5">
-          Không chia sẻ invitation token, OTP hoặc liên kết ký cho người khác.
-          ContractHub không lưu OTP trên trình duyệt.
+          Không chia sẻ mã lời mời, OTP hoặc liên kết ký. ContractHub không lưu
+          OTP trên trình duyệt.
         </p>
       </main>
     </div>

@@ -45,7 +45,7 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
   });
 
   if (contractQuery.isPending || appendixQuery.isPending)
-    return <PageSkeleton />;
+    return <PageSkeleton variant="form" />;
   if (contractQuery.isError || appendixQuery.isError) {
     return (
       <ErrorState

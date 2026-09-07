@@ -28,7 +28,7 @@ function CreateAppendix({ contractId }: { contractId: string }) {
       createAppendix(contractId, toCreateAppendixPayload(values)),
   });
 
-  if (contractQuery.isPending) return <PageSkeleton />;
+  if (contractQuery.isPending) return <PageSkeleton variant="form" />;
   if (contractQuery.isError) {
     return (
       <ErrorState

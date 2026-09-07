@@ -57,8 +57,8 @@ export function GuestInvitationForm({
         </div>
         <CardTitle>Xác nhận lời mời ký</CardTitle>
         <CardDescription className="leading-6">
-          Dán invitation token hoặc mở liên kết được người quản lý tài liệu gửi
-          cho bạn. Token chỉ được dùng để yêu cầu OTP.
+          Dán mã trong lời mời hoặc mở liên kết được người quản lý tài liệu gửi
+          cho bạn. Mã này chỉ dùng để yêu cầu OTP.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -66,9 +66,9 @@ export function GuestInvitationForm({
           <FormApiError message={form.formState.errors.root?.message} />
           <FormField
             error={form.formState.errors.invitationToken?.message}
-            hint="Token có từ 32 đến 256 ký tự và phân biệt chữ hoa, chữ thường."
+            hint="Mã có từ 32 đến 256 ký tự và phân biệt chữ hoa, chữ thường."
             id="guest-invitation-token"
-            label="Invitation token"
+            label="Mã lời mời"
           >
             <Input
               aria-invalid={Boolean(form.formState.errors.invitationToken)}
@@ -76,7 +76,7 @@ export function GuestInvitationForm({
               className="font-mono text-xs"
               id="guest-invitation-token"
               maxLength={256}
-              placeholder="Dán token từ lời mời"
+              placeholder="Dán mã từ lời mời"
               type="password"
               {...form.register('invitationToken')}
             />

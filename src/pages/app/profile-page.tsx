@@ -13,6 +13,7 @@ import {
 import { ChangePasswordForm } from '@/features/auth/components/change-password-form';
 import { SessionActions } from '@/features/auth/components/session-actions';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { getAccountRoleLabel } from '@/features/admin-users/utils/account-role';
 import { ProfileForm } from '@/features/users/components/profile-form';
 import { formatDate } from '@/lib/formatters/date';
 
@@ -42,7 +43,7 @@ export function ProfilePage() {
           </div>
           <Badge className="mt-3 sm:mt-0" variant="secondary">
             <ShieldCheck aria-hidden="true" />
-            {user.role}
+            {getAccountRoleLabel(user.role)}
           </Badge>
         </CardHeader>
         <CardContent className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">

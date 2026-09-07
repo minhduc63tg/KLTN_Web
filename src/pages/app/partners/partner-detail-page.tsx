@@ -35,7 +35,7 @@ function PartnerDetail({ partnerId }: { partnerId: string }) {
   });
 
   if (partnerQuery.isPending) {
-    return <PageSkeleton />;
+    return <PageSkeleton variant="detail" />;
   }
 
   if (partnerQuery.isError) {

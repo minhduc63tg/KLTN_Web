@@ -10,18 +10,14 @@ function Alert({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
         className,
       )}
       data-slot="alert"
-      role="alert"
       {...props}
     />
   );
 }
 
-function AlertTitle({
-  className,
-  ...props
-}: HTMLAttributes<HTMLHeadingElement>) {
+function AlertTitle({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
-    <h5
+    <div
       className={cn(
         'mb-1.5 leading-none font-semibold tracking-tight',
         className,

@@ -57,7 +57,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
     if (user.phone && !phone) {
       form.setError('phone', {
         message:
-          'API hiện tại chưa hỗ trợ xoá số điện thoại đã lưu. Hãy nhập một số hợp lệ.',
+          'Số điện thoại đã lưu hiện chưa thể xoá. Hãy nhập một số hợp lệ.',
       });
       return;
     }
@@ -101,7 +101,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
       <CardHeader>
         <CardTitle>Thông tin cá nhân</CardTitle>
         <CardDescription>
-          Email đăng nhập không thể thay đổi qua API hồ sơ hiện tại.
+          Email dùng để đăng nhập và hiện không thể thay đổi tại đây.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -164,6 +164,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
       </CardContent>
       <CardFooter className="justify-end">
         <Button
+          className="w-full sm:w-auto"
           disabled={updateMutation.isPending || !form.formState.isDirty}
           form="profile-form"
           type="submit"

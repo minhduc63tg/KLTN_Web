@@ -83,12 +83,35 @@ export function UpdateAccountRoleDialog({ user }: { user: AdminUser }) {
               : 'Tài khoản này sẽ mất quyền truy cập các chức năng quản trị, nhưng dữ liệu tài khoản vẫn được giữ nguyên.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
+          <div className="grid grid-cols-[7rem_1fr] gap-3">
+            <dt className="text-muted-foreground">Hiện tại</dt>
+            <dd className="font-semibold">{getAccountRoleLabel(user.role)}</dd>
+          </div>
+          <div className="grid grid-cols-[7rem_1fr] gap-3">
+            <dt className="text-muted-foreground">Sau thay đổi</dt>
+            <dd className="font-semibold">{getAccountRoleLabel(nextRole)}</dd>
+          </div>
+          <div className="grid grid-cols-[7rem_1fr] gap-3">
+            <dt className="text-muted-foreground">Ảnh hưởng</dt>
+            <dd>
+              {isPromotion
+                ? 'Có thể xem và thay đổi vai trò tài khoản.'
+                : 'Mất quyền truy cập khu vực quản trị.'}
+            </dd>
+          </div>
+        </dl>
         <OperationError message={errorMessage} />
         <AlertDialogFooter>
           <AlertDialogCancel disabled={updateMutation.isPending}>
             Huỷ
           </AlertDialogCancel>
           <AlertDialogAction
+            className={
+              isPromotion
+                ? undefined
+                : 'bg-destructive hover:bg-destructive/90 text-white'
+            }
             disabled={updateMutation.isPending}
             onClick={(event) => {
               event.preventDefault();
@@ -100,7 +123,11 @@ export function UpdateAccountRoleDialog({ user }: { user: AdminUser }) {
             ) : (
               <Icon aria-hidden="true" />
             )}
-            {updateMutation.isPending ? 'Đang cập nhật…' : 'Xác nhận'}
+            {updateMutation.isPending
+              ? 'Đang cập nhật…'
+              : isPromotion
+                ? 'Cấp quyền quản trị'
+                : 'Gỡ quyền quản trị'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -33,7 +33,7 @@ function EditPartner({ partnerId }: { partnerId: string }) {
   });
 
   if (partnerQuery.isPending) {
-    return <PageSkeleton />;
+    return <PageSkeleton variant="form" />;
   }
 
   if (partnerQuery.isError) {

@@ -708,3 +708,56 @@ npm run build     passed, no bundle-size warning
 ```
 
 Review gate hiện tại: **U5 đã hoàn tất về code và automated checks; dừng trước U6 Trust-sensitive flows để manual review core flow partner → contract → version → signer → start signing và direct-route state guards**.
+
+## UI/UX modernization — U6 đã triển khai
+
+U6 hoàn thiện các luồng có yêu cầu niềm tin và bảo mật cao, giữ nguyên auth contract, guest token lifecycle và authorization rules hiện có.
+
+Thay đổi chính:
+
+- Login/register dùng một `h1` thực trên mọi viewport, copy hướng vào lợi ích và yêu cầu mật khẩu/autofill vẫn đúng mục đích.
+- Profile hiển thị nhãn vai trò thân thiện, giải thích giới hạn email/số điện thoại bằng ngôn ngữ người dùng và giữ responsive save action.
+- Đổi mật khẩu nêu rõ toàn bộ phiên sẽ kết thúc; logout-all có confirmation summary về phạm vi, phiên hiện tại và bước đăng nhập lại.
+- Admin role update hiển thị vai trò hiện tại, vai trò sau thay đổi và ảnh hưởng quyền; thao tác gỡ quyền dùng destructive hierarchy rõ ràng.
+- Registered signing dialog có confirmation summary cho loại tài liệu, mã định danh và tư cách ký trước khi gửi chữ ký.
+- Guest signing có stepper bốn bước `Lời mời → Xác minh → Ký → Hoàn tất`, dùng `aria-current="step"` và trạng thái hoàn tất không chỉ dựa vào màu.
+- OTP input hỗ trợ autofill `one-time-code`, numeric keyboard, paste có ký tự phân cách, tự lọc/cắt còn sáu chữ số, countdown và trạng thái hết hạn với đường gửi lại mã.
+- Guest signing bổ sung confirmation dialog cuối với loại tài liệu, mã định danh và URL ảnh chữ ký; mutation chỉ chạy sau xác nhận.
+- Invitation tiếp tục được đọc từ URL fragment rồi xoá khỏi address bar; authorization ngắn hạn chỉ dùng session storage có expiry; OTP không được ghi storage hoặc console.
+- Copy giao diện không còn dùng các thuật ngữ `backend`, `API`, `phase`, `workflow` hoặc `invitation token` khi không cần thiết.
+
+## UI/UX modernization — U7 đã triển khai
+
+U7 đóng các khoảng trống responsive, accessibility và release documentation ở mức implementation/source audit.
+
+Thay đổi chính:
+
+- `PageSkeleton` có ba biến thể `list`, `detail`, `form`; các route detail/edit/create chính dùng skeleton khớp cấu trúc trang thay vì một mẫu generic.
+- Default và icon buttons tăng lên touch target 44 px; small buttons đạt 44 px trên mobile và trở lại compact ở desktop.
+- Alert title không còn dùng heading `h5` cố định, tránh nhảy cấp heading; informational alert không mặc định tạo assertive live region.
+- Auth layout chỉ giữ một page `h1`; app/guest pages tiếp tục có main landmark, skip link và visible focus ring.
+- Dialog giữ max-height theo `100dvh`, có vùng scroll, mobile stacked actions, title/description và disabled state khi mutation chạy.
+- Reduced-motion CSS hiện có đã được xác nhận bao phủ animation, transition và smooth scroll.
+- Rà source cho chuỗi dài, table overflow có chủ ý, mobile-card breakpoints, form stacking và token/OTP logging; không thấy obvious happy-path overflow hoặc secret logging.
+- Cập nhật `README.md` từ trạng thái W3 cũ sang phạm vi Stage 1–4 và UI/UX U1–U7 hiện tại.
+- Thêm `UI_UX_QUALITY_MATRIX.md`, tách rõ phần đã đạt qua code/automated review với manual viewport/E2E acceptance còn mở.
+- Không thêm dependency mới trong U6–U7.
+
+Quality snapshot sau U6–U7:
+
+```text
+npm run format       passed
+npm run format:check passed
+npm run lint         passed
+npm run typecheck    passed
+npm test             34 files, 108 tests passed
+npm run build        passed, no bundle-size warning
+```
+
+Manual acceptance caveat:
+
+- Backend không lắng nghe trên cổng `3000` tại thời điểm review ngày 2026-09-07.
+- Vì không có backend/data/accounts hợp lệ, chưa chạy live browser matrix ở 360/390/768/1024/1440 px, 200% zoom hoặc core E2E USER/ADMIN/guest.
+- Danh sách acceptance còn mở được ghi tại `UI_UX_QUALITY_MATRIX.md`; không đánh dấu các kiểm tra live này là đã đạt khi chưa có bằng chứng.
+
+Trạng thái hiện tại: **U1–U7 hoàn tất về implementation và automated quality gate. Đợt UI/UX chờ manual browser/E2E acceptance với backend local trước khi coi Definition of Done đạt hoàn toàn**.

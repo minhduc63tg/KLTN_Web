@@ -80,14 +80,31 @@ export function RegisteredSignDialog({
             Xác nhận ký {document.label.toLowerCase()}
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Bạn đang ký với tư cách “{signer.signerRole ?? signer.fullName}” cho
-            tài liệu có mã định danh {document.documentId}. Backend sẽ lưu URL
-            ảnh chữ ký và cập nhật trạng thái tài liệu ngay khi xác nhận.
+            Kiểm tra đúng tài liệu và tư cách ký trước khi xác nhận. Chữ ký sẽ
+            được ghi nhận ngay khi thao tác thành công.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <form className="space-y-5" noValidate onSubmit={handleSubmit}>
           <FormApiError message={form.formState.errors.root?.message} />
+          <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
+            <div className="grid gap-1 sm:grid-cols-[7rem_1fr]">
+              <dt className="text-muted-foreground">Tài liệu</dt>
+              <dd className="font-medium">{document.label}</dd>
+            </div>
+            <div className="grid gap-1 sm:grid-cols-[7rem_1fr]">
+              <dt className="text-muted-foreground">Mã định danh</dt>
+              <dd className="font-mono text-xs break-all">
+                {document.documentId}
+              </dd>
+            </div>
+            <div className="grid gap-1 sm:grid-cols-[7rem_1fr]">
+              <dt className="text-muted-foreground">Tư cách ký</dt>
+              <dd className="font-medium">
+                {signer.signerRole ?? signer.fullName}
+              </dd>
+            </div>
+          </dl>
           <FormField
             error={form.formState.errors.signatureImageUrl?.message}
             hint="URL http/https tới ảnh chữ ký đã được lưu trên dịch vụ bên ngoài."
@@ -107,7 +124,7 @@ export function RegisteredSignDialog({
 
           <p className="text-muted-foreground text-xs leading-5">
             Hành động này xác nhận chữ ký của bạn trên lượt ký được chỉ định và
-            không thể thực hiện lại sau khi backend ghi nhận thành công.
+            không thể thực hiện lại sau khi được ghi nhận thành công.
           </p>
 
           <AlertDialogFooter>

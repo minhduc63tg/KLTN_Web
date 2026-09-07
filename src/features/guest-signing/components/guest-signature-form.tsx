@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileSignature, LoaderCircle, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
@@ -46,6 +47,7 @@ export function GuestSignatureForm({
   onSign,
   onUseAnotherInvitation,
 }: GuestSignatureFormProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const form = useForm<SignDocumentFormValues>({
     resolver: zodResolver(signDocumentSchema),
     defaultValues: { signatureImageUrl: '' },
@@ -53,11 +55,14 @@ export function GuestSignatureForm({
   const isAppendix = authorization.appendixId !== null;
   const documentId = authorization.appendixId ?? authorization.contractId;
 
-  const handleSubmit = form.handleSubmit(async (values) => {
+  const handleSubmit = form.handleSubmit(() => setConfirmOpen(true));
+
+  const handleConfirm = form.handleSubmit(async (values) => {
     form.clearErrors('root');
     try {
       await onSign(values);
       form.reset({ signatureImageUrl: '' });
+      setConfirmOpen(false);
     } catch (error) {
       form.setError('root', {
         message: getGuestSigningErrorMessage(
@@ -86,7 +91,7 @@ export function GuestSignatureForm({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <div className="bg-muted/60 space-y-2 rounded-lg border p-4 text-sm">
+        <div className="bg-surface-subtle/70 border-border/60 space-y-2 rounded-xl border p-4 text-sm">
           <p>
             <span className="text-muted-foreground">Mã tài liệu: </span>
             <code className="text-xs break-all">{documentId}</code>
@@ -102,12 +107,11 @@ export function GuestSignatureForm({
         </div>
 
         <Alert>
-          <AlertTitle>Phạm vi và dữ liệu tài liệu</AlertTitle>
+          <AlertTitle>Chỉ xác nhận khi bạn nhận đúng tài liệu</AlertTitle>
           <AlertDescription>
-            Guest token chỉ có quyền ký đúng lượt ký và tài liệu nêu trên. Token
-            được giữ trong session của tab này, tách biệt hoàn toàn với phiên
-            đăng nhập tài khoản. API hiện không trả tên, nội dung hoặc file tài
-            liệu; chỉ xác nhận khi bạn đã đối chiếu tài liệu từ người gửi.
+            Phiên này chỉ có quyền ký tài liệu mang mã định danh nêu trên. Vì
+            chưa có tên và nội dung tài liệu trong màn hình này, hãy đối chiếu
+            file trực tiếp với người gửi trước khi tiếp tục.
           </AlertDescription>
         </Alert>
 
@@ -131,8 +135,7 @@ export function GuestSignatureForm({
           </FormField>
 
           <p className="text-muted-foreground text-xs leading-5">
-            Khi xác nhận, backend sẽ ghi nhận chữ ký và thời điểm ký. Hành động
-            này không thể thực hiện lại cho cùng lượt ký.
+            Bước tiếp theo sẽ cho bạn kiểm tra lại thông tin trước khi ký.
           </p>
 
           <Button
@@ -145,9 +148,65 @@ export function GuestSignatureForm({
             ) : (
               <FileSignature aria-hidden="true" />
             )}
-            {form.formState.isSubmitting ? 'Đang ký…' : 'Xác nhận ký tài liệu'}
+            {form.formState.isSubmitting ? 'Đang ký…' : 'Kiểm tra và ký'}
           </Button>
         </form>
+
+        <AlertDialog
+          onOpenChange={(nextOpen) => {
+            if (form.formState.isSubmitting && !nextOpen) return;
+            setConfirmOpen(nextOpen);
+          }}
+          open={confirmOpen}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Xác nhận chữ ký của bạn</AlertDialogTitle>
+              <AlertDialogDescription>
+                Kiểm tra lần cuối trước khi ghi nhận chữ ký. Thao tác này không
+                thể thực hiện lại cho cùng lượt ký.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
+              <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
+                <dt className="text-muted-foreground">Loại tài liệu</dt>
+                <dd className="font-medium">
+                  {isAppendix ? 'Phụ lục' : 'Hợp đồng'}
+                </dd>
+              </div>
+              <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
+                <dt className="text-muted-foreground">Mã tài liệu</dt>
+                <dd className="font-mono text-xs break-all">{documentId}</dd>
+              </div>
+              <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
+                <dt className="text-muted-foreground">Ảnh chữ ký</dt>
+                <dd className="break-all">
+                  {form.getValues('signatureImageUrl')}
+                </dd>
+              </div>
+            </dl>
+            <FormApiError message={form.formState.errors.root?.message} />
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={form.formState.isSubmitting}>
+                Quay lại kiểm tra
+              </AlertDialogCancel>
+              <AlertDialogAction
+                disabled={form.formState.isSubmitting}
+                onClick={(event) => {
+                  event.preventDefault();
+                  void handleConfirm();
+                }}
+              >
+                {form.formState.isSubmitting ? (
+                  <LoaderCircle aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <FileSignature aria-hidden="true" />
+                )}
+                {form.formState.isSubmitting ? 'Đang ký…' : 'Ký tài liệu'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
@@ -164,9 +223,9 @@ export function GuestSignatureForm({
             <AlertDialogHeader>
               <AlertDialogTitle>Huỷ phiên ký hiện tại?</AlertDialogTitle>
               <AlertDialogDescription>
-                OTP đã xác minh và invitation token cũ đã bị backend vô hiệu
-                hoá. Nếu xoá phiên ký này, bạn cần một lời mời mới để quay lại
-                tài liệu hiện tại.
+                Mã OTP đã được sử dụng và lời mời cũ không còn hiệu lực. Nếu xoá
+                phiên này, bạn cần một lời mời mới để quay lại tài liệu hiện
+                tại.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

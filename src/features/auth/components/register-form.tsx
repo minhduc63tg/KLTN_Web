@@ -12,7 +12,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { register as registerAccount } from '@/features/auth/api/auth-api';
@@ -66,9 +65,11 @@ export function RegisterForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-2xl">Tạo tài khoản</CardTitle>
+        <h1 className="text-2xl font-semibold tracking-[-0.025em]">
+          Tạo tài khoản
+        </h1>
         <CardDescription>
-          Điền thông tin để bắt đầu một phiên làm việc mới.
+          Tạo không gian làm việc để quản lý hợp đồng và quy trình ký.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -138,7 +139,7 @@ export function RegisterForm() {
 
           <FormField
             error={form.formState.errors.password?.message}
-            hint="Từ 12 đến 128 ký tự."
+            hint="Dùng từ 12 đến 128 ký tự và không chia sẻ mật khẩu với người khác."
             id="register-password"
             label="Mật khẩu"
           >

@@ -96,7 +96,7 @@ export function SignerManagement({
       const invitation = await renewMutation.mutateAsync(signer.id);
       await refreshSigners();
       setVisibleInvitation({ signerName: signer.fullName, invitation });
-      toast.success('Đã tạo invitation token mới.');
+      toast.success('Đã tạo liên kết mời mới.');
     } catch (error) {
       toast.error(
         getSignerErrorMessage(error, 'Không thể tạo lại lời mời người ký.'),

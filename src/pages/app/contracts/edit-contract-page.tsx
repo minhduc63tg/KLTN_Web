@@ -41,7 +41,7 @@ function EditContract({ contractId }: { contractId: string }) {
     },
   });
 
-  if (contractQuery.isPending) return <PageSkeleton />;
+  if (contractQuery.isPending) return <PageSkeleton variant="form" />;
   if (contractQuery.isError) {
     return (
       <ErrorState

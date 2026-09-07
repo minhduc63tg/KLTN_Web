@@ -12,7 +12,6 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { login } from '@/features/auth/api/auth-api';
@@ -81,9 +80,11 @@ export function LoginForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-2xl">Đăng nhập</CardTitle>
+        <h1 className="text-2xl font-semibold tracking-[-0.025em]">
+          Đăng nhập
+        </h1>
         <CardDescription>
-          Sử dụng tài khoản của bạn để tiếp tục quản lý hợp đồng.
+          Truy cập không gian hợp đồng và tiếp tục công việc của bạn.
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -17,3 +17,9 @@ dist/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+
+AGENTS_FRONTEND_WEB.md
+DEVELOPMENT_PROGRESS.md
+UI_UX_QUALITY_MATRIX.md
+UI_UX_UPGRADE_PLAN.md

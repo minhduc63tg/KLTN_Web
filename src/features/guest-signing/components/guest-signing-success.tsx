@@ -26,16 +26,16 @@ export function GuestSigningSuccess({
   return (
     <Card>
       <CardHeader className="items-center text-center">
-        <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+        <div className="bg-success-soft text-success-foreground ring-success/10 mb-2 flex size-12 items-center justify-center rounded-full ring-1">
           <FileCheck2 aria-hidden="true" className="size-6" />
         </div>
         <CardTitle>Đã ký tài liệu thành công</CardTitle>
         <CardDescription className="leading-6">
-          Backend đã ghi nhận lượt ký của {result.fullName}.
+          Lượt ký của {result.fullName} đã được ghi nhận an toàn.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <dl className="bg-muted/60 grid gap-3 rounded-lg border p-4 text-sm">
+        <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
           <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
             <dt className="text-muted-foreground">Loại tài liệu</dt>
             <dd className="font-medium">

@@ -61,11 +61,11 @@ export function RenewInvitationDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Tạo invitation token mới cho “{signer.fullName}”?
+            Tạo liên kết mời mới cho “{signer.fullName}”?
           </AlertDialogTitle>
           <AlertDialogDescription>
             Token cũ và OTP challenge hiện tại sẽ bị thay thế. Token mới chỉ
-            hiển thị một lần sau khi API xử lý thành công.
+            hiển thị một lần sau khi tạo thành công.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <OperationError message={errorMessage} />

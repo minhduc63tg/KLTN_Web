@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { FormField } from '@/components/common/form-field';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -77,6 +78,15 @@ export function ChangePasswordForm() {
         >
           <FormApiError message={form.formState.errors.root?.message} />
 
+          <Alert>
+            <KeyRound aria-hidden="true" className="size-4" />
+            <AlertTitle>Sau khi đổi mật khẩu</AlertTitle>
+            <AlertDescription>
+              Tất cả phiên trên mọi thiết bị sẽ kết thúc. Bạn cần đăng nhập lại
+              bằng mật khẩu mới.
+            </AlertDescription>
+          </Alert>
+
           <FormField
             error={form.formState.errors.currentPassword?.message}
             id="current-password"
@@ -135,6 +145,7 @@ export function ChangePasswordForm() {
       </CardContent>
       <CardFooter className="justify-end">
         <Button
+          className="w-full sm:w-auto"
           disabled={passwordMutation.isPending}
           form="change-password-form"
           type="submit"
