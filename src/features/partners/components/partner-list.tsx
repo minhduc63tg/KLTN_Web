@@ -1,6 +1,7 @@
 import { Building2, Eye, Mail, MapPin, Pencil, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -29,7 +30,7 @@ interface PartnerListProps {
 export function PartnerList({ partners }: PartnerListProps) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border md:block">
+      <DataTableSurface className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -65,14 +66,10 @@ export function PartnerList({ partners }: PartnerListProps) {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
-                    <Button
-                      asChild
-                      aria-label={`Xem ${partner.name}`}
-                      size="icon"
-                      variant="ghost"
-                    >
+                    <Button asChild size="sm" variant="outline">
                       <Link to={`/app/partners/${partner.id}`}>
                         <Eye aria-hidden="true" />
+                        Xem
                       </Link>
                     </Button>
                     <Button
@@ -92,14 +89,17 @@ export function PartnerList({ partners }: PartnerListProps) {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 md:hidden">
         {partners.map((partner) => (
-          <Card key={partner.id}>
+          <Card
+            className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            key={partner.id}
+          >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                   <Building2 aria-hidden="true" className="size-5" />
                 </div>
                 <div className="min-w-0">
@@ -113,7 +113,7 @@ export function PartnerList({ partners }: PartnerListProps) {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="text-muted-foreground space-y-2 text-sm">
+              <div className="bg-surface-subtle/70 text-muted-foreground space-y-2 rounded-xl p-3.5 text-sm">
                 <p className="flex items-start gap-2">
                   <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span className="break-all">
@@ -135,9 +135,9 @@ export function PartnerList({ partners }: PartnerListProps) {
                   <span>{partner.address ?? 'Chưa có địa chỉ'}</span>
                 </p>
               </div>
-              <div className="flex items-center justify-end gap-2 border-t pt-4">
-                <Button asChild size="sm" variant="outline">
-                  <Link to={`/app/partners/${partner.id}`}>Xem</Link>
+              <div className="border-border/70 flex items-center justify-end gap-2 border-t pt-4">
+                <Button asChild className="mr-auto" size="sm">
+                  <Link to={`/app/partners/${partner.id}`}>Mở đối tác</Link>
                 </Button>
                 <Button asChild size="sm" variant="outline">
                   <Link to={`/app/partners/${partner.id}/edit`}>Sửa</Link>

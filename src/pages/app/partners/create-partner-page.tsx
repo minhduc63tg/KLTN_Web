@@ -28,15 +28,13 @@ export function CreatePartnerPage() {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to="/app/partners">
+          <ArrowLeft aria-hidden="true" />
+          Danh sách đối tác
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link to="/app/partners">
-              <ArrowLeft aria-hidden="true" />
-              Danh sách đối tác
-            </Link>
-          </Button>
-        }
         description="Chỉ tên đối tác là bắt buộc. Thông tin liên hệ có thể bổ sung sau."
         title="Thêm đối tác"
       />

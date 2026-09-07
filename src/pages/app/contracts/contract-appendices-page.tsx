@@ -1,10 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Files, Plus, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Files, Plus } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
+import {
+  FilterToolbar,
+  type ActiveFilter,
+} from '@/components/common/filter-toolbar';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import { Pagination } from '@/components/common/pagination';
@@ -92,6 +96,21 @@ function ContractAppendices({ contractId }: { contractId: string }) {
   const contract = contractQuery.data;
   const isDraft = contract.status === 'DRAFT';
   const hasFilters = Boolean(search || status);
+  const activeFilters: ActiveFilter[] = [];
+  if (search) {
+    activeFilters.push({
+      key: 'search',
+      label: `Từ khoá: ${search}`,
+      onRemove: () => updateFilter('search', ''),
+    });
+  }
+  if (status) {
+    activeFilters.push({
+      key: 'status',
+      label: `Trạng thái: ${getAppendixStatusPresentation(status).label}`,
+      onRemove: () => updateFilter('status', ''),
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -126,7 +145,18 @@ function ContractAppendices({ contractId }: { contractId: string }) {
       </div>
       <ContractWorkspaceNav contractId={contract.id} />
 
-      <div className="bg-card grid gap-3 rounded-xl border p-4 md:grid-cols-[minmax(16rem,1fr)_14rem_auto]">
+      <FilterToolbar
+        activeFilters={activeFilters}
+        ariaLabel="Bộ lọc phụ lục"
+        controlsClassName="md:grid-cols-[minmax(16rem,1fr)_14rem]"
+        isFetching={appendicesQuery.isFetching && !appendicesQuery.isPending}
+        onClearAll={() => setSearchParams({}, { replace: true })}
+        resultLabel={
+          appendicesQuery.data
+            ? `${appendicesQuery.data.total} phụ lục`
+            : undefined
+        }
+      >
         <SearchInput
           initialValue={search}
           key={search}
@@ -146,22 +176,7 @@ function ContractAppendices({ contractId }: { contractId: string }) {
             </option>
           ))}
         </Select>
-        <Button
-          disabled={!hasFilters}
-          onClick={() => setSearchParams({}, { replace: true })}
-          type="button"
-          variant="outline"
-        >
-          <RotateCcw aria-hidden="true" />
-          Xoá bộ lọc
-        </Button>
-      </div>
-
-      {appendicesQuery.isFetching && !appendicesQuery.isPending ? (
-        <p className="text-muted-foreground text-xs" role="status">
-          Đang cập nhật danh sách…
-        </p>
-      ) : null}
+      </FilterToolbar>
       {appendicesQuery.isPending ? <PageSkeleton /> : null}
       {appendicesQuery.isError ? (
         <ErrorState
@@ -195,7 +210,7 @@ function ContractAppendices({ contractId }: { contractId: string }) {
           description={
             hasFilters
               ? 'Không có phụ lục nào khớp với điều kiện hiện tại.'
-              : 'Phụ lục lưu trực tiếp metadata tài liệu và không có lịch sử phiên bản riêng.'
+              : 'Tạo phụ lục để quản lý tài liệu bổ sung và quy trình ký riêng.'
           }
           icon={Files}
           title={hasFilters ? 'Không tìm thấy phụ lục' : 'Chưa có phụ lục'}

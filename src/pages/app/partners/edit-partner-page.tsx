@@ -66,15 +66,13 @@ function EditPartner({ partnerId }: { partnerId: string }) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to={`/app/partners/${partner.id}`}>
+          <ArrowLeft aria-hidden="true" />
+          Chi tiết đối tác
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link to={`/app/partners/${partner.id}`}>
-              <ArrowLeft aria-hidden="true" />
-              Chi tiết đối tác
-            </Link>
-          </Button>
-        }
         description="Các trường liên hệ để trống sẽ được xoá khỏi hồ sơ đối tác."
         title={`Chỉnh sửa ${partner.name}`}
       />
@@ -86,7 +84,7 @@ function EditPartner({ partnerId }: { partnerId: string }) {
           phone: partner.phone ?? '',
           address: partner.address ?? '',
         }}
-        description="Backend vẫn là nguồn xác thực cuối cùng cho mọi thay đổi."
+        description="Cập nhật thông tin nhận diện và các kênh liên hệ của đối tác."
         onSubmit={handleSubmit}
         submitLabel="Lưu thay đổi"
         title="Thông tin đối tác"

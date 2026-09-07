@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LoaderCircle, Save } from 'lucide-react';
+import { Building2, ContactRound, LoaderCircle, Save } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 
 import { FormField } from '@/components/common/form-field';
+import { FormSection } from '@/components/common/form-section';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -82,89 +83,103 @@ export function PartnerForm({
         >
           <FormApiError message={form.formState.errors.root?.message} />
 
-          <FormField
-            error={form.formState.errors.name?.message}
-            id="partner-name"
-            label="Tên đối tác"
+          <FormSection
+            description="Tên này sẽ xuất hiện trong danh sách và khi liên kết với hợp đồng."
+            icon={Building2}
+            title="Thông tin chính"
           >
-            <Input
-              aria-describedby={
-                form.formState.errors.name ? 'partner-name-error' : undefined
-              }
-              aria-invalid={Boolean(form.formState.errors.name)}
-              autoComplete="organization"
+            <FormField
+              error={form.formState.errors.name?.message}
               id="partner-name"
-              placeholder="Công ty TNHH Ví dụ"
-              {...form.register('name')}
-            />
-          </FormField>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <FormField
-              error={form.formState.errors.email?.message}
-              hint="Không bắt buộc"
-              id="partner-email"
-              label="Email"
+              label="Tên đối tác"
             >
               <Input
                 aria-describedby={
-                  form.formState.errors.email
-                    ? 'partner-email-error'
-                    : 'partner-email-hint'
+                  form.formState.errors.name ? 'partner-name-error' : undefined
                 }
-                aria-invalid={Boolean(form.formState.errors.email)}
-                autoComplete="email"
-                id="partner-email"
-                inputMode="email"
-                placeholder="contact@example.com"
-                {...form.register('email')}
+                aria-invalid={Boolean(form.formState.errors.name)}
+                autoComplete="organization"
+                id="partner-name"
+                placeholder="Công ty TNHH Ví dụ"
+                {...form.register('name')}
               />
             </FormField>
+          </FormSection>
 
-            <FormField
-              error={form.formState.errors.phone?.message}
-              hint="Không bắt buộc"
-              id="partner-phone"
-              label="Số điện thoại"
-            >
-              <Input
-                aria-describedby={
-                  form.formState.errors.phone
-                    ? 'partner-phone-error'
-                    : 'partner-phone-hint'
-                }
-                aria-invalid={Boolean(form.formState.errors.phone)}
-                autoComplete="tel"
-                id="partner-phone"
-                inputMode="tel"
-                placeholder="+84901234567"
-                {...form.register('phone')}
-              />
-            </FormField>
-          </div>
-
-          <FormField
-            error={form.formState.errors.address?.message}
-            hint="Không bắt buộc, tối đa 500 ký tự"
-            id="partner-address"
-            label="Địa chỉ"
+          <FormSection
+            description="Thông tin liên hệ không bắt buộc và có thể cập nhật bất cứ lúc nào."
+            icon={ContactRound}
+            title="Liên hệ"
           >
-            <Textarea
-              aria-describedby={
-                form.formState.errors.address
-                  ? 'partner-address-error'
-                  : 'partner-address-hint'
-              }
-              aria-invalid={Boolean(form.formState.errors.address)}
-              autoComplete="street-address"
-              id="partner-address"
-              placeholder="Địa chỉ liên hệ của đối tác"
-              {...form.register('address')}
-            />
-          </FormField>
+            <div className="space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <FormField
+                  error={form.formState.errors.email?.message}
+                  hint="Không bắt buộc"
+                  id="partner-email"
+                  label="Email"
+                >
+                  <Input
+                    aria-describedby={
+                      form.formState.errors.email
+                        ? 'partner-email-error'
+                        : 'partner-email-hint'
+                    }
+                    aria-invalid={Boolean(form.formState.errors.email)}
+                    autoComplete="email"
+                    id="partner-email"
+                    inputMode="email"
+                    placeholder="contact@example.com"
+                    {...form.register('email')}
+                  />
+                </FormField>
+
+                <FormField
+                  error={form.formState.errors.phone?.message}
+                  hint="Không bắt buộc"
+                  id="partner-phone"
+                  label="Số điện thoại"
+                >
+                  <Input
+                    aria-describedby={
+                      form.formState.errors.phone
+                        ? 'partner-phone-error'
+                        : 'partner-phone-hint'
+                    }
+                    aria-invalid={Boolean(form.formState.errors.phone)}
+                    autoComplete="tel"
+                    id="partner-phone"
+                    inputMode="tel"
+                    placeholder="+84901234567"
+                    {...form.register('phone')}
+                  />
+                </FormField>
+              </div>
+
+              <FormField
+                error={form.formState.errors.address?.message}
+                hint="Không bắt buộc, tối đa 500 ký tự"
+                id="partner-address"
+                label="Địa chỉ"
+              >
+                <Textarea
+                  aria-describedby={
+                    form.formState.errors.address
+                      ? 'partner-address-error'
+                      : 'partner-address-hint'
+                  }
+                  aria-invalid={Boolean(form.formState.errors.address)}
+                  autoComplete="street-address"
+                  id="partner-address"
+                  placeholder="Địa chỉ liên hệ của đối tác"
+                  {...form.register('address')}
+                />
+              </FormField>
+            </div>
+          </FormSection>
         </form>
       </CardContent>
-      <CardFooter className="flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <CardFooter className="bg-card/95 border-border/70 sticky bottom-0 z-10 flex-col-reverse gap-3 border-t py-4 backdrop-blur sm:static sm:flex-row sm:justify-end sm:border-t-0 sm:py-0 sm:backdrop-blur-none">
         <Button asChild className="w-full sm:w-auto" variant="outline">
           <Link to={cancelTo}>Huỷ</Link>
         </Button>

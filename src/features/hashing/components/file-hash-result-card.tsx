@@ -33,18 +33,18 @@ export function FileHashResultCard({ result }: { result: FileHashResult }) {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
+            <div className="bg-success-soft text-success-foreground ring-success/10 flex size-10 items-center justify-center rounded-xl ring-1">
               <FileCheck2 aria-hidden="true" className="size-5" />
             </div>
             <div>
               <CardTitle>Kết quả SHA-256</CardTitle>
               <CardDescription className="mt-1">
-                Kết quả canonical do backend tính từ bytes tệp.
+                Mã định danh được tính trực tiếp từ nội dung file.
               </CardDescription>
             </div>
           </div>
           <Badge
-            className="border-emerald-200 bg-emerald-50 text-emerald-700"
+            className="border-success/20 bg-success-soft text-success-foreground"
             variant="outline"
           >
             Đã hoàn tất
@@ -52,7 +52,7 @@ export function FileHashResultCard({ result }: { result: FileHashResult }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
-        <dl className="bg-muted/60 grid gap-3 rounded-lg border p-4 text-sm">
+        <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
           <div className="grid gap-1 sm:grid-cols-[7rem_1fr]">
             <dt className="text-muted-foreground">Tên tệp</dt>
             <dd className="font-medium break-all">{result.fileName}</dd>
@@ -68,8 +68,8 @@ export function FileHashResultCard({ result }: { result: FileHashResult }) {
         </dl>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">Canonical file hash</p>
-          <div className="rounded-lg bg-slate-950 p-4 text-slate-50">
+          <p className="text-sm font-medium">SHA-256 của file</p>
+          <div className="rounded-xl bg-slate-950 p-4 text-slate-50">
             <code className="text-xs leading-6 break-all">
               {result.fileHash}
             </code>
@@ -87,8 +87,8 @@ export function FileHashResultCard({ result }: { result: FileHashResult }) {
         </Button>
 
         <p className="text-muted-foreground text-xs leading-5">
-          Hash này có thể được dán vào form metadata tương ứng. Bạn vẫn cần tự
-          lưu file trên storage bên ngoài; công cụ không giữ bản sao tệp.
+          Bạn có thể dán mã này vào trường SHA-256 khi tạo phiên bản hoặc phụ
+          lục. Hãy lưu file ở nơi phù hợp trước khi dùng URL tài liệu.
         </p>
       </CardContent>
     </Card>

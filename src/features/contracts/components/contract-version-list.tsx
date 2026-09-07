@@ -1,6 +1,7 @@
 import { ExternalLink, FileClock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -32,7 +33,7 @@ export function ContractVersionList({
 }: ContractVersionListProps) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border md:block">
+      <DataTableSurface className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -40,7 +41,7 @@ export function ContractVersionList({
               <TableHead>Ghi chú</TableHead>
               <TableHead>SHA-256</TableHead>
               <TableHead>Ngày tạo</TableHead>
-              <TableHead className="text-right">Tài liệu</TableHead>
+              <TableHead className="text-right">Thao tác</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -66,7 +67,14 @@ export function ContractVersionList({
                   {formatDate(version.createdAt)}
                 </TableCell>
                 <TableCell>
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-2">
+                    <Button asChild size="sm" variant="outline">
+                      <Link
+                        to={`/app/contracts/${contractId}/versions/${version.id}`}
+                      >
+                        Chi tiết
+                      </Link>
+                    </Button>
                     <Button asChild size="sm" variant="outline">
                       <a
                         href={version.fileUrl}
@@ -83,14 +91,17 @@ export function ContractVersionList({
             ))}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 md:hidden">
         {versions.map((version) => (
-          <Card key={version.id}>
+          <Card
+            className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            key={version.id}
+          >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                   <FileClock aria-hidden="true" className="size-5" />
                 </div>
                 <div className="min-w-0">
@@ -104,14 +115,16 @@ export function ContractVersionList({
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-muted-foreground text-sm">
-                {version.changeNote ?? 'Không có ghi chú thay đổi.'}
-              </p>
-              <code className="bg-muted block truncate rounded p-2 text-xs">
-                {version.fileHash}
-              </code>
-              <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
-                <Button asChild size="sm" variant="outline">
+              <div className="bg-surface-subtle/70 space-y-3 rounded-xl p-3.5">
+                <p className="text-muted-foreground text-sm">
+                  {version.changeNote ?? 'Không có ghi chú thay đổi.'}
+                </p>
+                <code className="bg-muted block truncate rounded-lg p-2 text-xs">
+                  {version.fileHash}
+                </code>
+              </div>
+              <div className="border-border/70 flex flex-wrap justify-end gap-2 border-t pt-4">
+                <Button asChild className="mr-auto" size="sm">
                   <Link
                     to={`/app/contracts/${contractId}/versions/${version.id}`}
                   >

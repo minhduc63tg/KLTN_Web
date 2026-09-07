@@ -614,3 +614,97 @@ npm audit         0 vulnerabilities
 ```
 
 Review gate hiện tại: **U2 đã hoàn tất về code và automated checks; chờ review trước U3 Dashboard**.
+
+## UI/UX modernization — U3 đã triển khai
+
+U3 biến dashboard thành điểm bắt đầu công việc dùng dữ liệu thật từ các API Stage 1–4 hiện có.
+
+Backend contract đã kiểm tra lại:
+
+- `GET /contracts` nhận `page >= 1`, `1 <= limit <= 100`, trả pagination total chính xác và sắp theo `createdAt desc`.
+- `GET /partners` có cùng pagination range và total chính xác.
+- `GET /signers/me` trả toàn bộ signer rows của tài khoản theo `createdAt desc`; quyền ký vẫn dựa trên exact signer record.
+
+Thay đổi chính:
+
+- Dashboard lấy tổng số hợp đồng qua `GET /contracts?page=1&limit=5` và tái sử dụng 5 record trả về cho danh sách hợp đồng được tạo gần nhất.
+- Tổng đối tác dùng request tối thiểu `GET /partners?page=1&limit=1`; không tải 100 record chỉ để đếm.
+- Số việc chờ ký được tính từ `GET /signers/me` bằng cùng helper `canSignAsRegistered` với trang ký.
+- Hero ưu tiên CTA “Xem tài liệu cần ký” khi có pending assignment; nếu không có thì hướng tới tạo hợp đồng mới.
+- Ba stat widgets có loading, error, retry độc lập; lỗi một API không làm trắng hoặc khoá toàn dashboard.
+- Hợp đồng gần đây có skeleton theo layout, empty state, partial error state và link tới đúng contract workspace.
+- Quick actions gồm tạo hợp đồng, thêm đối tác, tính hash; admin có thêm shortcut quản lý người dùng.
+- Query keys/API adapters hiện có được tái sử dụng nên dashboard chia sẻ cache với các list/signing pages.
+- Không thêm activity feed, chart hoặc số liệu suy diễn khi backend chưa cung cấp API tổng hợp tương ứng.
+- Thêm unit test cho dashboard signing summary, bao gồm việc loại guest pending row khỏi số lượt tài khoản có thể ký.
+
+Quality snapshot sau U3:
+
+```text
+npm run format    passed
+npm run lint      passed
+npm run typecheck passed
+npm test          29 files, 97 tests passed
+npm run build     passed, no bundle-size warning
+```
+
+Review gate hiện tại: **U3 đã hoàn tất về code và automated checks; chờ review trước U4 Lists/Data Views**.
+
+## UI/UX modernization — U4 đã triển khai
+
+U4 chuẩn hoá các danh sách và luồng nhiều dữ liệu hiện có, giữ nguyên URL state, API contract, pagination và mutation rules.
+
+Thay đổi chính:
+
+- Thêm `FilterToolbar` dùng chung cho contract, partner, appendix và admin-user pages, gồm active-filter chips có thể xoá riêng, xoá tất cả, result count và live refresh feedback.
+- Giữ filter/search trong URL và reset `page` về `1` theo logic hiện có; back/forward navigation và query keys không thay đổi.
+- Thêm `DataTableSurface` để đồng nhất border, radius và elevation cho contracts, partners, appendices, contract versions, signers, signing assignments và admin users.
+- Nâng cấp mobile cards bằng entity icon rõ hơn, metadata surface dễ quét, action separator và primary action dễ chạm; breakpoint table/card hiện có được giữ nguyên.
+- Chuyển các hành động xem chính từ icon-only sang nút có nhãn ở desktop; edit/delete/file actions vẫn giữ thứ bậc secondary và destructive confirmation hiện có.
+- Trang tài liệu cần ký ưu tiên các lượt `PENDING` có tài khoản trước, đồng thời giữ nguyên thứ tự backend trong từng nhóm; thêm unit test cho quy tắc presentation này.
+- Bổ sung summary rõ ràng cho tổng/đang chờ/đã ký và thay copy kỹ thuật bằng nội dung hướng người dùng, không suy đoán metadata tài liệu mà API chưa trả.
+- Thêm markup tests cho semantics, removable filters, result announcement và refresh status của filter toolbar.
+- Không thêm endpoint, payload, mutation, role, domain state hoặc dependency mới.
+
+Quality snapshot sau U4:
+
+```text
+npm run format    passed
+npm run lint      passed
+npm run typecheck passed
+npm test          30 files, 100 tests passed
+npm run build     passed, no bundle-size warning
+```
+
+Review gate hiện tại: **U4 đã hoàn tất về code và automated checks; chờ manual review ở 360 px và desktop trước U5 Detail/Forms/Lifecycle**.
+
+## UI/UX modernization — U5 đã triển khai
+
+U5 làm rõ các trang chi tiết, form và bước tiếp theo trong lifecycle bằng dữ liệu và trạng thái thật từ Stage 1–4. Không có API hoặc domain transition mới.
+
+Thay đổi chính:
+
+- Thêm `FormSection` để chia contract, partner, contract-version và appendix forms thành các nhóm thông tin có tiêu đề, mô tả và icon rõ ràng.
+- Chuẩn hoá responsive form action bar: nút huỷ/lưu chiếm đủ chiều rộng trên mobile và footer luôn dễ tiếp cận khi form dài; desktop giữ bố cục gọn ở cuối form.
+- Di chuyển back navigation ra trước page header trên các trang create/edit để tách rõ điều hướng khỏi primary action.
+- Thêm `MetadataGrid`/`MetadataItem` cho contract, partner, contract-version và appendix details; metadata có cấu trúc dễ quét và không còn dùng các khối trình bày rời rạc.
+- Thêm `CopyableValue` cho SHA-256 ở version/appendix details, có nhãn accessible, success/error feedback và vẫn hiển thị nguyên giá trị để đối chiếu thủ công.
+- Contract detail có next-step card dựa trên `status` và `versionCount`: yêu cầu phiên bản đầu tiên trước signer setup, chuyển sang theo dõi người ký sau khi bắt đầu và chỉ dẫn tra cứu hồ sơ ở trạng thái hoàn tất.
+- Contract-version detail đưa “Thiết lập người ký” thành primary action khi hợp đồng còn là bản nháp; partner detail có primary action đi thẳng sang tạo hợp đồng.
+- Appendix detail có lifecycle guidance và anchor tới signer management; signer management hiển thị hai prerequisite thật là tài liệu hợp lệ và đã có người ký trước khi bắt đầu.
+- Start-signing confirmation diễn đạt rõ hậu quả khoá nội dung/danh sách người ký; các form và blocked routes đã bỏ copy kỹ thuật không cần thiết nhưng vẫn giữ domain rules.
+- Hashing utility có dropzone hỗ trợ kéo-thả hoặc file picker, selected-file summary, validation/error association và copy hướng người dùng; request multipart và giới hạn PDF/PNG/JPEG 20 MiB không thay đổi.
+- Thêm unit tests cho contract next-step presentation và markup test cho copyable hash action.
+- Không thêm dependency, endpoint, payload, role, status hoặc mutation mới.
+
+Quality snapshot sau U5:
+
+```text
+npm run format    passed
+npm run lint      passed
+npm run typecheck passed
+npm test          32 files, 104 tests passed
+npm run build     passed, no bundle-size warning
+```
+
+Review gate hiện tại: **U5 đã hoàn tất về code và automated checks; dừng trước U6 Trust-sensitive flows để manual review core flow partner → contract → version → signer → start signing và direct-route state guards**.

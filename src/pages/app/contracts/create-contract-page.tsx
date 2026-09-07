@@ -36,21 +36,19 @@ export function CreateContractPage() {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to="/app/contracts">
+          <ArrowLeft aria-hidden="true" />
+          Danh sách hợp đồng
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link to="/app/contracts">
-              <ArrowLeft aria-hidden="true" />
-              Danh sách hợp đồng
-            </Link>
-          </Button>
-        }
-        description="Hợp đồng mới luôn được backend tạo ở trạng thái bản nháp."
+        description="Bắt đầu với thông tin cơ bản; hợp đồng mới sẽ ở trạng thái bản nháp."
         title="Tạo hợp đồng"
       />
       <ContractForm
         cancelTo="/app/contracts"
-        description="Tài liệu hợp đồng sẽ được thêm dưới dạng phiên bản sau khi tạo thông tin cơ bản."
+        description="Sau khi tạo, bước tiếp theo là thêm phiên bản tài liệu và thiết lập người ký."
         mode="create"
         onSubmit={handleSubmit}
         partnerOptionsUnavailable={partnersQuery.isError}

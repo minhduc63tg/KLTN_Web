@@ -4,6 +4,7 @@ import type { Signer } from '../types/signer';
 import {
   canSignAsRegistered,
   getSignerDocumentReference,
+  prioritizeSigningAssignments,
 } from './signing-assignment';
 
 const baseSigner: Signer = {
@@ -47,5 +48,19 @@ describe('registered signing assignment', () => {
       false,
     );
     expect(canSignAsRegistered({ ...baseSigner, userId: null })).toBe(false);
+  });
+
+  it('puts actionable assignments first without changing group order', () => {
+    const assignments = [
+      { ...baseSigner, id: 'signed-1', status: 'SIGNED' as const },
+      { ...baseSigner, id: 'pending-1' },
+      { ...baseSigner, id: 'guest', userId: null },
+      { ...baseSigner, id: 'pending-2' },
+      { ...baseSigner, id: 'signed-2', status: 'SIGNED' as const },
+    ];
+
+    expect(
+      prioritizeSigningAssignments(assignments).map(({ id }) => id),
+    ).toEqual(['pending-1', 'pending-2', 'signed-1', 'guest', 'signed-2']);
   });
 });

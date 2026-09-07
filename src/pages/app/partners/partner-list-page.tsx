@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
+import { FilterToolbar } from '@/components/common/filter-toolbar';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import { Pagination } from '@/components/common/pagination';
@@ -70,10 +71,29 @@ export function PartnerListPage() {
           </Button>
         }
         description="Danh sách chỉ bao gồm đối tác thuộc tài khoản hiện tại."
+        eyebrow="Danh bạ"
         title="Đối tác"
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <FilterToolbar
+        activeFilters={
+          search
+            ? [
+                {
+                  key: 'search',
+                  label: `Từ khoá: ${search}`,
+                  onRemove: () => setSearch(''),
+                },
+              ]
+            : []
+        }
+        ariaLabel="Tìm kiếm đối tác"
+        controlsClassName="sm:max-w-md"
+        isFetching={partnersQuery.isFetching && !partnersQuery.isPending}
+        resultLabel={
+          partnersQuery.data ? `${partnersQuery.data.total} đối tác` : undefined
+        }
+      >
         <SearchInput
           initialValue={search}
           key={search}
@@ -81,12 +101,7 @@ export function PartnerListPage() {
           onSearch={setSearch}
           placeholder="Tìm theo tên hoặc email…"
         />
-        {partnersQuery.isFetching && !partnersQuery.isPending ? (
-          <p className="text-muted-foreground text-xs" role="status">
-            Đang cập nhật…
-          </p>
-        ) : null}
-      </div>
+      </FilterToolbar>
 
       {partnersQuery.isPending ? <PageSkeleton /> : null}
 
@@ -123,7 +138,7 @@ export function PartnerListPage() {
           description={
             search
               ? 'Không có đối tác nào khớp với từ khoá hiện tại.'
-              : 'Thêm đối tác để sử dụng khi tạo hợp đồng ở phase tiếp theo.'
+              : 'Thêm đối tác để sử dụng khi tạo và quản lý hợp đồng.'
           }
           icon={Building2}
           title={search ? 'Không tìm thấy đối tác' : 'Chưa có đối tác'}

@@ -1,10 +1,14 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { FileText, Plus, RotateCcw } from 'lucide-react';
+import { FileText, Plus } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
+import {
+  FilterToolbar,
+  type ActiveFilter,
+} from '@/components/common/filter-toolbar';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import { Pagination } from '@/components/common/pagination';
@@ -79,6 +83,31 @@ export function ContractListPage() {
   );
 
   const hasFilters = Boolean(search || status || partnerId);
+  const activeFilters: ActiveFilter[] = [];
+  if (search) {
+    activeFilters.push({
+      key: 'search',
+      label: `Từ khoá: ${search}`,
+      onRemove: () => updateFilter('search', ''),
+    });
+  }
+  if (status) {
+    activeFilters.push({
+      key: 'status',
+      label: `Trạng thái: ${getContractStatusPresentation(status).label}`,
+      onRemove: () => updateFilter('status', ''),
+    });
+  }
+  if (partnerId) {
+    const partnerName = partnersQuery.data?.data.find(
+      (partner) => partner.id === partnerId,
+    )?.name;
+    activeFilters.push({
+      key: 'partnerId',
+      label: `Đối tác: ${partnerName ?? 'Đã chọn'}`,
+      onRemove: () => updateFilter('partnerId', ''),
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -96,9 +125,17 @@ export function ContractListPage() {
         title="Hợp đồng"
       />
 
-      <section
-        aria-label="Bộ lọc hợp đồng"
-        className="bg-card border-border/80 grid gap-3 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(15,23,42,0.025)] md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_14rem_16rem_auto]"
+      <FilterToolbar
+        activeFilters={activeFilters}
+        ariaLabel="Bộ lọc hợp đồng"
+        controlsClassName="md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_14rem_16rem]"
+        isFetching={contractsQuery.isFetching && !contractsQuery.isPending}
+        onClearAll={() => setSearchParams({}, { replace: true })}
+        resultLabel={
+          contractsQuery.data
+            ? `${contractsQuery.data.total} hợp đồng`
+            : undefined
+        }
       >
         <SearchInput
           initialValue={search}
@@ -136,26 +173,7 @@ export function ContractListPage() {
             </option>
           ))}
         </Select>
-        <Button
-          disabled={!hasFilters}
-          onClick={() => setSearchParams({}, { replace: true })}
-          type="button"
-          variant="outline"
-        >
-          <RotateCcw aria-hidden="true" />
-          Xoá bộ lọc
-        </Button>
-      </section>
-
-      {contractsQuery.isFetching && !contractsQuery.isPending ? (
-        <p
-          className="text-primary flex items-center gap-2 text-xs font-medium"
-          role="status"
-        >
-          <span className="bg-primary size-1.5 animate-pulse rounded-full" />
-          Đang cập nhật danh sách…
-        </p>
-      ) : null}
+      </FilterToolbar>
 
       {contractsQuery.isPending ? <PageSkeleton /> : null}
       {contractsQuery.isError ? (

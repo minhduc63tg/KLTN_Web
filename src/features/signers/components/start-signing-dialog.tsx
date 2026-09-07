@@ -64,9 +64,8 @@ export function StartSigningDialog({
           <AlertDialogHeader>
             <AlertDialogTitle>Mở {documentLabel} để ký?</AlertDialogTitle>
             <AlertDialogDescription>
-              Backend sẽ khoá bản nháp và chuyển tài liệu sang trạng thái chờ
-              ký. Sau đó danh sách người ký và nội dung tài liệu không thể thay
-              đổi theo workflow hiện tại.
+              Bản nháp sẽ chuyển sang trạng thái chờ ký. Sau bước này, bạn không
+              thể thay đổi nội dung tài liệu hoặc danh sách người ký.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <OperationError message={errorMessage} />

@@ -1,9 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FilePlus2, LoaderCircle } from 'lucide-react';
+import {
+  FileKey2,
+  FilePlus2,
+  LoaderCircle,
+  MessageSquareText,
+} from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 
 import { FormField } from '@/components/common/form-field';
+import { FormSection } from '@/components/common/form-section';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -61,21 +67,12 @@ export function ContractVersionForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Metadata tài liệu</CardTitle>
+        <CardTitle>Tài liệu phiên bản</CardTitle>
         <CardDescription>
-          Số phiên bản sẽ được backend tự động cấp sau khi tạo thành công.
+          Số phiên bản được cấp tự động sau khi tạo thành công.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
-        <Alert>
-          <AlertTitle>Không có dịch vụ lưu file trong API hiện tại</AlertTitle>
-          <AlertDescription>
-            Hãy cung cấp URL http/https của tài liệu đã được lưu bên ngoài và
-            SHA-256 chuẩn của đúng file đó. Endpoint hashing ở phase W10 chỉ
-            tính hash, không lưu file.
-          </AlertDescription>
-        </Alert>
-
         <form
           className="space-y-5"
           id="contract-version-form"
@@ -83,57 +80,80 @@ export function ContractVersionForm({
           onSubmit={handleSubmit}
         >
           <FormApiError message={form.formState.errors.root?.message} />
-          <FormField
-            error={form.formState.errors.fileUrl?.message}
-            hint="Bắt buộc, dùng giao thức http hoặc https."
-            id="version-file-url"
-            label="URL tài liệu"
+          <FormSection
+            description="Liên kết file đã lưu với mã SHA-256 được tính từ chính file đó."
+            icon={FileKey2}
+            title="Tài liệu xác thực"
           >
-            <Input
-              aria-invalid={Boolean(form.formState.errors.fileUrl)}
-              autoComplete="url"
-              id="version-file-url"
-              maxLength={2048}
-              placeholder="https://storage.example.com/contracts/document.pdf"
-              type="url"
-              {...form.register('fileUrl')}
-            />
-          </FormField>
-          <FormField
-            error={form.formState.errors.fileHash?.message}
-            hint="Định dạng 0x + 64 ký tự hex chữ thường."
-            id="version-file-hash"
-            label="SHA-256 của tài liệu"
+            <div className="space-y-5">
+              <Alert>
+                <AlertTitle>Chuẩn bị file trước khi tạo phiên bản</AlertTitle>
+                <AlertDescription>
+                  Công cụ hiện chỉ lưu URL và mã hash, không tải file lên kho
+                  lưu trữ. Bạn có thể dùng trang Tính hash tài liệu để lấy
+                  SHA-256.
+                </AlertDescription>
+              </Alert>
+              <FormField
+                error={form.formState.errors.fileUrl?.message}
+                hint="Bắt buộc, dùng giao thức http hoặc https."
+                id="version-file-url"
+                label="URL tài liệu"
+              >
+                <Input
+                  aria-invalid={Boolean(form.formState.errors.fileUrl)}
+                  autoComplete="url"
+                  id="version-file-url"
+                  maxLength={2048}
+                  placeholder="https://storage.example.com/contracts/document.pdf"
+                  type="url"
+                  {...form.register('fileUrl')}
+                />
+              </FormField>
+              <FormField
+                error={form.formState.errors.fileHash?.message}
+                hint="Định dạng 0x + 64 ký tự hex chữ thường."
+                id="version-file-hash"
+                label="SHA-256 của tài liệu"
+              >
+                <Input
+                  aria-invalid={Boolean(form.formState.errors.fileHash)}
+                  autoCapitalize="none"
+                  autoComplete="off"
+                  className="font-mono text-xs"
+                  id="version-file-hash"
+                  maxLength={66}
+                  placeholder="0x0123456789abcdef…"
+                  spellCheck={false}
+                  {...form.register('fileHash')}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+
+          <FormSection
+            description="Ghi lại điểm khác biệt để người xem hiểu mục đích của phiên bản mới."
+            icon={MessageSquareText}
+            title="Nội dung thay đổi"
           >
-            <Input
-              aria-invalid={Boolean(form.formState.errors.fileHash)}
-              autoCapitalize="none"
-              autoComplete="off"
-              className="font-mono text-xs"
-              id="version-file-hash"
-              maxLength={66}
-              placeholder="0x0123456789abcdef…"
-              spellCheck={false}
-              {...form.register('fileHash')}
-            />
-          </FormField>
-          <FormField
-            error={form.formState.errors.changeNote?.message}
-            hint="Không bắt buộc, tối đa 1000 ký tự."
-            id="version-change-note"
-            label="Ghi chú thay đổi"
-          >
-            <Textarea
-              aria-invalid={Boolean(form.formState.errors.changeNote)}
+            <FormField
+              error={form.formState.errors.changeNote?.message}
+              hint="Không bắt buộc, tối đa 1000 ký tự."
               id="version-change-note"
-              maxLength={1000}
-              placeholder="Mô tả nội dung thay đổi của phiên bản này"
-              {...form.register('changeNote')}
-            />
-          </FormField>
+              label="Ghi chú thay đổi"
+            >
+              <Textarea
+                aria-invalid={Boolean(form.formState.errors.changeNote)}
+                id="version-change-note"
+                maxLength={1000}
+                placeholder="Mô tả nội dung thay đổi của phiên bản này"
+                {...form.register('changeNote')}
+              />
+            </FormField>
+          </FormSection>
         </form>
       </CardContent>
-      <CardFooter className="flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <CardFooter className="bg-card/95 border-border/70 sticky bottom-0 z-10 flex-col-reverse gap-3 border-t py-4 backdrop-blur sm:static sm:flex-row sm:justify-end sm:border-t-0 sm:py-0 sm:backdrop-blur-none">
         <Button asChild className="w-full sm:w-auto" variant="outline">
           <Link to={cancelTo}>Huỷ</Link>
         </Button>

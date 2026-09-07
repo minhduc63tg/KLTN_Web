@@ -72,7 +72,7 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Backend chỉ cho phép sửa phụ lục bản nháp thuộc hợp đồng bản nháp."
+          description="Nội dung chỉ có thể thay đổi khi cả phụ lục và hợp đồng còn là bản nháp."
           title="Không thể chỉnh sửa phụ lục"
         />
         <Button asChild variant="outline">
@@ -103,17 +103,13 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to={`/app/contracts/${contract.id}/appendices/${appendix.id}`}>
+          <ArrowLeft aria-hidden="true" />
+          Chi tiết phụ lục
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link
-              to={`/app/contracts/${contract.id}/appendices/${appendix.id}`}
-            >
-              <ArrowLeft aria-hidden="true" />
-              Chi tiết phụ lục
-            </Link>
-          </Button>
-        }
         description={`${contract.code} · Mã phụ lục có thể thay đổi khi còn là bản nháp.`}
         title={`Chỉnh sửa ${appendix.code}`}
       />
@@ -126,7 +122,7 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
           fileHash: appendix.fileHash,
           effectiveDate: toDateInputValue(appendix.effectiveDate),
         }}
-        description="Backend vẫn xác thực quyền sở hữu và trạng thái của cả hợp đồng lẫn phụ lục."
+        description="Kiểm tra lại thông tin phụ lục và dữ liệu xác thực file trước khi lưu."
         onSubmit={handleSubmit}
         submitLabel="Lưu thay đổi"
         title="Thông tin phụ lục"

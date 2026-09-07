@@ -19,7 +19,8 @@ export function HashingPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        description="Tính canonical SHA-256 từ bytes của PDF, PNG hoặc JPEG bằng API được bảo vệ."
+        description="Tính mã SHA-256 từ nội dung PDF, PNG hoặc JPEG để đối chiếu và khai báo tài liệu."
+        eyebrow="Công cụ"
         title="Tính hash tài liệu"
       />
 
@@ -36,7 +37,7 @@ export function HashingPage() {
         ) : (
           <EmptyState
             className="min-h-80"
-            description="Chọn một tệp hợp lệ và gửi tới backend để nhận canonical SHA-256 hash."
+            description="Kéo thả hoặc chọn một file hợp lệ để nhận mã SHA-256."
             icon={FileSearch}
             title="Chưa có kết quả hash"
           />

@@ -1,9 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Mail, MapPin, Pencil, Phone } from 'lucide-react';
+import {
+  ArrowLeft,
+  FilePlus2,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+} from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
+import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -46,9 +54,22 @@ function PartnerDetail({ partnerId }: { partnerId: string }) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to="/app/partners">
+          <ArrowLeft aria-hidden="true" />
+          Danh sách đối tác
+        </Link>
+      </Button>
+
       <PageHeader
         actions={
           <div className="flex flex-wrap justify-end gap-2">
+            <Button asChild>
+              <Link to="/app/contracts/new">
+                <FilePlus2 aria-hidden="true" />
+                Tạo hợp đồng
+              </Link>
+            </Button>
             <Button asChild variant="outline">
               <Link to={`/app/partners/${partner.id}/edit`}>
                 <Pencil aria-hidden="true" />
@@ -67,48 +88,33 @@ function PartnerDetail({ partnerId }: { partnerId: string }) {
         title={partner.name}
       />
 
-      <Button asChild variant="ghost">
-        <Link to="/app/partners">
-          <ArrowLeft aria-hidden="true" />
-          Danh sách đối tác
-        </Link>
-      </Button>
-
       <Card>
         <CardHeader>
           <CardTitle>Thông tin liên hệ</CardTitle>
           <CardDescription>
-            Thông tin được lưu trong phạm vi tài khoản sở hữu đối tác.
+            Các kênh liên hệ được sử dụng khi làm việc với đối tác này.
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
-          <div className="bg-muted/60 rounded-lg p-4">
-            <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-              <Mail aria-hidden="true" className="size-4" />
-              Email
-            </p>
-            <p className="mt-2 text-sm font-medium break-all">
-              {partner.email ?? 'Chưa cung cấp'}
-            </p>
-          </div>
-          <div className="bg-muted/60 rounded-lg p-4">
-            <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-              <Phone aria-hidden="true" className="size-4" />
-              Số điện thoại
-            </p>
-            <p className="mt-2 text-sm font-medium">
-              {partner.phone ?? 'Chưa cung cấp'}
-            </p>
-          </div>
-          <div className="bg-muted/60 rounded-lg p-4 sm:col-span-2">
-            <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-              <MapPin aria-hidden="true" className="size-4" />
-              Địa chỉ
-            </p>
-            <p className="mt-2 text-sm font-medium whitespace-pre-wrap">
-              {partner.address ?? 'Chưa cung cấp'}
-            </p>
-          </div>
+        <CardContent>
+          <MetadataGrid>
+            <MetadataItem
+              className="[&_dd]:break-all"
+              icon={Mail}
+              label="Email"
+              value={partner.email ?? 'Chưa cung cấp'}
+            />
+            <MetadataItem
+              icon={Phone}
+              label="Số điện thoại"
+              value={partner.phone ?? 'Chưa cung cấp'}
+            />
+            <MetadataItem
+              className="sm:col-span-2 [&_dd]:whitespace-pre-wrap"
+              icon={MapPin}
+              label="Địa chỉ"
+              value={partner.address ?? 'Chưa cung cấp'}
+            />
+          </MetadataGrid>
         </CardContent>
       </Card>
     </div>

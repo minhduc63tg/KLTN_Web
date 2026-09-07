@@ -98,7 +98,7 @@ function ContractVersions({ contractId }: { contractId: string }) {
           }
           description={
             isDraft
-              ? 'Thêm URL tài liệu và SHA-256; backend sẽ tự cấp số phiên bản.'
+              ? 'Thêm URL tài liệu và SHA-256; số phiên bản sẽ được cấp tự động.'
               : 'Hợp đồng hiện chưa có phiên bản tài liệu.'
           }
           icon={FileClock}

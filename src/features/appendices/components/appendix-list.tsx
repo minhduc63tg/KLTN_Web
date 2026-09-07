@@ -1,6 +1,7 @@
 import { CalendarDays, ExternalLink, Eye, Files, Pencil } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -36,7 +37,7 @@ export function AppendixList({
 }: AppendixListProps) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border lg:block">
+      <DataTableSurface className="hidden lg:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -96,16 +97,12 @@ export function AppendixList({
                           <ExternalLink aria-hidden="true" />
                         </a>
                       </Button>
-                      <Button
-                        asChild
-                        aria-label={`Xem ${appendix.code}`}
-                        size="icon"
-                        variant="ghost"
-                      >
+                      <Button asChild size="sm" variant="outline">
                         <Link
                           to={`/app/contracts/${contractId}/appendices/${appendix.id}`}
                         >
                           <Eye aria-hidden="true" />
+                          Chi tiết
                         </Link>
                       </Button>
                       {canChange ? (
@@ -132,16 +129,19 @@ export function AppendixList({
             })}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 lg:hidden">
         {appendices.map((appendix) => {
           const canChange = contractIsDraft && appendix.status === 'DRAFT';
           return (
-            <Card key={appendix.id}>
+            <Card
+              className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+              key={appendix.id}
+            >
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                  <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                     <Files aria-hidden="true" className="size-5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -161,19 +161,21 @@ export function AppendixList({
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-muted-foreground flex items-center gap-2 text-sm">
-                  <CalendarDays aria-hidden="true" className="size-4" />
-                  Hiệu lực: {formatDateOnly(appendix.effectiveDate)}
-                </p>
-                <code className="bg-muted block truncate rounded p-2 text-xs">
-                  {appendix.fileHash}
-                </code>
-                <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
-                  <Button asChild size="sm" variant="outline">
+                <div className="bg-surface-subtle/70 space-y-3 rounded-xl p-3.5">
+                  <p className="text-muted-foreground flex items-center gap-2 text-sm">
+                    <CalendarDays aria-hidden="true" className="size-4" />
+                    Hiệu lực: {formatDateOnly(appendix.effectiveDate)}
+                  </p>
+                  <code className="bg-muted block truncate rounded-lg p-2 text-xs">
+                    {appendix.fileHash}
+                  </code>
+                </div>
+                <div className="border-border/70 flex flex-wrap justify-end gap-2 border-t pt-4">
+                  <Button asChild className="mr-auto" size="sm">
                     <Link
                       to={`/app/contracts/${contractId}/appendices/${appendix.id}`}
                     >
-                      Chi tiết
+                      Mở phụ lục
                     </Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">

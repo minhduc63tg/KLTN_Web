@@ -1,6 +1,7 @@
 import { CalendarDays, Eye, Mail, Phone, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -25,7 +26,7 @@ import { AccountRoleBadge } from './account-role-badge';
 export function AdminUserList({ users }: { users: AdminUser[] }) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border md:block">
+      <DataTableSurface className="hidden md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -60,14 +61,10 @@ export function AdminUserList({ users }: { users: AdminUser[] }) {
                   {formatDate(user.createdAt)}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button
-                    asChild
-                    aria-label={`Xem ${user.fullName}`}
-                    size="icon"
-                    variant="ghost"
-                  >
+                  <Button asChild size="sm" variant="outline">
                     <Link to={`/app/admin/users/${user.id}`}>
                       <Eye aria-hidden="true" />
+                      Chi tiết
                     </Link>
                   </Button>
                 </TableCell>
@@ -75,14 +72,17 @@ export function AdminUserList({ users }: { users: AdminUser[] }) {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 md:hidden">
         {users.map((user) => (
-          <Card key={user.id}>
+          <Card
+            className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            key={user.id}
+          >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                   <UserRound aria-hidden="true" className="size-5" />
                 </div>
                 <div className="min-w-0 space-y-1">
@@ -97,7 +97,7 @@ export function AdminUserList({ users }: { users: AdminUser[] }) {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="text-muted-foreground space-y-2 text-sm">
+              <div className="bg-surface-subtle/70 text-muted-foreground space-y-2 rounded-xl p-3.5 text-sm">
                 <p className="flex items-start gap-2">
                   <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
                   <span className="break-all">{user.email}</span>
@@ -117,8 +117,8 @@ export function AdminUserList({ users }: { users: AdminUser[] }) {
                   <span>Tạo {formatDate(user.createdAt)}</span>
                 </p>
               </div>
-              <div className="flex justify-end border-t pt-4">
-                <Button asChild size="sm" variant="outline">
+              <div className="border-border/70 flex justify-end border-t pt-4">
+                <Button asChild size="sm">
                   <Link to={`/app/admin/users/${user.id}`}>Xem chi tiết</Link>
                 </Button>
               </div>

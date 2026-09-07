@@ -1,5 +1,6 @@
 import { Mail, UserRound } from 'lucide-react';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Badge } from '@/components/ui/badge';
 import {
   Card,
@@ -40,7 +41,7 @@ export function SignerList({
 }: SignerListProps) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border lg:block">
+      <DataTableSurface className="hidden lg:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -99,14 +100,17 @@ export function SignerList({
             ))}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 lg:hidden">
         {signers.map((signer) => (
-          <Card key={signer.id}>
+          <Card
+            className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+            key={signer.id}
+          >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                   <UserRound aria-hidden="true" className="size-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -126,7 +130,7 @@ export function SignerList({
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="bg-surface-subtle/70 flex flex-wrap items-center justify-between gap-2 rounded-xl p-3.5">
                 <span className="text-muted-foreground text-sm">
                   {signer.signerRole ?? 'Chưa chỉ định vai trò ký'}
                 </span>
@@ -138,7 +142,7 @@ export function SignerList({
                 </p>
               ) : null}
               {!signer.userId && signer.status !== 'SIGNED' ? (
-                <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                <div className="border-border/70 flex flex-wrap justify-end gap-2 border-t pt-4">
                   <RenewInvitationDialog
                     isPending={pendingSignerId === signer.id}
                     onRenew={() => onRenewInvitation(signer)}
@@ -153,7 +157,7 @@ export function SignerList({
                   ) : null}
                 </div>
               ) : canManage && signer.status === 'PENDING' ? (
-                <div className="flex justify-end border-t pt-4">
+                <div className="border-border/70 flex justify-end border-t pt-4">
                   <RemoveSignerDialog
                     isPending={pendingSignerId === signer.id}
                     onRemove={() => onRemove(signer)}

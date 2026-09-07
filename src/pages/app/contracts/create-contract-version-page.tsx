@@ -50,7 +50,7 @@ function CreateContractVersion({ contractId }: { contractId: string }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Backend chỉ cho phép tạo phiên bản cho hợp đồng bản nháp."
+          description="Chỉ hợp đồng còn ở trạng thái bản nháp mới có thể nhận thêm phiên bản."
           title="Không thể tạo phiên bản"
         />
         <Button asChild variant="outline">
@@ -86,15 +86,13 @@ function CreateContractVersion({ contractId }: { contractId: string }) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to={`/app/contracts/${contract.id}/versions`}>
+          <ArrowLeft aria-hidden="true" />
+          Danh sách phiên bản
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link to={`/app/contracts/${contract.id}/versions`}>
-              <ArrowLeft aria-hidden="true" />
-              Danh sách phiên bản
-            </Link>
-          </Button>
-        }
         description={`${contract.code} · ${contract.title}`}
         title="Tạo phiên bản hợp đồng"
       />

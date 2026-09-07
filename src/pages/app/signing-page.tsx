@@ -22,6 +22,7 @@ import { getSignerErrorMessage } from '@/features/signers/utils/signer-error-mes
 import {
   canSignAsRegistered,
   getSignerDocumentReference,
+  prioritizeSigningAssignments,
 } from '@/features/signers/utils/signing-assignment';
 
 interface SignRequest {
@@ -37,13 +38,17 @@ interface SummaryCardProps {
 
 function SummaryCard({ label, value, icon: Icon }: SummaryCardProps) {
   return (
-    <Card>
-      <CardHeader className="flex-row items-center justify-between gap-3">
-        <CardTitle className="text-sm font-medium">{label}</CardTitle>
-        <Icon aria-hidden="true" className="text-muted-foreground size-4" />
+    <Card className="border-border/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.025)]">
+      <CardHeader className="flex-row items-center justify-between gap-3 pb-2">
+        <CardTitle className="text-muted-foreground text-sm font-medium">
+          {label}
+        </CardTitle>
+        <span className="bg-primary/10 text-primary ring-primary/10 flex size-9 items-center justify-center rounded-xl ring-1">
+          <Icon aria-hidden="true" className="size-4" />
+        </span>
       </CardHeader>
       <CardContent>
-        <p className="text-2xl font-semibold">{value}</p>
+        <p className="text-3xl font-semibold tracking-tight">{value}</p>
       </CardContent>
     </Card>
   );
@@ -75,7 +80,7 @@ export function SigningPage() {
     );
   }
 
-  const assignments = assignmentsQuery.data;
+  const assignments = prioritizeSigningAssignments(assignmentsQuery.data);
   const pendingCount = assignments.filter(canSignAsRegistered).length;
   const signedCount = assignments.filter(
     (assignment) => assignment.status === 'SIGNED',
@@ -123,7 +128,7 @@ export function SigningPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        description="Các lượt ký được backend gán trực tiếp cho tài khoản hiện tại. Quyền ký được kiểm tra lại khi bạn xác nhận."
+        description="Xem các lượt ký được giao cho bạn và ưu tiên xử lý những tài liệu đang chờ xác nhận."
         title="Tài liệu cần ký"
       />
 
@@ -134,11 +139,11 @@ export function SigningPage() {
             className="text-primary mt-0.5 size-4 shrink-0"
           />
           <div>
-            <AlertTitle>Thông tin tài liệu hiện có</AlertTitle>
+            <AlertTitle>Thông tin hiển thị</AlertTitle>
             <AlertDescription>
-              API danh sách ký hiện chỉ trả mã định danh hợp đồng/phụ lục và
-              thông tin lượt ký, chưa trả tên, mã nghiệp vụ hoặc file tài liệu.
-              Giao diện hiển thị đúng dữ liệu này và không suy đoán metadata.
+              Danh sách hiện hiển thị mã định danh của hợp đồng hoặc phụ lục.
+              Tên, mã nghiệp vụ và file tài liệu sẽ xuất hiện khi hệ thống cung
+              cấp đầy đủ thông tin.
             </AlertDescription>
           </div>
         </div>
@@ -156,7 +161,7 @@ export function SigningPage() {
 
       {assignments.length === 0 ? (
         <EmptyState
-          description="Backend chưa gán tài liệu nào cho tài khoản của bạn."
+          description="Hiện chưa có lượt ký nào được giao cho tài khoản của bạn."
           icon={FileCheck2}
           title="Không có tài liệu cần ký"
         />

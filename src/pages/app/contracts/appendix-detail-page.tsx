@@ -3,13 +3,15 @@ import {
   ArrowLeft,
   CalendarDays,
   ExternalLink,
-  FileKey,
   Pencil,
+  Route,
 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+import { CopyableValue } from '@/components/common/copyable-value';
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
+import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -96,7 +98,7 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
       <PageHeader
         actions={
           <div className="flex flex-wrap justify-end gap-2">
-            <Button asChild variant="outline">
+            <Button asChild>
               <a href={appendix.fileUrl} rel="noreferrer" target="_blank">
                 Mở tài liệu
                 <ExternalLink aria-hidden="true" />
@@ -132,52 +134,66 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         <AppendixStatusBadge status={appendix.status} />
         {!canChange ? (
           <p className="text-muted-foreground text-sm">
-            Chỉ phụ lục bản nháp thuộc hợp đồng bản nháp mới có thể sửa hoặc
-            xoá.
+            Nội dung chỉ có thể chỉnh sửa khi cả phụ lục và hợp đồng còn là bản
+            nháp.
           </p>
         ) : null}
       </div>
       <ContractWorkspaceNav contractId={contract.id} />
 
+      <Card className="border-primary/15 bg-primary/[0.035]">
+        <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="bg-primary/10 text-primary ring-primary/10 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1">
+              <Route aria-hidden="true" className="size-5" />
+            </span>
+            <div>
+              <CardTitle>
+                {canManageSigners
+                  ? 'Tiếp tục thiết lập người ký'
+                  : 'Theo dõi quy trình ký'}
+              </CardTitle>
+              <CardDescription className="mt-1">
+                {canManageSigners
+                  ? 'Thêm người ký, kiểm tra danh sách và bắt đầu khi mọi thông tin đã sẵn sàng.'
+                  : 'Quy trình đã bắt đầu; danh sách bên dưới cho biết trạng thái của từng người ký.'}
+              </CardDescription>
+            </div>
+          </div>
+          <Button
+            asChild
+            className="mt-3 w-full sm:mt-0 sm:w-auto"
+            variant="outline"
+          >
+            <a href="#signer-management">
+              {canManageSigners ? 'Thiết lập người ký' : 'Xem tiến độ'}
+            </a>
+          </Button>
+        </CardHeader>
+      </Card>
+
       <Card>
         <CardHeader>
           <CardTitle>Thông tin phụ lục</CardTitle>
           <CardDescription>
-            Metadata tài liệu được lưu trực tiếp trên phụ lục; không có phiên
-            bản phụ lục.
+            Mốc thời gian và dữ liệu dùng để xác thực tài liệu phụ lục.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="bg-muted/60 rounded-lg p-4">
-              <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-                <CalendarDays aria-hidden="true" className="size-4" />
-                Ngày hiệu lực
-              </p>
-              <p className="mt-2 text-sm font-medium">
-                {formatDateOnly(appendix.effectiveDate)}
-              </p>
-            </div>
-            <div className="bg-muted/60 rounded-lg p-4">
-              <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-                <CalendarDays aria-hidden="true" className="size-4" />
-                Ngày tạo
-              </p>
-              <p className="mt-2 text-sm font-medium">
-                {formatDate(appendix.createdAt)}
-              </p>
-            </div>
-          </div>
-          <div>
-            <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-              <FileKey aria-hidden="true" className="size-4" />
-              SHA-256 chuẩn
-            </p>
-            <code className="bg-muted mt-2 block overflow-x-auto rounded-lg p-4 text-xs">
-              {appendix.fileHash}
-            </code>
-          </div>
-          <div>
+          <MetadataGrid>
+            <MetadataItem
+              icon={CalendarDays}
+              label="Ngày hiệu lực"
+              value={formatDateOnly(appendix.effectiveDate)}
+            />
+            <MetadataItem
+              icon={CalendarDays}
+              label="Ngày tạo"
+              value={formatDate(appendix.createdAt)}
+            />
+          </MetadataGrid>
+          <CopyableValue label="SHA-256 tài liệu" value={appendix.fileHash} />
+          <div className="bg-surface-subtle/70 border-border/60 rounded-xl border p-4">
             <p className="text-muted-foreground text-xs font-medium">
               URL tài liệu
             </p>

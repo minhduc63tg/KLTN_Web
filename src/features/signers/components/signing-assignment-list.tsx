@@ -1,5 +1,6 @@
 import { ExternalLink, FileCheck2, FileText } from 'lucide-react';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -51,7 +52,7 @@ export function SigningAssignmentList({
 }: SigningAssignmentListProps) {
   return (
     <>
-      <div className="bg-card hidden overflow-hidden rounded-xl border lg:block">
+      <DataTableSurface className="hidden lg:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -111,7 +112,7 @@ export function SigningAssignmentList({
             })}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 lg:hidden">
         {assignments.map((signer) => {
@@ -120,10 +121,13 @@ export function SigningAssignmentList({
             document.type === 'appendix' ? FileCheck2 : FileText;
 
           return (
-            <Card key={signer.id}>
+            <Card
+              className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+              key={signer.id}
+            >
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
+                  <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
                     <DocumentIcon aria-hidden="true" className="size-5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -139,34 +143,36 @@ export function SigningAssignmentList({
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
+              <CardContent className="space-y-4 text-sm">
                 {document.type === 'appendix' ? (
                   <p className="text-muted-foreground truncate text-xs">
                     Hợp đồng: {signer.contractId}
                   </p>
                 ) : null}
-                <div className="flex justify-between gap-4">
-                  <span className="text-muted-foreground">Vai trò ký</span>
-                  <span className="text-right font-medium">
-                    {signer.signerRole ?? 'Chưa chỉ định'}
-                  </span>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <span className="text-muted-foreground">Được giao</span>
-                  <span className="text-right">
-                    {formatDateTime(signer.createdAt)}
-                  </span>
-                </div>
-                {signer.signedAt ? (
+                <div className="bg-surface-subtle/70 space-y-3 rounded-xl p-3.5">
                   <div className="flex justify-between gap-4">
-                    <span className="text-muted-foreground">Đã ký</span>
-                    <span className="text-right">
-                      {formatDateTime(signer.signedAt)}
+                    <span className="text-muted-foreground">Vai trò ký</span>
+                    <span className="text-right font-medium">
+                      {signer.signerRole ?? 'Chưa chỉ định'}
                     </span>
                   </div>
-                ) : null}
+                  <div className="flex justify-between gap-4">
+                    <span className="text-muted-foreground">Được giao</span>
+                    <span className="text-right">
+                      {formatDateTime(signer.createdAt)}
+                    </span>
+                  </div>
+                  {signer.signedAt ? (
+                    <div className="flex justify-between gap-4">
+                      <span className="text-muted-foreground">Đã ký</span>
+                      <span className="text-right">
+                        {formatDateTime(signer.signedAt)}
+                      </span>
+                    </div>
+                  ) : null}
+                </div>
                 {canSignAsRegistered(signer) || signer.signatureImageUrl ? (
-                  <div className="flex justify-end border-t pt-4">
+                  <div className="border-border/70 flex justify-end border-t pt-4">
                     {canSignAsRegistered(signer) ? (
                       <RegisteredSignDialog
                         onSign={(values) => onSign(signer, values)}

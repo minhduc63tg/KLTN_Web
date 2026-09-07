@@ -12,6 +12,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
+import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,6 +25,7 @@ import {
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractStatusBadge } from '@/features/contracts/components/contract-status-badge';
+import { ContractNextStepCard } from '@/features/contracts/components/contract-next-step-card';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
 import { DeleteContractDialog } from '@/features/contracts/components/delete-contract-dialog';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
@@ -65,7 +67,10 @@ function ContractDetail({ contractId }: { contractId: string }) {
         actions={
           isDraft ? (
             <div className="flex flex-wrap justify-end gap-2">
-              <Button asChild variant="outline">
+              <Button
+                asChild
+                variant={contract.versionCount === 0 ? 'default' : 'outline'}
+              >
                 <Link to={`/app/contracts/${contract.id}/versions/new`}>
                   <FilePlus2 aria-hidden="true" />
                   Thêm phiên bản
@@ -94,8 +99,8 @@ function ContractDetail({ contractId }: { contractId: string }) {
         <ContractStatusBadge status={contract.status} />
         {!isDraft ? (
           <p className="text-muted-foreground text-sm">
-            Backend chỉ cho phép sửa, xoá và tạo phiên bản khi hợp đồng còn là
-            bản nháp.
+            Hợp đồng đã rời trạng thái bản nháp nên nội dung và phiên bản không
+            thể thay đổi.
           </p>
         ) : null}
       </div>
@@ -107,65 +112,74 @@ function ContractDetail({ contractId }: { contractId: string }) {
           <CardHeader>
             <CardTitle>Tổng quan hợp đồng</CardTitle>
             <CardDescription>
-              Thông tin nghiệp vụ được trả về từ backend.
+              Các mốc thời gian và đối tác được liên kết với hợp đồng.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
-            <DetailItem
-              icon={UsersRound}
-              label="Đối tác"
-              value={contract.partner?.name ?? 'Chưa chọn đối tác'}
-            />
-            <DetailItem
-              icon={CalendarDays}
-              label="Ngày hiệu lực"
-              value={formatDateOnly(contract.effectiveDate)}
-            />
-            <DetailItem
-              icon={CalendarDays}
-              label="Ngày hết hạn"
-              value={formatDateOnly(contract.expiryDate)}
-            />
-            <DetailItem
-              icon={FileClock}
-              label="Ngày tạo"
-              value={formatDate(contract.createdAt)}
-            />
+          <CardContent>
+            <MetadataGrid>
+              <MetadataItem
+                icon={UsersRound}
+                label="Đối tác"
+                value={contract.partner?.name ?? 'Chưa chọn đối tác'}
+              />
+              <MetadataItem
+                icon={CalendarDays}
+                label="Ngày hiệu lực"
+                value={formatDateOnly(contract.effectiveDate)}
+              />
+              <MetadataItem
+                icon={CalendarDays}
+                label="Ngày hết hạn"
+                value={formatDateOnly(contract.expiryDate)}
+              />
+              <MetadataItem
+                icon={FileClock}
+                label="Ngày tạo"
+                value={formatDate(contract.createdAt)}
+              />
+            </MetadataGrid>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Dữ liệu trực thuộc</CardTitle>
-            <CardDescription>Số lượng do backend tổng hợp.</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-            <Link
-              className="bg-muted/60 hover:bg-accent flex items-center gap-3 rounded-lg p-4 transition-colors"
-              to={`/app/contracts/${contract.id}/versions`}
-            >
-              <FileClock aria-hidden="true" className="text-primary size-5" />
-              <span>
-                <span className="block text-2xl font-semibold">
-                  {contract.versionCount}
+        <div className="space-y-6">
+          <ContractNextStepCard contract={contract} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Thành phần hồ sơ</CardTitle>
+              <CardDescription>
+                Mở nhanh tài liệu và phụ lục của hợp đồng.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <Link
+                className="bg-surface-subtle/70 border-border/60 hover:border-primary/20 hover:bg-accent flex items-center gap-3 rounded-xl border p-4 transition-colors"
+                to={`/app/contracts/${contract.id}/versions`}
+              >
+                <FileClock aria-hidden="true" className="text-primary size-5" />
+                <span>
+                  <span className="block text-2xl font-semibold">
+                    {contract.versionCount}
+                  </span>
+                  <span className="text-muted-foreground text-sm">
+                    Phiên bản
+                  </span>
                 </span>
-                <span className="text-muted-foreground text-sm">Phiên bản</span>
-              </span>
-            </Link>
-            <Link
-              className="bg-muted/60 hover:bg-accent flex items-center gap-3 rounded-lg p-4 transition-colors"
-              to={`/app/contracts/${contract.id}/appendices`}
-            >
-              <Files aria-hidden="true" className="text-primary size-5" />
-              <span>
-                <span className="block text-2xl font-semibold">
-                  {contract.appendixCount}
+              </Link>
+              <Link
+                className="bg-surface-subtle/70 border-border/60 hover:border-primary/20 hover:bg-accent flex items-center gap-3 rounded-xl border p-4 transition-colors"
+                to={`/app/contracts/${contract.id}/appendices`}
+              >
+                <Files aria-hidden="true" className="text-primary size-5" />
+                <span>
+                  <span className="block text-2xl font-semibold">
+                    {contract.appendixCount}
+                  </span>
+                  <span className="text-muted-foreground text-sm">Phụ lục</span>
                 </span>
-                <span className="text-muted-foreground text-sm">Phụ lục</span>
-              </span>
-            </Link>
-          </CardContent>
-        </Card>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {contract.extractedData !== null ? (
@@ -173,8 +187,8 @@ function ContractDetail({ contractId }: { contractId: string }) {
           <CardHeader>
             <CardTitle>Dữ liệu trích xuất</CardTitle>
             <CardDescription>
-              Dữ liệu hiện có trong response của hợp đồng; frontend không tự tạo
-              nội dung này.
+              Nội dung cấu trúc đã được lưu cùng hợp đồng, hiển thị nguyên trạng
+              để đối chiếu.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -184,24 +198,6 @@ function ContractDetail({ contractId }: { contractId: string }) {
           </CardContent>
         </Card>
       ) : null}
-    </div>
-  );
-}
-
-interface DetailItemProps {
-  icon: typeof CalendarDays;
-  label: string;
-  value: string;
-}
-
-function DetailItem({ icon: Icon, label, value }: DetailItemProps) {
-  return (
-    <div className="bg-muted/60 rounded-lg p-4">
-      <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-        <Icon aria-hidden="true" className="size-4" />
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-medium">{value}</p>
     </div>
   );
 }

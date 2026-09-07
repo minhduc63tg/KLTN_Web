@@ -61,7 +61,8 @@ function ContractSigners({ contractId }: { contractId: string }) {
         <ContractStatusBadge status={contract.status} />
         {!canManage ? (
           <p className="text-muted-foreground text-sm">
-            Không thể thêm hoặc xoá người ký vì hợp đồng không còn là bản nháp.
+            Danh sách người ký được giữ nguyên sau khi hợp đồng rời trạng thái
+            bản nháp.
           </p>
         ) : null}
       </div>

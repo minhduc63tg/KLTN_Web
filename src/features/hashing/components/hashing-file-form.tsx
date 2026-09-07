@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FileUp, LoaderCircle } from 'lucide-react';
+import { FileCheck2, FileUp, LoaderCircle } from 'lucide-react';
+import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
@@ -14,6 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
+import { cn } from '@/lib/utils';
 
 import {
   hashingFileSchema,
@@ -31,6 +33,7 @@ export function HashingFileForm({
   onFileChange,
   onHash,
 }: HashingFileFormProps) {
+  const [isDragging, setIsDragging] = useState(false);
   const form = useForm<HashingFileFormValues>({
     resolver: zodResolver(hashingFileSchema),
     defaultValues: { file: undefined },
@@ -63,12 +66,10 @@ export function HashingFileForm({
       <CardContent>
         <form className="space-y-5" noValidate onSubmit={handleSubmit}>
           <Alert>
-            <AlertTitle>
-              Chỉ tính hash, không tải file lên kho lưu trữ
-            </AlertTitle>
+            <AlertTitle>File không được lưu lại</AlertTitle>
             <AlertDescription>
-              Backend đọc bytes trong bộ nhớ để tính SHA-256 rồi trả kết quả.
-              Endpoint này không lưu file hoặc tạo contract version.
+              Nội dung file chỉ được dùng để tính SHA-256. Công cụ không lưu
+              file hoặc tự tạo phiên bản hợp đồng.
             </AlertDescription>
           </Alert>
 
@@ -80,42 +81,87 @@ export function HashingFileForm({
             render={({ field }) => (
               <FormField
                 error={form.formState.errors.file?.message}
-                hint="Frontend lọc metadata để hỗ trợ thao tác; backend vẫn kiểm tra chữ ký bytes thật của file."
+                hint="Hỗ trợ PDF, PNG và JPEG; hệ thống sẽ kiểm tra nội dung file trước khi tính hash."
                 id="hashing-file"
                 label="Tệp tài liệu"
               >
-                <Input
-                  accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
-                  aria-invalid={Boolean(form.formState.errors.file)}
-                  disabled={form.formState.isSubmitting}
-                  id="hashing-file"
-                  name={field.name}
-                  onBlur={field.onBlur}
-                  onChange={(event) => {
+                <div
+                  className={cn(
+                    'border-border bg-surface-subtle/50 hover:border-primary/40 focus-within:ring-ring/40 relative flex min-h-48 flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors focus-within:ring-3',
+                    isDragging && 'border-primary bg-primary/5',
+                    form.formState.errors.file && 'border-destructive/60',
+                  )}
+                  onDragEnter={(event) => {
+                    event.preventDefault();
+                    if (!form.formState.isSubmitting) setIsDragging(true);
+                  }}
+                  onDragLeave={(event) => {
+                    event.preventDefault();
+                    setIsDragging(false);
+                  }}
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setIsDragging(false);
+                    if (form.formState.isSubmitting) return;
                     form.clearErrors('root');
-                    field.onChange(event.target.files?.[0]);
+                    field.onChange(event.dataTransfer.files?.[0]);
                     onFileChange();
                   }}
-                  ref={field.ref}
-                  type="file"
-                />
+                >
+                  <Input
+                    accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                    aria-describedby={
+                      form.formState.errors.file
+                        ? 'hashing-file-error'
+                        : 'hashing-file-hint'
+                    }
+                    aria-invalid={Boolean(form.formState.errors.file)}
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                    disabled={form.formState.isSubmitting}
+                    id="hashing-file"
+                    name={field.name}
+                    onBlur={field.onBlur}
+                    onChange={(event) => {
+                      form.clearErrors('root');
+                      field.onChange(event.target.files?.[0]);
+                      onFileChange();
+                    }}
+                    ref={field.ref}
+                    type="file"
+                  />
+                  <span className="bg-primary/10 text-primary ring-primary/10 flex size-12 items-center justify-center rounded-2xl ring-1">
+                    {selectedFile instanceof File ? (
+                      <FileCheck2 aria-hidden="true" className="size-6" />
+                    ) : (
+                      <FileUp aria-hidden="true" className="size-6" />
+                    )}
+                  </span>
+                  {selectedFile instanceof File ? (
+                    <>
+                      <p className="mt-4 max-w-full truncate font-medium">
+                        {selectedFile.name}
+                      </p>
+                      <p className="text-muted-foreground mt-1 text-xs">
+                        {selectedFile.type || 'Không có MIME metadata'} ·{' '}
+                        {formatFileSize(selectedFile.size)}
+                      </p>
+                      <p className="text-primary mt-3 text-sm font-medium">
+                        Chọn file khác
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-4 font-medium">Kéo thả file vào đây</p>
+                      <p className="text-muted-foreground mt-1 text-sm">
+                        hoặc nhấn để chọn từ thiết bị
+                      </p>
+                    </>
+                  )}
+                </div>
               </FormField>
             )}
           />
-
-          {selectedFile instanceof File ? (
-            <div className="bg-muted/60 grid gap-2 rounded-lg border p-4 text-sm sm:grid-cols-[1fr_auto] sm:items-center">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{selectedFile.name}</p>
-                <p className="text-muted-foreground mt-1 text-xs">
-                  {selectedFile.type || 'Không có MIME metadata'}
-                </p>
-              </div>
-              <p className="text-muted-foreground text-xs font-medium">
-                {formatFileSize(selectedFile.size)}
-              </p>
-            </div>
-          ) : null}
 
           <Button
             className="w-full"

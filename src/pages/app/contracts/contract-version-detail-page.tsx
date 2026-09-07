@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink, FileClock } from 'lucide-react';
+import { ArrowLeft, ExternalLink, FileClock, UsersRound } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
+import { CopyableValue } from '@/components/common/copyable-value';
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
+import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -74,12 +76,22 @@ function ContractVersionDetail({
       </Button>
       <PageHeader
         actions={
-          <Button asChild variant="outline">
-            <a href={version.fileUrl} rel="noreferrer" target="_blank">
-              Mở tài liệu
-              <ExternalLink aria-hidden="true" />
-            </a>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {contract.status === 'DRAFT' ? (
+              <Button asChild>
+                <Link to={`/app/contracts/${contract.id}/signers`}>
+                  <UsersRound aria-hidden="true" />
+                  Thiết lập người ký
+                </Link>
+              </Button>
+            ) : null}
+            <Button asChild variant="outline">
+              <a href={version.fileUrl} rel="noreferrer" target="_blank">
+                Mở tài liệu
+                <ExternalLink aria-hidden="true" />
+              </a>
+            </Button>
+          </div>
         }
         description={`${contract.code} · ${contract.title}`}
         title={`Phiên bản ${version.versionNumber}`}
@@ -90,38 +102,27 @@ function ContractVersionDetail({
         <CardHeader>
           <CardTitle>Thông tin phiên bản</CardTitle>
           <CardDescription>
-            Metadata tài liệu được backend lưu cho phiên bản này.
+            Thời điểm tạo, nội dung thay đổi và dữ liệu dùng để xác thực file.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="bg-muted/60 rounded-lg p-4">
-              <p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-                <FileClock aria-hidden="true" className="size-4" />
-                Ngày tạo
-              </p>
-              <p className="mt-2 text-sm font-medium">
-                {formatDate(version.createdAt)}
-              </p>
-            </div>
-            <div className="bg-muted/60 rounded-lg p-4">
-              <p className="text-muted-foreground text-xs font-medium">
-                Ghi chú thay đổi
-              </p>
-              <p className="mt-2 text-sm whitespace-pre-wrap">
-                {version.changeNote ?? 'Không có ghi chú.'}
-              </p>
-            </div>
-          </div>
-          <div>
-            <p className="text-muted-foreground text-xs font-medium">
-              SHA-256 chuẩn
-            </p>
-            <code className="bg-muted mt-2 block overflow-x-auto rounded-lg p-4 text-xs">
-              {version.fileHash}
-            </code>
-          </div>
-          <div>
+          <MetadataGrid>
+            <MetadataItem
+              icon={FileClock}
+              label="Ngày tạo"
+              value={formatDate(version.createdAt)}
+            />
+            <MetadataItem
+              label="Ghi chú thay đổi"
+              value={
+                <span className="font-normal whitespace-pre-wrap">
+                  {version.changeNote ?? 'Không có ghi chú.'}
+                </span>
+              }
+            />
+          </MetadataGrid>
+          <CopyableValue label="SHA-256 tài liệu" value={version.fileHash} />
+          <div className="bg-surface-subtle/70 border-border/60 rounded-xl border p-4">
             <p className="text-muted-foreground text-xs font-medium">
               URL tài liệu
             </p>

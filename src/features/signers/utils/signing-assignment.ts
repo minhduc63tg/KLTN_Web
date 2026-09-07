@@ -25,3 +25,15 @@ export function getSignerDocumentReference(
 export function canSignAsRegistered(signer: Signer): boolean {
   return signer.userId !== null && signer.status === 'PENDING';
 }
+
+/** Keeps the API order inside each group while surfacing actionable rows first. */
+export function prioritizeSigningAssignments(assignments: Signer[]): Signer[] {
+  const actionable: Signer[] = [];
+  const remaining: Signer[] = [];
+
+  assignments.forEach((assignment) => {
+    (canSignAsRegistered(assignment) ? actionable : remaining).push(assignment);
+  });
+
+  return [...actionable, ...remaining];
+}

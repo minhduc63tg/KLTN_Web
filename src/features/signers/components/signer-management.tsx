@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { UsersRound } from 'lucide-react';
+import { CheckCircle2, CircleDashed, Clock3, UsersRound } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -148,6 +148,12 @@ export function SignerManagement({
   }
 
   const signers = signersQuery.data;
+  const pendingCount = signers.filter(
+    ({ status }) => status === 'PENDING' || status === 'OTP_VERIFIED',
+  ).length;
+  const signedCount = signers.filter(
+    ({ status }) => status === 'SIGNED',
+  ).length;
   const effectiveBlockedReason =
     startBlockedReason ??
     (signers.length === 0
@@ -155,14 +161,30 @@ export function SignerManagement({
       : undefined);
 
   return (
-    <div className="space-y-6">
+    <div className="scroll-mt-24 space-y-6" id="signer-management">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold">Danh sách người ký</h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            Loại tài khoản/khách được xác định từ trường liên kết do backend trả
-            về.
+            Theo dõi tiến độ, gửi lại lời mời và quản lý những người tham gia
+            ký.
           </p>
+          {signers.length > 0 ? (
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-medium">
+              <span className="bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
+                <UsersRound aria-hidden="true" className="size-3.5" />
+                {signers.length} người ký
+              </span>
+              <span className="bg-warning-soft text-warning-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
+                <Clock3 aria-hidden="true" className="size-3.5" />
+                {pendingCount} đang chờ
+              </span>
+              <span className="bg-success-soft text-success-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
+                <CheckCircle2 aria-hidden="true" className="size-3.5" />
+                {signedCount} đã ký
+              </span>
+            </div>
+          ) : null}
         </div>
         {canManage ? (
           <StartSigningDialog
@@ -173,6 +195,27 @@ export function SignerManagement({
           />
         ) : null}
       </div>
+
+      {canManage ? (
+        <div className="bg-surface-subtle/60 border-border/70 grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+          <PrerequisiteItem
+            complete={!startBlockedReason}
+            description={
+              startBlockedReason ?? 'Tài liệu đã đáp ứng điều kiện để mở ký.'
+            }
+            label="Tài liệu"
+          />
+          <PrerequisiteItem
+            complete={signers.length > 0}
+            description={
+              signers.length > 0
+                ? `Đã thiết lập ${signers.length} người ký.`
+                : 'Thêm ít nhất một người ký vào danh sách.'
+            }
+            label="Người ký"
+          />
+        </div>
+      ) : null}
 
       {canManage ? <SignerForm onSubmit={handleCreate} /> : null}
 
@@ -201,6 +244,39 @@ export function SignerManagement({
         onClose={() => setVisibleInvitation(null)}
         signerName={visibleInvitation?.signerName ?? ''}
       />
+    </div>
+  );
+}
+
+interface PrerequisiteItemProps {
+  complete: boolean;
+  label: string;
+  description: string;
+}
+
+function PrerequisiteItem({
+  complete,
+  description,
+  label,
+}: PrerequisiteItemProps) {
+  const Icon = complete ? CheckCircle2 : CircleDashed;
+
+  return (
+    <div className="flex items-start gap-3">
+      <Icon
+        aria-hidden="true"
+        className={
+          complete
+            ? 'text-success mt-0.5 size-5 shrink-0'
+            : 'text-warning mt-0.5 size-5 shrink-0'
+        }
+      />
+      <div>
+        <p className="text-sm font-semibold">{label}</p>
+        <p className="text-muted-foreground mt-1 text-xs leading-5">
+          {description}
+        </p>
+      </div>
     </div>
   );
 }

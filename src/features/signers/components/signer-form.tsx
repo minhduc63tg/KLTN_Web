@@ -53,8 +53,8 @@ export function SignerForm({ onSubmit }: SignerFormProps) {
       <CardHeader>
         <CardTitle>Thêm người ký</CardTitle>
         <CardDescription>
-          Backend tự liên kết tài khoản đã đăng ký bằng email chuẩn hoá. Email
-          chưa có tài khoản sẽ nhận invitation token dành cho khách.
+          Nếu email đã có tài khoản, người đó nhận lượt ký trực tiếp. Nếu chưa,
+          bạn sẽ nhận một liên kết mời dành cho khách.
         </CardDescription>
       </CardHeader>
       <CardContent>

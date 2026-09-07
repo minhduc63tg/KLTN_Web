@@ -5,15 +5,18 @@
 - Loại tài liệu: kế hoạch triển khai trước khi viết code.
 - Phạm vi repository: `KLTN_25_Frontend`.
 - Trạng thái frontend hiện tại: W1–W12 đã hoàn tất, Stage 1–4 đã tích hợp.
-- Trạng thái triển khai UI/UX: U2 đã triển khai, đang chờ review giao diện.
+- Trạng thái triển khai UI/UX: U5 đã triển khai, đang chờ review giao diện.
 - Nguyên tắc review: hoàn tất và duyệt từng phase trước khi chuyển sang phase kế tiếp.
 
 Tiến độ hiện tại:
 
 - U0: đã hoàn tất audit source/code và kiểm tra backend local; chưa có live E2E baseline vì cổng backend `3000` không hoạt động trong phiên triển khai.
 - U1: đã được duyệt để tiếp tục; design token, UI primitives và các màn hình đại diện đã được chuẩn hoá.
-- U2: đã phân nhóm navigation, thêm route-aware breadcrumb và accessible user menu.
-- U3–U7: chưa triển khai.
+- U2: đã được duyệt để tiếp tục; navigation, route-aware breadcrumb và accessible user menu đã hoàn tất.
+- U3: dashboard đã dùng tổng số và danh sách gần đây từ API contracts/partners/signers hiện có, với trạng thái độc lập theo widget.
+- U4: đã chuẩn hoá filter toolbar, active-filter chips, result/refresh feedback, table surface, mobile cards và action hierarchy cho các data views hiện có.
+- U5: đã chuẩn hoá detail metadata, form sections, responsive form actions, state-aware next steps, signer prerequisites và hashing dropzone.
+- U6–U7: chưa triển khai.
 - U2 thêm `@radix-ui/react-dropdown-menu`; không có API integration mới.
 
 ---

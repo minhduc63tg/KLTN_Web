@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -33,7 +34,7 @@ import { DeleteContractDialog } from './delete-contract-dialog';
 export function ContractList({ contracts }: { contracts: Contract[] }) {
   return (
     <>
-      <div className="bg-card border-border/80 hidden overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.025)] lg:block">
+      <DataTableSurface className="hidden lg:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -106,7 +107,7 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
             ))}
           </TableBody>
         </Table>
-      </div>
+      </DataTableSurface>
 
       <div className="grid gap-4 lg:hidden">
         {contracts.map((contract) => (

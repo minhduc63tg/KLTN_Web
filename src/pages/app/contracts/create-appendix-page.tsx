@@ -46,7 +46,7 @@ function CreateAppendix({ contractId }: { contractId: string }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Backend chỉ cho phép tạo phụ lục dưới hợp đồng bản nháp."
+          description="Chỉ hợp đồng còn ở trạng thái bản nháp mới có thể nhận thêm phụ lục."
           title="Không thể tạo phụ lục"
         />
         <Button asChild variant="outline">
@@ -79,21 +79,19 @@ function CreateAppendix({ contractId }: { contractId: string }) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to={`/app/contracts/${contract.id}/appendices`}>
+          <ArrowLeft aria-hidden="true" />
+          Danh sách phụ lục
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link to={`/app/contracts/${contract.id}/appendices`}>
-              <ArrowLeft aria-hidden="true" />
-              Danh sách phụ lục
-            </Link>
-          </Button>
-        }
         description={`${contract.code} · ${contract.title}`}
         title="Tạo phụ lục"
       />
       <AppendixForm
         cancelTo={`/app/contracts/${contract.id}/appendices`}
-        description="Phụ lục mới được backend tạo ở trạng thái bản nháp."
+        description="Phụ lục mới bắt đầu ở trạng thái bản nháp để bạn có thể kiểm tra trước khi ký."
         onSubmit={handleSubmit}
         submitLabel="Tạo phụ lục"
         title="Thông tin phụ lục"

@@ -59,7 +59,7 @@ function EditContract({ contractId }: { contractId: string }) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Backend chỉ cho phép chỉnh sửa hợp đồng ở trạng thái bản nháp."
+          description="Hợp đồng đã rời trạng thái bản nháp nên nội dung không thể thay đổi."
           title="Không thể chỉnh sửa hợp đồng"
         />
         <Button asChild variant="outline">
@@ -93,15 +93,13 @@ function EditContract({ contractId }: { contractId: string }) {
 
   return (
     <div className="space-y-6">
+      <Button asChild variant="ghost">
+        <Link to={`/app/contracts/${contract.id}`}>
+          <ArrowLeft aria-hidden="true" />
+          Chi tiết hợp đồng
+        </Link>
+      </Button>
       <PageHeader
-        actions={
-          <Button asChild variant="ghost">
-            <Link to={`/app/contracts/${contract.id}`}>
-              <ArrowLeft aria-hidden="true" />
-              Chi tiết hợp đồng
-            </Link>
-          </Button>
-        }
         description="Mã hợp đồng không thể thay đổi. Các trường tuỳ chọn để trống sẽ được xoá."
         title={`Chỉnh sửa ${contract.code}`}
       />
@@ -114,7 +112,7 @@ function EditContract({ contractId }: { contractId: string }) {
           effectiveDate: toDateInputValue(contract.effectiveDate),
           expiryDate: toDateInputValue(contract.expiryDate),
         }}
-        description="Backend vẫn xác thực quyền sở hữu, trạng thái và khoảng ngày khi lưu."
+        description="Kiểm tra lại thông tin chính và thời hạn trước khi lưu thay đổi."
         mode="edit"
         onSubmit={handleSubmit}
         partnerOptionsUnavailable={partnersQuery.isError}

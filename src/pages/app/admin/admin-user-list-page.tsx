@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
+import { FilterToolbar } from '@/components/common/filter-toolbar';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import { Pagination } from '@/components/common/pagination';
@@ -62,10 +63,29 @@ export function AdminUserListPage() {
     <div className="space-y-6">
       <PageHeader
         description="Quản lý vai trò tài khoản. Quyền ký tài liệu được quản lý riêng theo từng hợp đồng hoặc phụ lục."
+        eyebrow="Quản trị"
         title="Quản lý người dùng"
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <FilterToolbar
+        activeFilters={
+          search
+            ? [
+                {
+                  key: 'search',
+                  label: `Từ khoá: ${search}`,
+                  onRemove: () => setSearch(''),
+                },
+              ]
+            : []
+        }
+        ariaLabel="Tìm kiếm người dùng"
+        controlsClassName="sm:max-w-md"
+        isFetching={usersQuery.isFetching && !usersQuery.isPending}
+        resultLabel={
+          usersQuery.data ? `${usersQuery.data.total} người dùng` : undefined
+        }
+      >
         <SearchInput
           initialValue={search}
           key={search}
@@ -73,12 +93,7 @@ export function AdminUserListPage() {
           onSearch={setSearch}
           placeholder="Tìm theo họ tên hoặc email…"
         />
-        {usersQuery.isFetching && !usersQuery.isPending ? (
-          <p className="text-muted-foreground text-xs" role="status">
-            Đang cập nhật…
-          </p>
-        ) : null}
-      </div>
+      </FilterToolbar>
 
       {usersQuery.isPending ? <PageSkeleton /> : null}
 
