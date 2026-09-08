@@ -52,10 +52,6 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Mở địa chỉ Vite hiển thị trong terminal. Backend cần chạy để đăng nhập và sử dụng các màn hình có dữ liệu.
-
-> Chỉ biến bắt đầu bằng `VITE_` được đưa vào browser bundle. Không thêm database credentials, JWT secrets, OTP keys, private keys hoặc provider secrets vào file môi trường frontend.
-
 ## Lệnh thường dùng
 
 | Lệnh                       | Mục đích                                  |
@@ -127,7 +123,3 @@ Page → Feature component → TanStack Query/API adapter → Axios client → N
 - Guest signing authorization chỉ lưu trong `sessionStorage` kèm thời hạn; OTP không được lưu vào storage hoặc console.
 - Đổi mật khẩu và đăng xuất mọi thiết bị kết thúc session local, sau đó yêu cầu đăng nhập lại.
 - Không dựa vào account role để quyết định quyền ký; backend kiểm tra signer record của đúng tài liệu.
-
-```
-
-```
