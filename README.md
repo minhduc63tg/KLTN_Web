@@ -12,7 +12,7 @@ Giao diện web quản lý và ký hợp đồng điện tử, xây dựng bằn
 - Dashboard dùng dữ liệu thật, bộ lọc lưu trên URL, bảng responsive và mobile cards.
 - Loading, empty, error và confirmation states thống nhất trên các luồng chính.
 
-Các chức năng Stage 5–6 như blockchain anchoring, Merkle verification, QR verification, AI extraction, thông báo, báo cáo và audit-log UI chưa được giả lập khi backend chưa cung cấp API tương ứng.
+Các chức năng như blockchain anchoring, Merkle verification, QR verification, AI extraction, thông báo, báo cáo và audit-log UI chưa được giả lập khi backend chưa cung cấp API tương ứng.
 
 ## Công nghệ chính
 
@@ -118,8 +118,6 @@ Luồng phụ thuộc chính:
 ```text
 Page → Feature component → TanStack Query/API adapter → Axios client → NestJS API
 ```
-
-Backend là nguồn có thẩm quyền cho DTO validation, ownership, authorization và state transition. Frontend validation chỉ hỗ trợ UX.
 
 ## Xác thực và bảo mật
 
