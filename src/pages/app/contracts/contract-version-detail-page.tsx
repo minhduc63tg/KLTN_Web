@@ -23,6 +23,13 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import {
+  anchorContract,
+  verifyContractVersion,
+  verifyContractVersionFile,
+} from '@/features/blockchain/api/blockchain-api';
+import { DocumentTrustPanel } from '@/features/blockchain/components/document-trust-panel';
+import { getContractAnchorDisabledReason } from '@/features/blockchain/utils/anchor-policy';
+import {
   getContract,
   getContractVersion,
 } from '@/features/contracts/api/contract-api';
@@ -153,6 +160,18 @@ function ContractVersionDetail({
           </div>
         </CardContent>
       </Card>
+
+      {isSigningVersion ? (
+        <DocumentTrustPanel
+          anchorDisabledReason={getContractAnchorDisabledReason(
+            contract.status,
+          )}
+          documentLabel={`phiên bản ${version.versionNumber}`}
+          onAnchor={() => anchorContract(contract.id)}
+          onVerifyFile={(file) => verifyContractVersionFile(version.id, file)}
+          onVerifyStored={() => verifyContractVersion(version.id)}
+        />
+      ) : null}
     </div>
   );
 }

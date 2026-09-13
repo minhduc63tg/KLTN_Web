@@ -49,11 +49,13 @@ const errorPresentations: Record<string, BlockchainErrorPresentation> = {
   },
   CONTRACT_VERSION_ALREADY_ANCHORED: {
     kind: 'already-anchored',
-    message: 'Phiên bản ký này đã được ghi nhận trên blockchain.',
+    message:
+      'Phiên bản ký này đã được ghi nhận trên blockchain. Hãy dùng chức năng xác minh thay vì gửi lại.',
   },
   APPENDIX_ALREADY_ANCHORED: {
     kind: 'already-anchored',
-    message: 'Phụ lục này đã được ghi nhận trên blockchain.',
+    message:
+      'Phụ lục này đã được ghi nhận trên blockchain. Hãy dùng chức năng xác minh thay vì gửi lại.',
   },
   CONTRACT_VERSION_ANCHOR_IN_PROGRESS: {
     kind: 'in-progress',

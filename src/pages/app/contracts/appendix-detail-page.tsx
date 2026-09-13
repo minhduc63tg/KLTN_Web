@@ -26,6 +26,16 @@ import { appendixKeys } from '@/features/appendices/api/appendix-keys';
 import { AppendixStatusBadge } from '@/features/appendices/components/appendix-status-badge';
 import { DeleteAppendixDialog } from '@/features/appendices/components/delete-appendix-dialog';
 import { getAppendixErrorMessage } from '@/features/appendices/utils/appendix-error-message';
+import {
+  anchorAppendix,
+  verifyAppendix,
+  verifyAppendixFile,
+} from '@/features/blockchain/api/blockchain-api';
+import { DocumentTrustPanel } from '@/features/blockchain/components/document-trust-panel';
+import {
+  getAppendixAnchorDisabledReason,
+  shouldShowAppendixTrustPanel,
+} from '@/features/blockchain/utils/anchor-policy';
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
@@ -216,6 +226,18 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         documentType="appendix"
         onSigningStarted={handleSigningStarted}
       />
+
+      {shouldShowAppendixTrustPanel(appendix.status) ? (
+        <DocumentTrustPanel
+          anchorDisabledReason={getAppendixAnchorDisabledReason(
+            appendix.status,
+          )}
+          documentLabel={`phụ lục ${appendix.code}`}
+          onAnchor={() => anchorAppendix(appendix.id)}
+          onVerifyFile={(file) => verifyAppendixFile(appendix.id, file)}
+          onVerifyStored={() => verifyAppendix(appendix.id)}
+        />
+      ) : null}
     </div>
   );
 }

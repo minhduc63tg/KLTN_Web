@@ -5,6 +5,7 @@ import {
   FileClock,
   FilePlus2,
   Files,
+  LockKeyhole,
   Pencil,
   UsersRound,
 } from 'lucide-react';
@@ -137,6 +138,21 @@ function ContractDetail({ contractId }: { contractId: string }) {
                 label="Ngày tạo"
                 value={formatDate(contract.createdAt)}
               />
+              {contract.signingVersionId ? (
+                <MetadataItem
+                  className="sm:col-span-2"
+                  icon={LockKeyhole}
+                  label="Phiên bản ký đã cố định"
+                  value={
+                    <Link
+                      className="text-primary font-semibold hover:underline"
+                      to={`/app/contracts/${contract.id}/versions/${contract.signingVersionId}`}
+                    >
+                      Mở phiên bản dùng trong quy trình ký
+                    </Link>
+                  }
+                />
+              ) : null}
             </MetadataGrid>
           </CardContent>
         </Card>

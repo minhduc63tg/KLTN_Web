@@ -14,7 +14,11 @@ import type { Contract } from '../types/contract';
 import { getContractNextStep } from '../utils/contract-next-step';
 
 export function ContractNextStepCard({ contract }: { contract: Contract }) {
-  const step = getContractNextStep(contract.status, contract.versionCount);
+  const step = getContractNextStep(
+    contract.status,
+    contract.versionCount,
+    contract.signingVersionId,
+  );
 
   return (
     <Card className="border-primary/15 bg-primary/[0.035]">

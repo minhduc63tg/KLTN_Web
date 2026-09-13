@@ -45,13 +45,6 @@ export function DocumentTrustPanel({
   const [verificationResult, setVerificationResult] =
     useState<VerificationResult | null>(null);
 
-  const anchorMutation = useMutation({
-    mutationFn: onAnchor,
-    onSuccess: (result) => {
-      setAnchorResult(result);
-      setVerificationResult(null);
-    },
-  });
   const storedVerificationMutation = useMutation({
     mutationFn: onVerifyStored,
     onSuccess: (result) =>
@@ -61,6 +54,15 @@ export function DocumentTrustPanel({
     mutationFn: onVerifyFile,
     onSuccess: (result) =>
       setVerificationResult(normalizeVerificationResult(result)),
+  });
+  const anchorMutation = useMutation({
+    mutationFn: onAnchor,
+    onSuccess: (result) => {
+      setAnchorResult(result);
+      setVerificationResult(null);
+      storedVerificationMutation.reset();
+      fileVerificationMutation.reset();
+    },
   });
 
   const storedVerificationError = storedVerificationMutation.error
@@ -104,6 +106,8 @@ export function DocumentTrustPanel({
                 disabled={isBusy}
                 onClick={() => {
                   setVerificationResult(null);
+                  fileVerificationMutation.reset();
+                  storedVerificationMutation.reset();
                   storedVerificationMutation.mutate();
                 }}
                 type="button"
@@ -143,9 +147,12 @@ export function DocumentTrustPanel({
         documentLabel={documentLabel}
         onFileChange={() => {
           fileVerificationMutation.reset();
+          storedVerificationMutation.reset();
           setVerificationResult(null);
         }}
         onVerify={async (file) => {
+          storedVerificationMutation.reset();
+          setVerificationResult(null);
           await fileVerificationMutation.mutateAsync(file);
         }}
       />

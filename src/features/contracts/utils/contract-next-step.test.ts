@@ -13,7 +13,17 @@ describe('contract next step presentation', () => {
     expect(getContractNextStep('PARTIALLY_SIGNED', 1).route).toBe('signers');
   });
 
-  it('falls back to the immutable document history for completed states', () => {
+  it('routes a signed contract to its exact frozen version', () => {
+    expect(getContractNextStep('SIGNED', 2, 'version-id')).toMatchObject({
+      route: 'versions/version-id',
+      actionLabel: 'Mở phiên bản ký',
+    });
+    expect(getContractNextStep('ACTIVE', 2, 'version-id').route).toBe(
+      'versions/version-id',
+    );
+  });
+
+  it('falls back to the immutable document history without a frozen version', () => {
     expect(getContractNextStep('SIGNED', 1).route).toBe('versions');
     expect(getContractNextStep('ARCHIVED', 1).route).toBe('versions');
   });
