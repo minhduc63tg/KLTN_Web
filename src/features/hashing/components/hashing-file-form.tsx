@@ -16,6 +16,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { cn } from '@/lib/utils';
+import { documentFileAccept } from '@/lib/validation/document-file';
 
 import {
   hashingFileSchema,
@@ -110,7 +111,7 @@ export function HashingFileForm({
                   }}
                 >
                   <Input
-                    accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                    accept={documentFileAccept}
                     aria-describedby={
                       form.formState.errors.file
                         ? 'hashing-file-error'

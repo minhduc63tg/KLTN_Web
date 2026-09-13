@@ -1,0 +1,118 @@
+export const anchorTargetTypes = ['CONTRACT_VERSION', 'APPENDIX'] as const;
+export type AnchorTargetType = (typeof anchorTargetTypes)[number];
+
+export const anchoringStrategies = [
+  'INDIVIDUAL',
+  'FIXED_BATCH',
+  'ADAPTIVE_BATCH',
+] as const;
+export type AnchoringStrategy = (typeof anchoringStrategies)[number];
+
+export const anchorStatuses = [
+  'PENDING',
+  'SUBMITTED',
+  'CONFIRMED',
+  'FAILED',
+] as const;
+export type AnchorStatus = (typeof anchorStatuses)[number];
+
+interface AnchorBatchBase {
+  id: string;
+  merkleRoot: string;
+  strategy: AnchoringStrategy;
+  status: AnchorStatus;
+  itemCount: number;
+  txHash: string | null;
+  gasUsed: string | null;
+  blockNumber: string | null;
+  createdAt: string;
+  submittedAt: string | null;
+  confirmedAt: string | null;
+}
+
+export type AnchorBatchResponse = AnchorBatchBase &
+  (
+    | {
+        targetType: 'CONTRACT_VERSION';
+        contractVersionId: string;
+        appendixId: null;
+      }
+    | {
+        targetType: 'APPENDIX';
+        contractVersionId: null;
+        appendixId: string;
+      }
+  );
+
+export interface ContractVersionVerificationChecks {
+  uploadedFileMatchesVersion: boolean | null;
+  fileHashMatchesAnchor: boolean;
+  merkleProofValid: boolean;
+  transactionConfirmed: boolean;
+  onChainRootMatches: boolean;
+}
+
+export interface ContractVersionVerificationResponse {
+  verified: boolean;
+  contractId: string;
+  contractVersionId: string;
+  anchorBatchId: string;
+  fileHash: string;
+  uploadedFileHash: string | null;
+  merkleRoot: string;
+  txHash: string;
+  chainBatchId: string | null;
+  chainTimestamp: string | null;
+  executor: string | null;
+  checks: ContractVersionVerificationChecks;
+}
+
+export interface AppendixVerificationChecks {
+  uploadedFileMatchesAppendix: boolean | null;
+  fileHashMatchesAnchor: boolean;
+  merkleProofValid: boolean;
+  transactionConfirmed: boolean;
+  onChainRootMatches: boolean;
+}
+
+export interface AppendixVerificationResponse {
+  verified: boolean;
+  contractId: string;
+  appendixId: string;
+  anchorBatchId: string;
+  fileHash: string;
+  uploadedFileHash: string | null;
+  merkleRoot: string;
+  txHash: string;
+  chainBatchId: string | null;
+  chainTimestamp: string | null;
+  executor: string | null;
+  checks: AppendixVerificationChecks;
+}
+
+export type AuthenticatedVerificationResponse =
+  ContractVersionVerificationResponse | AppendixVerificationResponse;
+
+export interface VerificationChecks {
+  uploadedFileMatchesDocument: boolean | null;
+  fileHashMatchesAnchor: boolean;
+  merkleProofValid: boolean;
+  transactionConfirmed: boolean;
+  onChainRootMatches: boolean;
+}
+
+export interface VerificationResult {
+  verified: boolean;
+  targetType: AnchorTargetType;
+  contractId: string;
+  documentId: string;
+  anchorBatchId: string;
+  fileHash: string;
+  uploadedFileHash: string | null;
+  merkleRoot: string;
+  txHash: string;
+  chainBatchId: string | null;
+  chainTimestamp: string | null;
+  executor: string | null;
+  checks: VerificationChecks;
+}

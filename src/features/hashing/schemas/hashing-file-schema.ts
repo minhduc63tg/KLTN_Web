@@ -1,31 +1,13 @@
-import { z } from 'zod';
+import {
+  documentFileSchema,
+  hasSupportedFileMetadata,
+  maxDocumentFileSize,
+  type DocumentFileFormValues,
+} from '@/lib/validation/document-file';
 
-export const maxHashingFileSize = 20 * 1024 * 1024;
+export const maxHashingFileSize = maxDocumentFileSize;
+export { hasSupportedFileMetadata };
 
-const supportedMimeTypes = new Set([
-  'application/pdf',
-  'image/png',
-  'image/jpeg',
-]);
-const supportedExtensions = ['.pdf', '.png', '.jpg', '.jpeg'];
+export const hashingFileSchema = documentFileSchema;
 
-export function hasSupportedFileMetadata(file: File): boolean {
-  const normalizedName = file.name.toLowerCase();
-  return (
-    supportedMimeTypes.has(file.type.toLowerCase()) ||
-    supportedExtensions.some((extension) => normalizedName.endsWith(extension))
-  );
-}
-
-export const hashingFileSchema = z.object({
-  file: z
-    .instanceof(File, { message: 'Vui lòng chọn một tệp.' })
-    .refine((file) => file.size > 0, 'Tệp không được để trống.')
-    .refine(
-      (file) => file.size <= maxHashingFileSize,
-      'Tệp không được vượt quá 20 MiB.',
-    )
-    .refine(hasSupportedFileMetadata, 'Chỉ chấp nhận tệp PDF, PNG hoặc JPEG.'),
-});
-
-export type HashingFileFormValues = z.infer<typeof hashingFileSchema>;
+export type HashingFileFormValues = DocumentFileFormValues;

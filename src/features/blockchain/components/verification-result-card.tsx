@@ -1,0 +1,186 @@
+import {
+  CheckCircle2,
+  CircleDashed,
+  CircleX,
+  Clock3,
+  Database,
+  ShieldCheck,
+  ShieldX,
+  UserRoundCog,
+} from 'lucide-react';
+
+import { CopyableValue } from '@/components/common/copyable-value';
+import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+import type { VerificationResult } from '../types/blockchain';
+import { formatChainTimestamp } from '../utils/blockchain-timestamp';
+import { getVerificationCheckItems } from '../utils/verification-result';
+
+export function VerificationResultCard({
+  result,
+}: {
+  result: VerificationResult;
+}) {
+  const checks = getVerificationCheckItems(result);
+  const ResultIcon = result.verified ? ShieldCheck : ShieldX;
+  const targetLabel =
+    result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span
+              className={cn(
+                'flex size-10 shrink-0 items-center justify-center rounded-xl ring-1',
+                result.verified
+                  ? 'bg-success-soft text-success-foreground ring-success/10'
+                  : 'bg-destructive/10 text-destructive ring-destructive/10',
+              )}
+            >
+              <ResultIcon aria-hidden="true" className="size-5" />
+            </span>
+            <div>
+              <CardTitle>Kết quả xác minh blockchain</CardTitle>
+              <CardDescription className="mt-1">
+                {targetLabel} được đối chiếu qua dữ liệu lưu trữ, Merkle proof
+                và giao dịch trên chain.
+              </CardDescription>
+            </div>
+          </div>
+          <Badge variant={result.verified ? 'success' : 'destructive'}>
+            {result.verified ? 'Đã xác minh' : 'Không đạt xác minh'}
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <Alert
+          className={cn(
+            result.verified
+              ? 'border-success/20 bg-success-soft/60'
+              : 'border-destructive/25 bg-destructive/5',
+          )}
+          role="status"
+        >
+          <AlertTitle>
+            {result.verified
+              ? 'Mọi kiểm tra bắt buộc đều đạt'
+              : 'Có ít nhất một kiểm tra không đạt'}
+          </AlertTitle>
+          <AlertDescription>
+            {result.verified
+              ? 'Thông tin hiện tại nhất quán với anchor đã xác nhận.'
+              : 'Không nên xem tài liệu là hợp lệ cho đến khi nguyên nhân được kiểm tra.'}
+          </AlertDescription>
+        </Alert>
+
+        <section aria-labelledby="verification-checks-title">
+          <h3 className="text-sm font-semibold" id="verification-checks-title">
+            Các kiểm tra độc lập
+          </h3>
+          <div className="mt-3 grid gap-3">
+            {checks.map((check) => (
+              <VerificationCheck
+                description={check.description}
+                key={check.key}
+                label={check.label}
+                value={check.value}
+              />
+            ))}
+          </div>
+        </section>
+
+        <MetadataGrid>
+          <MetadataItem
+            icon={Database}
+            label="Batch trên chain"
+            value={result.chainBatchId ?? 'Không tìm thấy'}
+          />
+          <MetadataItem
+            icon={Clock3}
+            label="Thời điểm trên chain"
+            value={formatChainTimestamp(result.chainTimestamp)}
+          />
+          <MetadataItem
+            className="sm:col-span-2"
+            icon={UserRoundCog}
+            label="Địa chỉ thực thi"
+            value={
+              <span className="font-mono text-xs break-all">
+                {result.executor ?? 'Không tìm thấy'}
+              </span>
+            }
+          />
+        </MetadataGrid>
+
+        <CopyableValue label="SHA-256 tài liệu" value={result.fileHash} />
+        {result.uploadedFileHash ? (
+          <CopyableValue
+            label="SHA-256 file tải lên"
+            value={result.uploadedFileHash}
+          />
+        ) : null}
+        <CopyableValue label="Merkle root" value={result.merkleRoot} />
+        <CopyableValue label="Transaction hash" value={result.txHash} />
+      </CardContent>
+    </Card>
+  );
+}
+
+interface VerificationCheckProps {
+  label: string;
+  description: string;
+  value: boolean | null;
+}
+
+function VerificationCheck({
+  description,
+  label,
+  value,
+}: VerificationCheckProps) {
+  const Icon = value === null ? CircleDashed : value ? CheckCircle2 : CircleX;
+  const stateLabel =
+    value === null ? 'Chưa kiểm tra' : value ? 'Đạt' : 'Không đạt';
+
+  return (
+    <div className="bg-surface-subtle/70 border-border/60 flex items-start gap-3 rounded-xl border p-4">
+      <Icon
+        aria-hidden="true"
+        className={cn(
+          'mt-0.5 size-5 shrink-0',
+          value === null
+            ? 'text-muted-foreground'
+            : value
+              ? 'text-success'
+              : 'text-destructive',
+        )}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-semibold">{label}</p>
+          <Badge
+            variant={
+              value === null ? 'outline' : value ? 'success' : 'destructive'
+            }
+          >
+            {stateLabel}
+          </Badge>
+        </div>
+        <p className="text-muted-foreground mt-1 text-xs leading-5">
+          {description}
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,138 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { FileCheck2, FileSearch2, LoaderCircle } from 'lucide-react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+
+import { FormField } from '@/components/common/form-field';
+import { OperationError } from '@/components/common/operation-error';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { formatFileSize } from '@/lib/formatters/file-size';
+import {
+  documentFileAccept,
+  documentFileSchema,
+  type DocumentFileFormValues,
+} from '@/lib/validation/document-file';
+
+import { getBlockchainErrorMessage } from '../utils/blockchain-error-message';
+
+interface VerifyDocumentFileFormProps {
+  disabled?: boolean;
+  documentLabel: string;
+  onFileChange?: () => void;
+  onVerify: (file: File) => Promise<void>;
+}
+
+export function VerifyDocumentFileForm({
+  disabled = false,
+  documentLabel,
+  onFileChange,
+  onVerify,
+}: VerifyDocumentFileFormProps) {
+  const form = useForm<DocumentFileFormValues>({
+    resolver: zodResolver(documentFileSchema),
+    defaultValues: { file: undefined },
+    mode: 'onChange',
+  });
+  const selectedFile = useWatch({ control: form.control, name: 'file' });
+
+  const handleSubmit = form.handleSubmit(async ({ file }) => {
+    form.clearErrors('root');
+    try {
+      await onVerify(file);
+    } catch (error) {
+      form.setError('root', { message: getBlockchainErrorMessage(error) });
+    }
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="bg-primary/10 text-primary mb-2 flex size-10 items-center justify-center rounded-xl">
+          <FileSearch2 aria-hidden="true" className="size-5" />
+        </div>
+        <CardTitle>Đối chiếu file tài liệu</CardTitle>
+        <CardDescription>
+          Tải file {documentLabel} lên để hệ thống tính SHA-256 và đối chiếu với
+          bản ghi blockchain đã xác nhận. File không được lưu lại.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+          <OperationError
+            message={form.formState.errors.root?.message ?? null}
+          />
+          <Controller
+            control={form.control}
+            name="file"
+            render={({ field }) => (
+              <FormField
+                error={form.formState.errors.file?.message}
+                hint="Hỗ trợ PDF, PNG và JPEG; dung lượng tối đa 20 MiB."
+                id="verification-file"
+                label="File cần đối chiếu"
+              >
+                <Input
+                  accept={documentFileAccept}
+                  disabled={disabled || form.formState.isSubmitting}
+                  id="verification-file"
+                  name={field.name}
+                  onBlur={field.onBlur}
+                  onChange={(event) => {
+                    form.clearErrors('root');
+                    field.onChange(event.target.files?.[0]);
+                    onFileChange?.();
+                  }}
+                  ref={field.ref}
+                  type="file"
+                />
+              </FormField>
+            )}
+          />
+
+          {selectedFile instanceof File ? (
+            <div className="bg-surface-subtle/70 border-border/60 flex items-start gap-3 rounded-xl border p-4">
+              <FileCheck2
+                aria-hidden="true"
+                className="text-success mt-0.5 size-5 shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {selectedFile.name}
+                </p>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  {selectedFile.type || 'Không có thông tin loại file'} ·{' '}
+                  {formatFileSize(selectedFile.size)}
+                </p>
+              </div>
+            </div>
+          ) : null}
+
+          <Button
+            className="w-full"
+            disabled={
+              form.formState.isSubmitting ||
+              disabled ||
+              !selectedFile ||
+              !form.formState.isValid
+            }
+            type="submit"
+          >
+            {form.formState.isSubmitting ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" />
+            ) : (
+              <FileSearch2 aria-hidden="true" />
+            )}
+            {form.formState.isSubmitting ? 'Đang xác minh…' : 'Xác minh file'}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
