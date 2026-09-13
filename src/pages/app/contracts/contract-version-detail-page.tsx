@@ -1,5 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ExternalLink, FileClock, UsersRound } from 'lucide-react';
+import {
+  ArrowLeft,
+  ExternalLink,
+  FileClock,
+  LockKeyhole,
+  UsersRound,
+} from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
 import { CopyableValue } from '@/components/common/copyable-value';
@@ -8,6 +14,7 @@ import { PageSkeleton } from '@/components/common/loading-state';
 import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -65,6 +72,7 @@ function ContractVersionDetail({
 
   const contract = contractQuery.data;
   const version = versionQuery.data;
+  const isSigningVersion = contract.signingVersionId === version.id;
 
   return (
     <div className="space-y-6">
@@ -94,6 +102,14 @@ function ContractVersionDetail({
           </div>
         }
         description={`${contract.code} · ${contract.title}`}
+        eyebrow={
+          isSigningVersion ? (
+            <Badge variant="info">
+              <LockKeyhole aria-hidden="true" className="size-3" />
+              Phiên bản ký đã cố định
+            </Badge>
+          ) : undefined
+        }
         title={`Phiên bản ${version.versionNumber}`}
       />
       <ContractWorkspaceNav contractId={contract.id} />

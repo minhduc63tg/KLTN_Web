@@ -26,6 +26,7 @@ export interface Contract {
   status: ContractStatus;
   partnerId: string | null;
   createdBy: string;
+  signingVersionId: string | null;
   effectiveDate: string | null;
   expiryDate: string | null;
   extractedData: unknown | null;

@@ -7,6 +7,7 @@ import type {
   SignDocumentPayload,
   Signer,
   SignerDocumentType,
+  StartContractSigningPayload,
 } from '../types/signer';
 
 function signerCollectionPath(type: SignerDocumentType, id: string): string {
@@ -50,15 +51,16 @@ export async function removeSigner(signerId: string): Promise<void> {
   await apiClient.delete(`/signers/${signerId}`);
 }
 
-export async function startDocumentSigning(
-  type: SignerDocumentType,
-  documentId: string,
+export async function startContractSigning(
+  contractId: string,
+  versionId: string,
 ): Promise<void> {
-  const path =
-    type === 'contract'
-      ? `/contracts/${documentId}/signing/start`
-      : `/appendices/${documentId}/signing/start`;
-  await apiClient.post(path);
+  const payload: StartContractSigningPayload = { versionId };
+  await apiClient.post(`/contracts/${contractId}/signing/start`, payload);
+}
+
+export async function startAppendixSigning(appendixId: string): Promise<void> {
+  await apiClient.post(`/appendices/${appendixId}/signing/start`);
 }
 
 export async function listMySigningAssignments(): Promise<Signer[]> {

@@ -33,6 +33,18 @@ export interface SignDocumentPayload {
   signatureImageUrl: string;
 }
 
+export interface StartContractSigningPayload {
+  versionId: string;
+}
+
+export interface SigningVersionOption {
+  id: string;
+  versionNumber: number;
+  fileHash: string;
+  changeNote: string | null;
+  createdAt: string;
+}
+
 export interface Invitation {
   invitationToken: string;
   invitationExpiresAt: string;

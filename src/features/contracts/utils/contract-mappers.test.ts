@@ -14,6 +14,7 @@ const contract: Contract = {
   status: 'DRAFT',
   partnerId: 'partner-id',
   createdBy: 'user-id',
+  signingVersionId: null,
   effectiveDate: '2026-09-05T00:00:00.000Z',
   expiryDate: '2027-09-05T00:00:00.000Z',
   extractedData: null,

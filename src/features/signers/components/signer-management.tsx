@@ -12,11 +12,17 @@ import {
   listDocumentSigners,
   removeSigner,
   renewSignerInvitation,
-  startDocumentSigning,
+  startAppendixSigning,
+  startContractSigning,
 } from '../api/signer-api';
 import { signerKeys } from '../api/signer-keys';
 import type { SignerFormValues } from '../schemas/signer-schema';
-import type { Invitation, Signer, SignerDocumentType } from '../types/signer';
+import type {
+  Invitation,
+  Signer,
+  SignerDocumentType,
+  SigningVersionOption,
+} from '../types/signer';
 import { getSignerErrorMessage } from '../utils/signer-error-message';
 import { toCreateSignerPayload } from '../utils/signer-mappers';
 import { InvitationTokenDialog } from './invitation-token-dialog';
@@ -30,6 +36,7 @@ interface SignerManagementProps {
   documentLabel: string;
   canManage: boolean;
   startBlockedReason?: string;
+  signingVersions?: SigningVersionOption[];
   onSigningStarted: () => Promise<void>;
 }
 
@@ -44,6 +51,7 @@ export function SignerManagement({
   documentLabel,
   canManage,
   startBlockedReason,
+  signingVersions,
   onSigningStarted,
 }: SignerManagementProps) {
   const queryClient = useQueryClient();
@@ -65,7 +73,15 @@ export function SignerManagement({
   const renewMutation = useMutation({ mutationFn: renewSignerInvitation });
   const removeMutation = useMutation({ mutationFn: removeSigner });
   const startMutation = useMutation({
-    mutationFn: () => startDocumentSigning(documentType, documentId),
+    mutationFn: (versionId?: string) => {
+      if (documentType === 'contract') {
+        if (!versionId) {
+          throw new Error('A contract version is required to start signing.');
+        }
+        return startContractSigning(documentId, versionId);
+      }
+      return startAppendixSigning(documentId);
+    },
   });
 
   const refreshSigners = () =>
@@ -121,9 +137,9 @@ export function SignerManagement({
     }
   };
 
-  const handleStart = async () => {
+  const handleStart = async (versionId?: string) => {
     try {
-      await startMutation.mutateAsync();
+      await startMutation.mutateAsync(versionId);
       await Promise.all([refreshSigners(), onSigningStarted()]);
       toast.success(`Đã mở ${documentLabel} để ký.`);
     } catch (error) {
@@ -190,8 +206,10 @@ export function SignerManagement({
           <StartSigningDialog
             disabledReason={effectiveBlockedReason}
             documentLabel={documentLabel}
+            documentType={documentType}
             isPending={startMutation.isPending}
             onStart={handleStart}
+            signingVersions={signingVersions}
           />
         ) : null}
       </div>

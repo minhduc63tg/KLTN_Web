@@ -1,8 +1,9 @@
-import { ExternalLink, FileClock } from 'lucide-react';
+import { ExternalLink, FileClock, LockKeyhole } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -24,11 +25,13 @@ import type { ContractVersion } from '../types/contract-version';
 
 interface ContractVersionListProps {
   contractId: string;
+  signingVersionId: string | null;
   versions: ContractVersion[];
 }
 
 export function ContractVersionList({
   contractId,
+  signingVersionId,
   versions,
 }: ContractVersionListProps) {
   return (
@@ -48,12 +51,20 @@ export function ContractVersionList({
             {versions.map((version) => (
               <TableRow key={version.id}>
                 <TableCell>
-                  <Link
-                    className="hover:text-primary font-semibold hover:underline"
-                    to={`/app/contracts/${contractId}/versions/${version.id}`}
-                  >
-                    Phiên bản {version.versionNumber}
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      className="hover:text-primary font-semibold hover:underline"
+                      to={`/app/contracts/${contractId}/versions/${version.id}`}
+                    >
+                      Phiên bản {version.versionNumber}
+                    </Link>
+                    {version.id === signingVersionId ? (
+                      <Badge variant="info">
+                        <LockKeyhole aria-hidden="true" className="size-3" />
+                        Phiên bản ký
+                      </Badge>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground max-w-64 truncate">
                   {version.changeNote ?? 'Không có ghi chú'}
@@ -106,7 +117,15 @@ export function ContractVersionList({
                 </div>
                 <div className="min-w-0">
                   <CardTitle className="text-base">
-                    Phiên bản {version.versionNumber}
+                    <span className="flex flex-wrap items-center gap-2">
+                      Phiên bản {version.versionNumber}
+                      {version.id === signingVersionId ? (
+                        <Badge variant="info">
+                          <LockKeyhole aria-hidden="true" className="size-3" />
+                          Phiên bản ký
+                        </Badge>
+                      ) : null}
+                    </span>
                   </CardTitle>
                   <CardDescription>
                     Tạo {formatDate(version.createdAt)}

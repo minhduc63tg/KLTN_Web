@@ -1,13 +1,19 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
-import { getContract } from '@/features/contracts/api/contract-api';
-import { contractKeys } from '@/features/contracts/api/contract-keys';
+import {
+  getContract,
+  listContractVersions,
+} from '@/features/contracts/api/contract-api';
+import {
+  contractKeys,
+  contractVersionKeys,
+} from '@/features/contracts/api/contract-keys';
 import { ContractStatusBadge } from '@/features/contracts/components/contract-status-badge';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
@@ -19,16 +25,25 @@ function ContractSigners({ contractId }: { contractId: string }) {
     queryKey: contractKeys.detail(contractId),
     queryFn: () => getContract(contractId),
   });
+  const versionsQuery = useQuery({
+    queryKey: contractVersionKeys.list(contractId),
+    queryFn: () => listContractVersions(contractId),
+  });
 
-  if (contractQuery.isPending) return <PageSkeleton />;
-  if (contractQuery.isError) {
+  if (contractQuery.isPending || versionsQuery.isPending) {
+    return <PageSkeleton />;
+  }
+  if (contractQuery.isError || versionsQuery.isError) {
     return (
       <ErrorState
         message={getContractErrorMessage(
-          contractQuery.error,
-          'Không thể tải thông tin hợp đồng.',
+          contractQuery.error ?? versionsQuery.error,
+          'Không thể tải thông tin hợp đồng và phiên bản ký.',
         )}
-        onRetry={() => void contractQuery.refetch()}
+        onRetry={() => {
+          void contractQuery.refetch();
+          void versionsQuery.refetch();
+        }}
       />
     );
   }
@@ -42,6 +57,9 @@ function ContractSigners({ contractId }: { contractId: string }) {
         queryKey: contractKeys.detail(contract.id),
       }),
       queryClient.invalidateQueries({ queryKey: contractKeys.lists() }),
+      queryClient.invalidateQueries({
+        queryKey: contractVersionKeys.list(contract.id),
+      }),
     ]);
   };
 
@@ -65,6 +83,16 @@ function ContractSigners({ contractId }: { contractId: string }) {
             bản nháp.
           </p>
         ) : null}
+        {contract.signingVersionId ? (
+          <Button asChild size="sm" variant="outline">
+            <Link
+              to={`/app/contracts/${contract.id}/versions/${contract.signingVersionId}`}
+            >
+              <LockKeyhole aria-hidden="true" />
+              Xem phiên bản ký
+            </Link>
+          </Button>
+        ) : null}
       </div>
       <ContractWorkspaceNav contractId={contract.id} />
       <SignerManagement
@@ -73,8 +101,9 @@ function ContractSigners({ contractId }: { contractId: string }) {
         documentLabel="hợp đồng"
         documentType="contract"
         onSigningStarted={handleSigningStarted}
+        signingVersions={versionsQuery.data}
         startBlockedReason={
-          contract.versionCount === 0
+          versionsQuery.data.length === 0
             ? 'Cần tạo ít nhất một phiên bản hợp đồng trước khi bắt đầu.'
             : undefined
         }

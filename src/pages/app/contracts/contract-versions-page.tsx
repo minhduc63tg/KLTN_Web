@@ -107,6 +107,7 @@ function ContractVersions({ contractId }: { contractId: string }) {
       ) : (
         <ContractVersionList
           contractId={contract.id}
+          signingVersionId={contract.signingVersionId}
           versions={versionsQuery.data}
         />
       )}

@@ -13,6 +13,12 @@ const errorMessages: Record<string, string> = {
   SIGNER_REQUIRED: 'Cần thêm ít nhất một người ký trước khi bắt đầu ký.',
   CONTRACT_VERSION_REQUIRED:
     'Cần tạo ít nhất một phiên bản hợp đồng trước khi bắt đầu ký.',
+  CONTRACT_VERSION_NOT_FOUND:
+    'Phiên bản đã chọn không tồn tại hoặc không thuộc hợp đồng này.',
+  CONTRACT_SIGNING_VERSION_NOT_FROZEN:
+    'Hợp đồng chưa có phiên bản ký được cố định nên chưa thể ký.',
+  CONTRACT_SIGNING_VERSION_INVALID:
+    'Phiên bản ký được cố định không còn hợp lệ với hợp đồng này.',
   CONTRACT_NOT_EDITABLE:
     'Danh sách người ký chỉ có thể thay đổi khi hợp đồng còn là bản nháp.',
   APPENDIX_NOT_EDITABLE:
