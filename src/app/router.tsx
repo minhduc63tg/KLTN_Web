@@ -26,6 +26,7 @@ import {
   PartnerDetailPage,
   PartnerListPage,
   ProfilePage,
+  PublicVerificationPage,
   RegisterPage,
   SigningPage,
 } from '@/app/route-components';
@@ -172,6 +173,11 @@ export const router = createBrowserRouter([
   {
     path: '/guest-signing',
     element: <GuestSigningPage />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: '/verify/:code',
+    element: <PublicVerificationPage />,
     errorElement: <RouteErrorPage />,
   },
   {

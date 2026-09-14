@@ -25,6 +25,7 @@ import { getBlockchainErrorMessage } from '../utils/blockchain-error-message';
 interface VerifyDocumentFileFormProps {
   disabled?: boolean;
   documentLabel: string;
+  getErrorMessage?: (error: unknown) => string;
   onFileChange?: () => void;
   onVerify: (file: File) => Promise<void>;
 }
@@ -32,6 +33,7 @@ interface VerifyDocumentFileFormProps {
 export function VerifyDocumentFileForm({
   disabled = false,
   documentLabel,
+  getErrorMessage = getBlockchainErrorMessage,
   onFileChange,
   onVerify,
 }: VerifyDocumentFileFormProps) {
@@ -47,7 +49,7 @@ export function VerifyDocumentFileForm({
     try {
       await onVerify(file);
     } catch (error) {
-      form.setError('root', { message: getBlockchainErrorMessage(error) });
+      form.setError('root', { message: getErrorMessage(error) });
     }
   });
 

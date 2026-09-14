@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import type { VerificationResult } from '../types/blockchain';
+import type {
+  VerificationDisplayResult,
+  VerificationResult,
+} from '../types/blockchain';
 import { VerificationResultCard } from './verification-result-card';
 
 const result: VerificationResult = {
@@ -36,5 +39,27 @@ describe('verification result card', () => {
     expect(markup).toContain('Chưa kiểm tra');
     expect(markup).toContain('Merkle proof hợp lệ');
     expect(markup).toContain('Không đạt');
+  });
+
+  it('renders a public result without requiring internal identifiers', () => {
+    const publicResult: VerificationDisplayResult = {
+      verified: true,
+      targetType: result.targetType,
+      fileHash: result.fileHash,
+      uploadedFileHash: result.uploadedFileHash,
+      merkleRoot: result.merkleRoot,
+      txHash: result.txHash,
+      chainBatchId: result.chainBatchId,
+      chainTimestamp: result.chainTimestamp,
+      executor: result.executor,
+      checks: { ...result.checks, merkleProofValid: true },
+    };
+
+    const markup = renderToStaticMarkup(
+      <VerificationResultCard result={publicResult} />,
+    );
+
+    expect(markup).toContain('Đã xác minh');
+    expect(markup).toContain('Mọi kiểm tra bắt buộc đều đạt');
   });
 });

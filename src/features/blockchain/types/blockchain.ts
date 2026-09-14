@@ -101,12 +101,9 @@ export interface VerificationChecks {
   onChainRootMatches: boolean;
 }
 
-export interface VerificationResult {
+export interface VerificationDisplayResult {
   verified: boolean;
   targetType: AnchorTargetType;
-  contractId: string;
-  documentId: string;
-  anchorBatchId: string;
   fileHash: string;
   uploadedFileHash: string | null;
   merkleRoot: string;
@@ -115,4 +112,10 @@ export interface VerificationResult {
   chainTimestamp: string | null;
   executor: string | null;
   checks: VerificationChecks;
+}
+
+export interface VerificationResult extends VerificationDisplayResult {
+  contractId: string;
+  documentId: string;
+  anchorBatchId: string;
 }

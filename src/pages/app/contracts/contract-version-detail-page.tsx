@@ -39,6 +39,8 @@ import {
 } from '@/features/contracts/api/contract-keys';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
+import { issueContractVersionVerification } from '@/features/qr/api/qr-api';
+import { PublicVerificationPanel } from '@/features/qr/components/public-verification-panel';
 import { formatDate } from '@/lib/formatters/date';
 
 interface ContractVersionDetailProps {
@@ -162,15 +164,23 @@ function ContractVersionDetail({
       </Card>
 
       {isSigningVersion ? (
-        <DocumentTrustPanel
-          anchorDisabledReason={getContractAnchorDisabledReason(
-            contract.status,
-          )}
-          documentLabel={`phiên bản ${version.versionNumber}`}
-          onAnchor={() => anchorContract(contract.id)}
-          onVerifyFile={(file) => verifyContractVersionFile(version.id, file)}
-          onVerifyStored={() => verifyContractVersion(version.id)}
-        />
+        <>
+          <DocumentTrustPanel
+            anchorDisabledReason={getContractAnchorDisabledReason(
+              contract.status,
+            )}
+            documentLabel={`phiên bản ${version.versionNumber}`}
+            key={`trust-${version.id}`}
+            onAnchor={() => anchorContract(contract.id)}
+            onVerifyFile={(file) => verifyContractVersionFile(version.id, file)}
+            onVerifyStored={() => verifyContractVersion(version.id)}
+          />
+          <PublicVerificationPanel
+            documentLabel={`phiên bản ${version.versionNumber}`}
+            key={`public-${version.id}`}
+            onIssue={() => issueContractVersionVerification(version.id)}
+          />
+        </>
       ) : null}
     </div>
   );

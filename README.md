@@ -9,10 +9,12 @@ Giao diện web quản lý và ký hợp đồng điện tử, xây dựng bằn
 - Thiết lập người ký, bắt đầu quy trình ký và theo dõi trạng thái tài liệu.
 - Ký bằng tài khoản hoặc qua lời mời khách có xác minh OTP.
 - Tính SHA-256 cho PDF, PNG và JPEG, giới hạn 20 MiB; endpoint hashing không lưu file.
+- Ghi nhận frozen contract version/Appendix trên blockchain và xác minh bằng hash lưu hoặc file tải lên.
+- Phát hành/rotate QR cho tài liệu đã anchor và cung cấp trang xác minh công khai không cần đăng nhập.
 - Dashboard dùng dữ liệu thật, bộ lọc lưu trên URL, bảng responsive và mobile cards.
 - Loading, empty, error và confirmation states thống nhất trên các luồng chính.
 
-Các chức năng như blockchain anchoring, Merkle verification, QR verification, AI extraction, thông báo, báo cáo và audit-log UI chưa được giả lập khi backend chưa cung cấp API tương ứng.
+Các chức năng Stage 6 như AI extraction, thông báo, báo cáo và audit-log UI chưa được giả lập khi backend chưa cung cấp API tương ứng.
 
 ## Công nghệ chính
 
@@ -21,6 +23,7 @@ Các chức năng như blockchain anchoring, Merkle verification, QR verificatio
 - React Router cho điều hướng và route guards.
 - TanStack Query và Axios cho server state/API client.
 - React Hook Form và Zod cho form/validation.
+- `qrcode` để sinh ảnh QR ngay trong browser, không chuyển mã công khai sang dịch vụ bên thứ ba.
 - Vitest, ESLint và Prettier cho quality gate.
 
 ## Yêu cầu môi trường
@@ -81,6 +84,7 @@ npm.cmd run build
 | --------------------- | -------------- | ---------------------------------- |
 | `/login`, `/register` | Công khai      | Xác thực tài khoản                 |
 | `/guest-signing`      | Công khai      | Lời mời → OTP → ký → hoàn tất      |
+| `/verify/:code`       | Công khai      | Xác minh blockchain và file        |
 | `/app/dashboard`      | Đã đăng nhập   | Tổng quan công việc                |
 | `/app/contracts`      | Đã đăng nhập   | Hợp đồng, phiên bản và phụ lục     |
 | `/app/partners`       | Đã đăng nhập   | Quản lý đối tác                    |

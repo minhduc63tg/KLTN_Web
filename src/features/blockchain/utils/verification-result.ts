@@ -1,5 +1,6 @@
 import type {
   AuthenticatedVerificationResponse,
+  VerificationDisplayResult,
   VerificationResult,
 } from '../types/blockchain';
 
@@ -63,7 +64,7 @@ export function normalizeVerificationResult(
 }
 
 export function getVerificationCheckItems(
-  result: VerificationResult,
+  result: VerificationDisplayResult,
 ): VerificationCheckItem[] {
   const documentLabel =
     result.targetType === 'CONTRACT_VERSION' ? 'phiên bản hợp đồng' : 'phụ lục';

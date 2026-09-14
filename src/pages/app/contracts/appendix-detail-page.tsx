@@ -39,6 +39,8 @@ import {
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
+import { issueAppendixVerification } from '@/features/qr/api/qr-api';
+import { PublicVerificationPanel } from '@/features/qr/components/public-verification-panel';
 import { SignerManagement } from '@/features/signers/components/signer-management';
 import { formatDate, formatDateOnly } from '@/lib/formatters/date';
 
@@ -228,15 +230,23 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
       />
 
       {shouldShowAppendixTrustPanel(appendix.status) ? (
-        <DocumentTrustPanel
-          anchorDisabledReason={getAppendixAnchorDisabledReason(
-            appendix.status,
-          )}
-          documentLabel={`phụ lục ${appendix.code}`}
-          onAnchor={() => anchorAppendix(appendix.id)}
-          onVerifyFile={(file) => verifyAppendixFile(appendix.id, file)}
-          onVerifyStored={() => verifyAppendix(appendix.id)}
-        />
+        <>
+          <DocumentTrustPanel
+            anchorDisabledReason={getAppendixAnchorDisabledReason(
+              appendix.status,
+            )}
+            documentLabel={`phụ lục ${appendix.code}`}
+            key={`trust-${appendix.id}`}
+            onAnchor={() => anchorAppendix(appendix.id)}
+            onVerifyFile={(file) => verifyAppendixFile(appendix.id, file)}
+            onVerifyStored={() => verifyAppendix(appendix.id)}
+          />
+          <PublicVerificationPanel
+            documentLabel={`phụ lục ${appendix.code}`}
+            key={`public-${appendix.id}`}
+            onIssue={() => issueAppendixVerification(appendix.id)}
+          />
+        </>
       ) : null}
     </div>
   );

@@ -22,14 +22,14 @@ import {
 } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
-import type { VerificationResult } from '../types/blockchain';
+import type { VerificationDisplayResult } from '../types/blockchain';
 import { formatChainTimestamp } from '../utils/blockchain-timestamp';
 import { getVerificationCheckItems } from '../utils/verification-result';
 
 export function VerificationResultCard({
   result,
 }: {
-  result: VerificationResult;
+  result: VerificationDisplayResult;
 }) {
   const checks = getVerificationCheckItems(result);
   const ResultIcon = result.verified ? ShieldCheck : ShieldX;
