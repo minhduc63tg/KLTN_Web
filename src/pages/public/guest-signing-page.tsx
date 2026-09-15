@@ -86,7 +86,8 @@ export function GuestSigningPage() {
     if (!authorization) return;
     const signed = await signAsGuest(authorization.signerId, {
       guestSigningToken: authorization.guestSigningToken,
-      signatureImageUrl: values.signatureImageUrl,
+      signature: values.signature,
+      consent: true,
     });
 
     guestSigningStorage.clear();

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileSignature, LoaderCircle, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -32,6 +32,8 @@ import {
   type SignDocumentFormValues,
 } from '@/features/signers/schemas/sign-document-schema';
 import { formatDateTime } from '@/lib/formatters/date';
+import { formatFileSize } from '@/lib/formatters/file-size';
+import { signatureImageAccept } from '@/lib/validation/signature-image';
 
 import type { GuestSigningAuthorization } from '../types/guest-signing';
 import { getGuestSigningErrorMessage } from '../utils/guest-signing-error-message';
@@ -50,7 +52,11 @@ export function GuestSignatureForm({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const form = useForm<SignDocumentFormValues>({
     resolver: zodResolver(signDocumentSchema),
-    defaultValues: { signatureImageUrl: '' },
+    defaultValues: { signature: undefined, consent: false },
+  });
+  const selectedSignature = useWatch({
+    control: form.control,
+    name: 'signature',
   });
   const isAppendix = authorization.appendixId !== null;
   const documentId = authorization.appendixId ?? authorization.contractId;
@@ -61,7 +67,7 @@ export function GuestSignatureForm({
     form.clearErrors('root');
     try {
       await onSign(values);
-      form.reset({ signatureImageUrl: '' });
+      form.reset();
       setConfirmOpen(false);
     } catch (error) {
       form.setError('root', {
@@ -117,21 +123,54 @@ export function GuestSignatureForm({
 
         <form className="space-y-5" noValidate onSubmit={handleSubmit}>
           <FormApiError message={form.formState.errors.root?.message} />
+          <Controller
+            control={form.control}
+            name="signature"
+            render={({ field }) => (
+              <FormField
+                error={form.formState.errors.signature?.message}
+                hint="PNG hoặc JPEG, tối đa 5 MiB. Backend lưu và hash chính bytes này."
+                id="guest-signature-file"
+                label="Ảnh chữ ký"
+              >
+                <Input
+                  accept={signatureImageAccept}
+                  aria-invalid={Boolean(form.formState.errors.signature)}
+                  disabled={form.formState.isSubmitting}
+                  id="guest-signature-file"
+                  name={field.name}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(event.target.files?.[0])}
+                  ref={field.ref}
+                  type="file"
+                />
+              </FormField>
+            )}
+          />
+          {selectedSignature instanceof File ? (
+            <p className="text-muted-foreground text-xs">
+              {selectedSignature.name} ·{' '}
+              {formatFileSize(selectedSignature.size)}
+            </p>
+          ) : null}
+
           <FormField
-            error={form.formState.errors.signatureImageUrl?.message}
-            hint="URL http/https tới ảnh chữ ký đã được lưu trên dịch vụ bên ngoài."
-            id="guest-signature-image-url"
-            label="URL ảnh chữ ký"
+            error={form.formState.errors.consent?.message}
+            id="guest-signature-consent"
+            label="Xác nhận đồng ý"
           >
-            <Input
-              aria-invalid={Boolean(form.formState.errors.signatureImageUrl)}
-              autoComplete="url"
-              id="guest-signature-image-url"
-              maxLength={2048}
-              placeholder="https://storage.example.com/signature.png"
-              type="url"
-              {...form.register('signatureImageUrl')}
-            />
+            <label className="flex items-start gap-3 text-sm leading-6">
+              <input
+                className="mt-1 size-4"
+                id="guest-signature-consent"
+                type="checkbox"
+                {...form.register('consent')}
+              />
+              <span>
+                Tôi đồng ý gắn chữ ký này với đúng tài liệu của phiên OTP và ghi
+                nhận bằng chứng xác thực kỹ thuật.
+              </span>
+            </label>
           </FormField>
 
           <p className="text-muted-foreground text-xs leading-5">
@@ -181,7 +220,7 @@ export function GuestSignatureForm({
               <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
                 <dt className="text-muted-foreground">Ảnh chữ ký</dt>
                 <dd className="break-all">
-                  {form.getValues('signatureImageUrl')}
+                  {form.getValues('signature')?.name ?? 'Chưa chọn'}
                 </dd>
               </div>
             </dl>

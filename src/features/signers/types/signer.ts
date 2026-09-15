@@ -30,7 +30,8 @@ export interface CreateSignerPayload {
 }
 
 export interface SignDocumentPayload {
-  signatureImageUrl: string;
+  signature: File;
+  consent: true;
 }
 
 export interface StartContractSigningPayload {

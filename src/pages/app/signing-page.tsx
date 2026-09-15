@@ -63,7 +63,8 @@ export function SigningPage() {
   const signMutation = useMutation({
     mutationFn: ({ signer, values }: SignRequest) =>
       signAsRegistered(signer.id, {
-        signatureImageUrl: values.signatureImageUrl,
+        signature: values.signature,
+        consent: true,
       }),
   });
 

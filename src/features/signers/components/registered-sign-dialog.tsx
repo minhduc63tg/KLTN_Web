@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileSignature, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
 import {
@@ -17,6 +17,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
+import { formatFileSize } from '@/lib/formatters/file-size';
+import { signatureImageAccept } from '@/lib/validation/signature-image';
 
 import {
   signDocumentSchema,
@@ -31,8 +33,6 @@ interface RegisteredSignDialogProps {
   onSign: (values: SignDocumentFormValues) => Promise<void>;
 }
 
-const emptyValues: SignDocumentFormValues = { signatureImageUrl: '' };
-
 export function RegisteredSignDialog({
   signer,
   onSign,
@@ -41,20 +41,24 @@ export function RegisteredSignDialog({
   const document = getSignerDocumentReference(signer);
   const form = useForm<SignDocumentFormValues>({
     resolver: zodResolver(signDocumentSchema),
-    defaultValues: emptyValues,
+    defaultValues: { signature: undefined, consent: false },
+  });
+  const selectedSignature = useWatch({
+    control: form.control,
+    name: 'signature',
   });
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (form.formState.isSubmitting && !nextOpen) return;
     setOpen(nextOpen);
-    if (!nextOpen) form.reset(emptyValues);
+    if (!nextOpen) form.reset();
   };
 
   const handleSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
     try {
       await onSign(values);
-      form.reset(emptyValues);
+      form.reset();
       setOpen(false);
     } catch (error) {
       form.setError('root', {
@@ -105,21 +109,55 @@ export function RegisteredSignDialog({
               </dd>
             </div>
           </dl>
+          <Controller
+            control={form.control}
+            name="signature"
+            render={({ field }) => (
+              <FormField
+                error={form.formState.errors.signature?.message}
+                hint="PNG hoặc JPEG, tối đa 5 MiB. Backend lưu và hash chính bytes này."
+                id={`signature-file-${signer.id}`}
+                label="Ảnh chữ ký"
+              >
+                <Input
+                  accept={signatureImageAccept}
+                  aria-invalid={Boolean(form.formState.errors.signature)}
+                  disabled={form.formState.isSubmitting}
+                  id={`signature-file-${signer.id}`}
+                  name={field.name}
+                  onBlur={field.onBlur}
+                  onChange={(event) => field.onChange(event.target.files?.[0])}
+                  ref={field.ref}
+                  type="file"
+                />
+              </FormField>
+            )}
+          />
+          {selectedSignature instanceof File ? (
+            <p className="text-muted-foreground text-xs">
+              {selectedSignature.name} ·{' '}
+              {formatFileSize(selectedSignature.size)}
+            </p>
+          ) : null}
+
           <FormField
-            error={form.formState.errors.signatureImageUrl?.message}
-            hint="URL http/https tới ảnh chữ ký đã được lưu trên dịch vụ bên ngoài."
-            id={`signature-image-url-${signer.id}`}
-            label="URL ảnh chữ ký"
+            error={form.formState.errors.consent?.message}
+            id={`signature-consent-${signer.id}`}
+            label="Xác nhận đồng ý"
           >
-            <Input
-              aria-invalid={Boolean(form.formState.errors.signatureImageUrl)}
-              autoComplete="url"
-              id={`signature-image-url-${signer.id}`}
-              maxLength={2048}
-              placeholder="https://storage.example.com/signature.png"
-              type="url"
-              {...form.register('signatureImageUrl')}
-            />
+            <label className="flex items-start gap-3 text-sm leading-6">
+              <input
+                className="mt-1 size-4"
+                id={`signature-consent-${signer.id}`}
+                type="checkbox"
+                {...form.register('consent')}
+              />
+              <span>
+                Tôi đồng ý gắn chữ ký này với đúng tài liệu đã được đóng băng và
+                ghi nhận thời gian, phương thức xác thực cùng bằng chứng kỹ
+                thuật.
+              </span>
+            </label>
           </FormField>
 
           <p className="text-muted-foreground text-xs leading-5">

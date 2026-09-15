@@ -2,7 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiClient } from '@/lib/api/api-client';
 
-import { startAppendixSigning, startContractSigning } from './signer-api';
+import {
+  signAsRegistered,
+  startAppendixSigning,
+  startContractSigning,
+} from './signer-api';
 
 vi.mock('@/lib/api/api-client', () => ({
   apiClient: {
@@ -31,5 +35,22 @@ describe('start signing API', () => {
     expect(apiClient.post).toHaveBeenCalledWith(
       '/appendices/appendix-id/signing/start',
     );
+  });
+
+  it('uploads registered signature bytes with explicit consent', async () => {
+    const signature = new File(['signature'], 'signature.png', {
+      type: 'image/png',
+    });
+
+    await signAsRegistered('signer-id', { signature, consent: true });
+
+    const formData = vi.mocked(apiClient.post).mock.calls[0]?.[1] as FormData;
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/signers/signer-id/sign',
+      expect.any(FormData),
+    );
+    expect(formData.get('signature')).toBe(signature);
+    expect(formData.get('consent')).toBe('true');
+    expect(formData.has('signatureImageUrl')).toBe(false);
   });
 });

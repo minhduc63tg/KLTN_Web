@@ -72,9 +72,12 @@ export async function signAsRegistered(
   signerId: string,
   payload: SignDocumentPayload,
 ): Promise<Signer> {
+  const formData = new FormData();
+  formData.set('signature', payload.signature);
+  formData.set('consent', String(payload.consent));
   const { data } = await apiClient.post<Signer>(
     `/signers/${signerId}/sign`,
-    payload,
+    formData,
   );
   return data;
 }

@@ -34,9 +34,13 @@ export async function signAsGuest(
   signerId: string,
   payload: GuestSignDocumentPayload,
 ): Promise<GuestSigningResult> {
+  const formData = new FormData();
+  formData.set('signature', payload.signature);
+  formData.set('guestSigningToken', payload.guestSigningToken);
+  formData.set('consent', String(payload.consent));
   const { data } = await unauthenticatedApiClient.post<GuestSigningResult>(
     `/guest-signing/signers/${signerId}/sign`,
-    payload,
+    formData,
   );
   return data;
 }

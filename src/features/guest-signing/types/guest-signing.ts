@@ -22,7 +22,8 @@ export interface GuestSigningAuthorization {
 }
 
 export interface GuestSignDocumentPayload {
-  signatureImageUrl: string;
+  signature: File;
+  consent: true;
   guestSigningToken: string;
 }
 

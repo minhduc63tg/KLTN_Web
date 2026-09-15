@@ -4,28 +4,30 @@ import { signDocumentSchema } from './sign-document-schema';
 
 describe('sign document schema', () => {
   it.each([
-    'https://cdn.example.com/signatures/user.png',
-    'http://localhost:9000/signature.jpg',
-  ])('accepts an external HTTP(S) signature URL', (signatureImageUrl) => {
-    expect(signDocumentSchema.safeParse({ signatureImageUrl }).success).toBe(
-      true,
-    );
+    ['signature.png', 'image/png'],
+    ['signature.jpg', 'image/jpeg'],
+  ])('accepts a %s signature with explicit consent', (name, type) => {
+    const signature = new File(['signature'], name, { type });
+    expect(
+      signDocumentSchema.safeParse({ signature, consent: true }).success,
+    ).toBe(true);
   });
 
-  it.each(['', 'signature.png', 'ftp://example.com/signature.png'])(
-    'rejects an unsupported signature URL: %s',
-    (signatureImageUrl) => {
-      expect(signDocumentSchema.safeParse({ signatureImageUrl }).success).toBe(
-        false,
-      );
-    },
-  );
-
-  it('rejects a URL longer than the backend DTO limit', () => {
+  it('rejects signing without explicit consent', () => {
+    const signature = new File(['signature'], 'signature.png', {
+      type: 'image/png',
+    });
     expect(
-      signDocumentSchema.safeParse({
-        signatureImageUrl: `https://example.com/${'a'.repeat(2030)}`,
-      }).success,
+      signDocumentSchema.safeParse({ signature, consent: false }).success,
+    ).toBe(false);
+  });
+
+  it('rejects an unsupported signature image', () => {
+    const signature = new File(['signature'], 'signature.webp', {
+      type: 'image/webp',
+    });
+    expect(
+      signDocumentSchema.safeParse({ signature, consent: true }).success,
     ).toBe(false);
   });
 });
