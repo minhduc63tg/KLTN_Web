@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
-  FileKey2,
+  FileCheck2,
   FilePlus2,
+  FileUp,
   LoaderCircle,
   MessageSquareText,
 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 
 import { FormField } from '@/components/common/form-field';
@@ -23,6 +24,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormApiError } from '@/features/auth/components/form-api-error';
+import { formatFileSize } from '@/lib/formatters/file-size';
+import { documentFileAccept } from '@/lib/validation/document-file';
 
 import {
   contractVersionSchema,
@@ -35,20 +38,15 @@ interface ContractVersionFormProps {
   onSubmit: (values: ContractVersionFormValues) => Promise<void>;
 }
 
-const emptyValues: ContractVersionFormValues = {
-  fileUrl: '',
-  fileHash: '',
-  changeNote: '',
-};
-
 export function ContractVersionForm({
   cancelTo,
   onSubmit,
 }: ContractVersionFormProps) {
   const form = useForm<ContractVersionFormValues>({
     resolver: zodResolver(contractVersionSchema),
-    defaultValues: emptyValues,
+    defaultValues: { file: undefined, changeNote: '' },
   });
+  const selectedFile = useWatch({ control: form.control, name: 'file' });
 
   const handleSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
@@ -69,7 +67,8 @@ export function ContractVersionForm({
       <CardHeader>
         <CardTitle>Tài liệu phiên bản</CardTitle>
         <CardDescription>
-          Số phiên bản được cấp tự động sau khi tạo thành công.
+          Backend sẽ lưu file nguyên bản, tính SHA-256 và cấp số phiên bản tự
+          động.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -81,53 +80,61 @@ export function ContractVersionForm({
         >
           <FormApiError message={form.formState.errors.root?.message} />
           <FormSection
-            description="Liên kết file đã lưu với mã SHA-256 được tính từ chính file đó."
-            icon={FileKey2}
+            description="Chọn file PDF, PNG hoặc JPEG. URL và SHA-256 do backend tạo từ chính bytes được tải lên."
+            icon={FileUp}
             title="Tài liệu xác thực"
           >
             <div className="space-y-5">
               <Alert>
-                <AlertTitle>Chuẩn bị file trước khi tạo phiên bản</AlertTitle>
+                <AlertTitle>File được xử lý ở máy chủ</AlertTitle>
                 <AlertDescription>
-                  Công cụ hiện chỉ lưu URL và mã hash, không tải file lên kho
-                  lưu trữ. Bạn có thể dùng trang Tính hash tài liệu để lấy
-                  SHA-256.
+                  Không cần nhập URL hoặc hash thủ công. Dung lượng tối đa 20
+                  MiB và nội dung file sẽ được kiểm tra trước khi lưu.
                 </AlertDescription>
               </Alert>
-              <FormField
-                error={form.formState.errors.fileUrl?.message}
-                hint="Bắt buộc, dùng giao thức http hoặc https."
-                id="version-file-url"
-                label="URL tài liệu"
-              >
-                <Input
-                  aria-invalid={Boolean(form.formState.errors.fileUrl)}
-                  autoComplete="url"
-                  id="version-file-url"
-                  maxLength={2048}
-                  placeholder="https://storage.example.com/contracts/document.pdf"
-                  type="url"
-                  {...form.register('fileUrl')}
-                />
-              </FormField>
-              <FormField
-                error={form.formState.errors.fileHash?.message}
-                hint="Định dạng 0x + 64 ký tự hex chữ thường."
-                id="version-file-hash"
-                label="SHA-256 của tài liệu"
-              >
-                <Input
-                  aria-invalid={Boolean(form.formState.errors.fileHash)}
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  className="font-mono text-xs"
-                  id="version-file-hash"
-                  maxLength={66}
-                  placeholder="0x0123456789abcdef…"
-                  spellCheck={false}
-                  {...form.register('fileHash')}
-                />
-              </FormField>
+              <Controller
+                control={form.control}
+                name="file"
+                render={({ field }) => (
+                  <FormField
+                    error={form.formState.errors.file?.message}
+                    hint="PDF, PNG hoặc JPEG; tối đa 20 MiB."
+                    id="version-file"
+                    label="Tệp tài liệu"
+                  >
+                    <Input
+                      accept={documentFileAccept}
+                      aria-invalid={Boolean(form.formState.errors.file)}
+                      disabled={form.formState.isSubmitting}
+                      id="version-file"
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      onChange={(event) =>
+                        field.onChange(event.target.files?.[0])
+                      }
+                      ref={field.ref}
+                      type="file"
+                    />
+                  </FormField>
+                )}
+              />
+              {selectedFile instanceof File ? (
+                <div className="bg-surface-subtle/70 border-border/60 flex items-center gap-3 rounded-xl border p-4">
+                  <FileCheck2
+                    aria-hidden="true"
+                    className="text-primary size-5 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {selectedFile.type || 'Không rõ loại file'} ·{' '}
+                      {formatFileSize(selectedFile.size)}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
             </div>
           </FormSection>
 
@@ -168,7 +175,7 @@ export function ContractVersionForm({
           ) : (
             <FilePlus2 aria-hidden="true" />
           )}
-          {form.formState.isSubmitting ? 'Đang tạo…' : 'Tạo phiên bản'}
+          {form.formState.isSubmitting ? 'Đang tải lên…' : 'Tạo phiên bản'}
         </Button>
       </CardFooter>
     </Card>

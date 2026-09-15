@@ -22,19 +22,20 @@ const appendix: Appendix = {
 
 describe('appendix payload mappers', () => {
   it('normalizes document fields and omits an empty effective date on create', () => {
+    const file = new File(['%PDF-1.7'], 'appendix.pdf', {
+      type: 'application/pdf',
+    });
     expect(
       toCreateAppendixPayload({
         code: ' app-002 ',
         title: ' Phụ lục mới ',
-        fileUrl: ' https://example.com/new.pdf ',
-        fileHash: `0x${'B'.repeat(64)}`,
+        file,
         effectiveDate: '',
       }),
     ).toEqual({
       code: 'APP-002',
       title: 'Phụ lục mới',
-      fileUrl: 'https://example.com/new.pdf',
-      fileHash: `0x${'b'.repeat(64)}`,
+      file,
     });
   });
 
@@ -44,8 +45,7 @@ describe('appendix payload mappers', () => {
         {
           code: appendix.code,
           title: appendix.title,
-          fileUrl: appendix.fileUrl,
-          fileHash: appendix.fileHash,
+          file: undefined,
           effectiveDate: '',
         },
         appendix,
@@ -59,8 +59,7 @@ describe('appendix payload mappers', () => {
         {
           code: appendix.code,
           title: appendix.title,
-          fileUrl: appendix.fileUrl,
-          fileHash: appendix.fileHash,
+          file: undefined,
           effectiveDate: '2026-09-05',
         },
         appendix,

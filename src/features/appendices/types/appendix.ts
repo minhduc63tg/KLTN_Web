@@ -36,16 +36,14 @@ export interface AppendixListParams {
 export interface CreateAppendixPayload {
   code: string;
   title: string;
-  fileUrl: string;
-  fileHash: string;
+  file: File;
   effectiveDate?: string;
 }
 
 export interface UpdateAppendixPayload {
   code?: string;
   title?: string;
-  fileUrl?: string;
-  fileHash?: string;
+  file?: File;
   effectiveDate?: string | null;
 }
 

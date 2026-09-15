@@ -15,8 +15,7 @@ export function toCreateAppendixPayload(
   return {
     code: values.code.trim().toUpperCase(),
     title: values.title.trim(),
-    fileUrl: values.fileUrl.trim(),
-    fileHash: values.fileHash.trim().toLowerCase(),
+    file: values.file!,
     ...(effectiveDate ? { effectiveDate } : {}),
   };
 }
@@ -28,16 +27,13 @@ export function toUpdateAppendixPayload(
   const next = {
     code: values.code.trim().toUpperCase(),
     title: values.title.trim(),
-    fileUrl: values.fileUrl.trim(),
-    fileHash: values.fileHash.trim().toLowerCase(),
     effectiveDate: values.effectiveDate.trim(),
   };
   const payload: UpdateAppendixPayload = {};
 
   if (next.code !== appendix.code) payload.code = next.code;
   if (next.title !== appendix.title) payload.title = next.title;
-  if (next.fileUrl !== appendix.fileUrl) payload.fileUrl = next.fileUrl;
-  if (next.fileHash !== appendix.fileHash) payload.fileHash = next.fileHash;
+  if (values.file) payload.file = values.file;
   if (next.effectiveDate !== toDateInputValue(appendix.effectiveDate)) {
     payload.effectiveDate = next.effectiveDate || null;
   }

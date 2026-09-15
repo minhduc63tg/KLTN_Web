@@ -118,10 +118,10 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
         defaultValues={{
           code: appendix.code,
           title: appendix.title,
-          fileUrl: appendix.fileUrl,
-          fileHash: appendix.fileHash,
+          file: undefined,
           effectiveDate: toDateInputValue(appendix.effectiveDate),
         }}
+        currentFile={{ url: appendix.fileUrl, hash: appendix.fileHash }}
         description="Kiểm tra lại thông tin phụ lục và dữ liệu xác thực file trước khi lưu."
         onSubmit={handleSubmit}
         submitLabel="Lưu thay đổi"

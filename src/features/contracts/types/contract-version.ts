@@ -10,7 +10,6 @@ export interface ContractVersion {
 }
 
 export interface CreateContractVersionPayload {
-  fileUrl: string;
-  fileHash: string;
+  file: File;
   changeNote?: string;
 }

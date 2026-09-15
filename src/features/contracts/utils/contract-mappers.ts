@@ -61,8 +61,7 @@ export function toCreateContractVersionPayload(
   const changeNote = values.changeNote.trim();
 
   return {
-    fileUrl: values.fileUrl.trim(),
-    fileHash: values.fileHash.trim().toLowerCase(),
+    file: values.file,
     ...(changeNote ? { changeNote } : {}),
   };
 }

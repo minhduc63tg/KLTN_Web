@@ -1,6 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FileKey2, Files, LoaderCircle, Save } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import {
+  ExternalLink,
+  FileCheck2,
+  Files,
+  FileUp,
+  LoaderCircle,
+  Save,
+} from 'lucide-react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 
 import { FormField } from '@/components/common/form-field';
@@ -17,9 +24,12 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
+import { formatFileSize } from '@/lib/formatters/file-size';
+import { documentFileAccept } from '@/lib/validation/document-file';
 
 import {
-  appendixSchema,
+  createAppendixSchema,
+  updateAppendixSchema,
   type AppendixFormValues,
 } from '../schemas/appendix-schema';
 import { getAppendixErrorMessage } from '../utils/appendix-error-message';
@@ -30,14 +40,15 @@ interface AppendixFormProps {
   submitLabel: string;
   cancelTo: string;
   defaultValues?: AppendixFormValues;
+  currentFile?: { url: string; hash: string };
+  fileRequired?: boolean;
   onSubmit: (values: AppendixFormValues) => Promise<void>;
 }
 
 const emptyValues: AppendixFormValues = {
   code: '',
   title: '',
-  fileUrl: '',
-  fileHash: '',
+  file: undefined,
   effectiveDate: '',
 };
 
@@ -47,12 +58,17 @@ export function AppendixForm({
   submitLabel,
   cancelTo,
   defaultValues = emptyValues,
+  currentFile,
+  fileRequired = false,
   onSubmit,
 }: AppendixFormProps) {
   const form = useForm<AppendixFormValues>({
-    resolver: zodResolver(appendixSchema),
+    resolver: zodResolver(
+      fileRequired ? createAppendixSchema : updateAppendixSchema,
+    ),
     defaultValues,
   });
+  const selectedFile = useWatch({ control: form.control, name: 'file' });
 
   const handleSubmit = form.handleSubmit(async (values) => {
     form.clearErrors('root');
@@ -135,53 +151,86 @@ export function AppendixForm({
           </FormSection>
 
           <FormSection
-            description="Dùng URL của file đã lưu và mã SHA-256 được tính từ chính file đó."
-            icon={FileKey2}
+            description="Backend lưu file nguyên bản và tự tính SHA-256 từ bytes được tải lên."
+            icon={FileUp}
             title="Tài liệu xác thực"
           >
             <div className="space-y-5">
               <Alert>
-                <AlertTitle>Chuẩn bị file trước khi lưu</AlertTitle>
+                <AlertTitle>
+                  {fileRequired
+                    ? 'File là bắt buộc'
+                    : 'Có thể giữ file hiện tại'}
+                </AlertTitle>
                 <AlertDescription>
-                  Công cụ hiện chỉ lưu URL và mã hash, không tải file lên kho
-                  lưu trữ. Phụ lục dùng trực tiếp thông tin file này và không có
-                  phiên bản riêng.
+                  {fileRequired
+                    ? 'Chọn PDF, PNG hoặc JPEG tối đa 20 MiB. Không cần nhập URL hay hash thủ công.'
+                    : 'Chỉ chọn file mới khi muốn thay tài liệu. Backend sẽ thay URL và hash cùng lúc để tránh dữ liệu không khớp.'}
                 </AlertDescription>
               </Alert>
-              <FormField
-                error={form.formState.errors.fileUrl?.message}
-                hint="Bắt buộc, dùng giao thức http hoặc https."
-                id="appendix-file-url"
-                label="URL tài liệu"
-              >
-                <Input
-                  aria-invalid={Boolean(form.formState.errors.fileUrl)}
-                  autoComplete="url"
-                  id="appendix-file-url"
-                  maxLength={2048}
-                  placeholder="https://storage.example.com/appendices/document.pdf"
-                  type="url"
-                  {...form.register('fileUrl')}
-                />
-              </FormField>
-              <FormField
-                error={form.formState.errors.fileHash?.message}
-                hint="Định dạng 0x + 64 ký tự hex chữ thường."
-                id="appendix-file-hash"
-                label="SHA-256 của tài liệu"
-              >
-                <Input
-                  aria-invalid={Boolean(form.formState.errors.fileHash)}
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  className="font-mono text-xs"
-                  id="appendix-file-hash"
-                  maxLength={66}
-                  placeholder="0x0123456789abcdef…"
-                  spellCheck={false}
-                  {...form.register('fileHash')}
-                />
-              </FormField>
+              {currentFile ? (
+                <div className="bg-surface-subtle/70 border-border/60 rounded-xl border p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-sm font-medium">File hiện tại</p>
+                    <Button asChild size="sm" variant="outline">
+                      <a
+                        href={currentFile.url}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        Mở file
+                        <ExternalLink aria-hidden="true" />
+                      </a>
+                    </Button>
+                  </div>
+                  <code className="bg-muted mt-3 block overflow-x-auto rounded p-2 text-xs">
+                    {currentFile.hash}
+                  </code>
+                </div>
+              ) : null}
+              <Controller
+                control={form.control}
+                name="file"
+                render={({ field }) => (
+                  <FormField
+                    error={form.formState.errors.file?.message}
+                    hint={`${fileRequired ? 'Bắt buộc. ' : 'Không bắt buộc khi chỉnh sửa. '}PDF, PNG hoặc JPEG; tối đa 20 MiB.`}
+                    id="appendix-file"
+                    label={fileRequired ? 'Tệp phụ lục' : 'Tệp thay thế'}
+                  >
+                    <Input
+                      accept={documentFileAccept}
+                      aria-invalid={Boolean(form.formState.errors.file)}
+                      disabled={form.formState.isSubmitting}
+                      id="appendix-file"
+                      name={field.name}
+                      onBlur={field.onBlur}
+                      onChange={(event) =>
+                        field.onChange(event.target.files?.[0])
+                      }
+                      ref={field.ref}
+                      type="file"
+                    />
+                  </FormField>
+                )}
+              />
+              {selectedFile instanceof File ? (
+                <div className="bg-primary/5 border-primary/20 flex items-center gap-3 rounded-xl border p-4">
+                  <FileCheck2
+                    aria-hidden="true"
+                    className="text-primary size-5 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-muted-foreground text-xs">
+                      {selectedFile.type || 'Không rõ loại file'} ·{' '}
+                      {formatFileSize(selectedFile.size)}
+                    </p>
+                  </div>
+                </div>
+              ) : null}
             </div>
           </FormSection>
         </form>
@@ -201,7 +250,7 @@ export function AppendixForm({
           ) : (
             <Save aria-hidden="true" />
           )}
-          {form.formState.isSubmitting ? 'Đang lưu…' : submitLabel}
+          {form.formState.isSubmitting ? 'Đang tải lên…' : submitLabel}
         </Button>
       </CardFooter>
     </Card>

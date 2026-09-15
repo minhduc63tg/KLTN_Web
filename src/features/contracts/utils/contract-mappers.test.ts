@@ -54,15 +54,16 @@ describe('contract payload mappers', () => {
   });
 
   it('never includes a version number in a create-version payload', () => {
+    const file = new File(['%PDF-1.7'], 'contract.pdf', {
+      type: 'application/pdf',
+    });
     expect(
       toCreateContractVersionPayload({
-        fileUrl: ' https://example.com/contract.pdf ',
-        fileHash: `0x${'A'.repeat(64)}`,
+        file,
         changeNote: ' First version ',
       }),
     ).toEqual({
-      fileUrl: 'https://example.com/contract.pdf',
-      fileHash: `0x${'a'.repeat(64)}`,
+      file,
       changeNote: 'First version',
     });
   });

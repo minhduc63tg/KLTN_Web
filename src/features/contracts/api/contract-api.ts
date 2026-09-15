@@ -68,9 +68,12 @@ export async function createContractVersion(
   contractId: string,
   payload: CreateContractVersionPayload,
 ): Promise<ContractVersion> {
+  const formData = new FormData();
+  formData.append('file', payload.file, payload.file.name);
+  if (payload.changeNote) formData.append('changeNote', payload.changeNote);
   const { data } = await apiClient.post<ContractVersion>(
     `/contracts/${contractId}/versions`,
-    payload,
+    formData,
   );
   return data;
 }

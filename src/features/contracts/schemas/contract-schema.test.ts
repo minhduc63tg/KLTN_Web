@@ -30,21 +30,20 @@ describe('contract schema', () => {
 });
 
 describe('contract version schema', () => {
-  it('accepts an http URL and canonical SHA-256 hash', () => {
+  it('accepts a supported document upload', () => {
     expect(
       contractVersionSchema.safeParse({
-        fileUrl: 'https://example.com/contract.pdf',
-        fileHash: `0x${'a'.repeat(64)}`,
+        file: new File(['%PDF-1.7'], 'contract.pdf', {
+          type: 'application/pdf',
+        }),
         changeNote: '',
       }).success,
     ).toBe(true);
   });
 
-  it('rejects a non-canonical hash and non-http URL', () => {
+  it('rejects a missing document upload', () => {
     expect(
       contractVersionSchema.safeParse({
-        fileUrl: 'ftp://example.com/contract.pdf',
-        fileHash: 'ABC123',
         changeNote: '',
       }).success,
     ).toBe(false);

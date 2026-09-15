@@ -92,6 +92,7 @@ function CreateAppendix({ contractId }: { contractId: string }) {
       <AppendixForm
         cancelTo={`/app/contracts/${contract.id}/appendices`}
         description="Phụ lục mới bắt đầu ở trạng thái bản nháp để bạn có thể kiểm tra trước khi ký."
+        fileRequired
         onSubmit={handleSubmit}
         submitLabel="Tạo phụ lục"
         title="Thông tin phụ lục"
