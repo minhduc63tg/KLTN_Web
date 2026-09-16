@@ -35,11 +35,13 @@ import { getContractErrorMessage } from '../utils/contract-error-message';
 
 interface ContractVersionFormProps {
   cancelTo: string;
+  initialVersion?: boolean;
   onSubmit: (values: ContractVersionFormValues) => Promise<void>;
 }
 
 export function ContractVersionForm({
   cancelTo,
+  initialVersion = false,
   onSubmit,
 }: ContractVersionFormProps) {
   const form = useForm<ContractVersionFormValues>({
@@ -65,10 +67,13 @@ export function ContractVersionForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Tài liệu phiên bản</CardTitle>
+        <CardTitle>
+          {initialVersion ? 'Tài liệu hợp đồng' : 'Tài liệu phiên bản'}
+        </CardTitle>
         <CardDescription>
-          Backend sẽ lưu file nguyên bản, tính SHA-256 và cấp số phiên bản tự
-          động.
+          {initialVersion
+            ? 'Tải tài liệu đầu tiên để hoàn tất việc tạo hợp đồng. File được lưu nguyên bản và backend tự tính SHA-256.'
+            : 'Backend sẽ lưu file nguyên bản, tính SHA-256 và cấp số phiên bản tự động.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -138,31 +143,35 @@ export function ContractVersionForm({
             </div>
           </FormSection>
 
-          <FormSection
-            description="Ghi lại điểm khác biệt để người xem hiểu mục đích của phiên bản mới."
-            icon={MessageSquareText}
-            title="Nội dung thay đổi"
-          >
-            <FormField
-              error={form.formState.errors.changeNote?.message}
-              hint="Không bắt buộc, tối đa 1000 ký tự."
-              id="version-change-note"
-              label="Ghi chú thay đổi"
+          {!initialVersion ? (
+            <FormSection
+              description="Ghi lại điểm khác biệt để người xem hiểu mục đích của phiên bản mới."
+              icon={MessageSquareText}
+              title="Nội dung thay đổi"
             >
-              <Textarea
-                aria-invalid={Boolean(form.formState.errors.changeNote)}
+              <FormField
+                error={form.formState.errors.changeNote?.message}
+                hint="Không bắt buộc, tối đa 1000 ký tự."
                 id="version-change-note"
-                maxLength={1000}
-                placeholder="Mô tả nội dung thay đổi của phiên bản này"
-                {...form.register('changeNote')}
-              />
-            </FormField>
-          </FormSection>
+                label="Ghi chú thay đổi"
+              >
+                <Textarea
+                  aria-invalid={Boolean(form.formState.errors.changeNote)}
+                  id="version-change-note"
+                  maxLength={1000}
+                  placeholder="Mô tả nội dung thay đổi của phiên bản này"
+                  {...form.register('changeNote')}
+                />
+              </FormField>
+            </FormSection>
+          ) : null}
         </form>
       </CardContent>
       <CardFooter className="bg-card/95 border-border/70 sticky bottom-0 z-10 flex-col-reverse gap-3 border-t py-4 backdrop-blur sm:static sm:flex-row sm:justify-end sm:border-t-0 sm:py-0 sm:backdrop-blur-none">
         <Button asChild className="w-full sm:w-auto" variant="outline">
-          <Link to={cancelTo}>Huỷ</Link>
+          <Link to={cancelTo}>
+            {initialVersion ? 'Lưu bản nháp, làm sau' : 'Huỷ'}
+          </Link>
         </Button>
         <Button
           className="w-full sm:w-auto"
@@ -175,7 +184,11 @@ export function ContractVersionForm({
           ) : (
             <FilePlus2 aria-hidden="true" />
           )}
-          {form.formState.isSubmitting ? 'Đang tải lên…' : 'Tạo phiên bản'}
+          {form.formState.isSubmitting
+            ? 'Đang tải lên…'
+            : initialVersion
+              ? 'Hoàn tất tạo hợp đồng'
+              : 'Tạo phiên bản'}
         </Button>
       </CardFooter>
     </Card>

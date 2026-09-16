@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   createContractVersion,
@@ -15,8 +16,10 @@ import {
   contractKeys,
   contractVersionKeys,
 } from '@/features/contracts/api/contract-keys';
+import { ContractCreationSteps } from '@/features/contracts/components/contract-creation-steps';
 import { ContractVersionForm } from '@/features/contracts/components/contract-version-form';
 import type { ContractVersionFormValues } from '@/features/contracts/schemas/contract-version-schema';
+import type { Contract } from '@/features/contracts/types/contract';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
 import { toCreateContractVersionPayload } from '@/features/contracts/utils/contract-mappers';
 
@@ -63,13 +66,31 @@ function CreateContractVersion({ contractId }: { contractId: string }) {
     );
   }
 
+  const initialVersion = contract.versionCount === 0;
+  const cancelTo = initialVersion
+    ? `/app/contracts/${contract.id}`
+    : `/app/contracts/${contract.id}/versions`;
+
   const handleSubmit = async (values: ContractVersionFormValues) => {
     const version = await createMutation.mutateAsync(values);
     queryClient.setQueryData(
       contractVersionKeys.detail(contract.id, version.id),
       version,
     );
-    await Promise.all([
+    queryClient.setQueryData<Contract>(
+      contractKeys.detail(contract.id),
+      (current) =>
+        current
+          ? {
+              ...current,
+              versionCount: Math.max(
+                current.versionCount,
+                version.versionNumber,
+              ),
+            }
+          : current,
+    );
+    await Promise.allSettled([
       queryClient.invalidateQueries({
         queryKey: contractVersionKeys.list(contract.id),
       }),
@@ -78,26 +99,54 @@ function CreateContractVersion({ contractId }: { contractId: string }) {
       }),
       queryClient.invalidateQueries({ queryKey: contractKeys.lists() }),
     ]);
-    toast.success(`Đã tạo phiên bản ${version.versionNumber}.`);
-    await navigate(`/app/contracts/${contract.id}/versions/${version.id}`, {
-      replace: true,
-    });
+    toast.success(
+      initialVersion
+        ? `Đã tạo hợp đồng “${contract.code}” và tải tài liệu lên.`
+        : `Đã tạo phiên bản ${version.versionNumber}.`,
+    );
+    await navigate(
+      initialVersion
+        ? cancelTo
+        : `/app/contracts/${contract.id}/versions/${version.id}`,
+      {
+        replace: true,
+      },
+    );
   };
 
   return (
     <div className="space-y-6">
       <Button asChild variant="ghost">
-        <Link to={`/app/contracts/${contract.id}/versions`}>
+        <Link to={cancelTo}>
           <ArrowLeft aria-hidden="true" />
-          Danh sách phiên bản
+          {initialVersion ? 'Bản nháp hợp đồng' : 'Danh sách phiên bản'}
         </Link>
       </Button>
       <PageHeader
-        description={`${contract.code} · ${contract.title}`}
-        title="Tạo phiên bản hợp đồng"
+        description={
+          initialVersion
+            ? `${contract.code} · ${contract.title} · Bước 2/2`
+            : `${contract.code} · ${contract.title}`
+        }
+        title={
+          initialVersion ? 'Tải tài liệu hợp đồng' : 'Tạo phiên bản hợp đồng'
+        }
       />
+      {initialVersion ? (
+        <>
+          <ContractCreationSteps currentStep={2} />
+          <Alert>
+            <AlertTitle>Bản nháp đã được lưu</AlertTitle>
+            <AlertDescription>
+              Nếu tải file thất bại, hãy thử lại tại đây; hệ thống không tạo
+              thêm hợp đồng. Bạn cũng có thể quay lại hoàn tất sau.
+            </AlertDescription>
+          </Alert>
+        </>
+      ) : null}
       <ContractVersionForm
-        cancelTo={`/app/contracts/${contract.id}/versions`}
+        cancelTo={cancelTo}
+        initialVersion={initialVersion}
         onSubmit={handleSubmit}
       />
     </div>

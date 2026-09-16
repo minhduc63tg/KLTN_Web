@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import { createContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
+import { ContractCreationSteps } from '@/features/contracts/components/contract-creation-steps';
 import { ContractForm } from '@/features/contracts/components/contract-form';
 import type { ContractFormValues } from '@/features/contracts/schemas/contract-schema';
 import { toCreateContractPayload } from '@/features/contracts/utils/contract-mappers';
@@ -29,9 +30,11 @@ export function CreateContractPage() {
       toCreateContractPayload(values),
     );
     queryClient.setQueryData(contractKeys.detail(contract.id), contract);
-    await queryClient.invalidateQueries({ queryKey: contractKeys.lists() });
-    toast.success(`Đã tạo hợp đồng “${contract.code}”.`);
-    await navigate(`/app/contracts/${contract.id}`, { replace: true });
+    void queryClient.invalidateQueries({ queryKey: contractKeys.lists() });
+    toast.success(`Đã lưu bản nháp “${contract.code}”. Tiếp tục tải tài liệu.`);
+    await navigate(`/app/contracts/${contract.id}/versions/new`, {
+      replace: true,
+    });
   };
 
   return (
@@ -43,17 +46,18 @@ export function CreateContractPage() {
         </Link>
       </Button>
       <PageHeader
-        description="Bắt đầu với thông tin cơ bản; hợp đồng mới sẽ ở trạng thái bản nháp."
+        description="Hoàn tất hai bước để tạo hợp đồng có tài liệu: nhập thông tin, rồi tải file lên."
         title="Tạo hợp đồng"
       />
+      <ContractCreationSteps currentStep={1} />
       <ContractForm
         cancelTo="/app/contracts"
-        description="Sau khi tạo, bước tiếp theo là thêm phiên bản tài liệu và thiết lập người ký."
+        description="Thông tin này được lưu dưới dạng bản nháp. Bước tiếp theo sẽ yêu cầu tải tài liệu hợp đồng."
         mode="create"
         onSubmit={handleSubmit}
         partnerOptionsUnavailable={partnersQuery.isError}
         partners={partnersQuery.data?.data ?? []}
-        submitLabel="Tạo hợp đồng"
+        submitLabel="Lưu bản nháp và tiếp tục"
         title="Thông tin hợp đồng"
       />
     </div>
