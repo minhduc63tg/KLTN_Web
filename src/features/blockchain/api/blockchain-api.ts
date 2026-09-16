@@ -6,7 +6,7 @@ import type {
   ContractVersionVerificationResponse,
 } from '../types/blockchain';
 
-export const anchorRequestTimeoutMs = 120_000;
+export const anchorRequestTimeoutMs = 30_000;
 export const verificationRequestTimeoutMs = 30_000;
 
 function filePayload(file: File): FormData {
@@ -33,6 +33,16 @@ export async function anchorAppendix(
     '/blockchain/anchor/appendix',
     { appendixId },
     { timeout: anchorRequestTimeoutMs },
+  );
+  return data;
+}
+
+export async function getAnchorBatch(
+  batchId: string,
+): Promise<AnchorBatchResponse> {
+  const { data } = await apiClient.get<AnchorBatchResponse>(
+    `/blockchain/anchors/${batchId}`,
+    { timeout: verificationRequestTimeoutMs },
   );
   return data;
 }

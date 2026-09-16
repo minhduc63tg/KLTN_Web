@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { LoaderCircle, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
@@ -17,6 +17,7 @@ import type {
   AuthenticatedVerificationResponse,
   VerificationResult,
 } from '../types/blockchain';
+import { getAnchorBatch } from '../api/blockchain-api';
 import { getBlockchainErrorMessage } from '../utils/blockchain-error-message';
 import { normalizeVerificationResult } from '../utils/verification-result';
 import { AnchorBatchResultCard } from './anchor-batch-result-card';
@@ -64,6 +65,18 @@ export function DocumentTrustPanel({
       fileVerificationMutation.reset();
     },
   });
+  const anchorStatusQuery = useQuery({
+    queryKey: ['blockchain', 'anchor-batch', anchorResult?.id],
+    queryFn: () => getAnchorBatch(anchorResult!.id),
+    enabled:
+      anchorResult?.status === 'PENDING' ||
+      anchorResult?.status === 'SUBMITTED',
+    refetchInterval: (query) => {
+      const status = query.state.data?.status ?? anchorResult?.status;
+      return status === 'PENDING' || status === 'SUBMITTED' ? 3_000 : false;
+    },
+  });
+  const displayedAnchorResult = anchorStatusQuery.data ?? anchorResult;
 
   const storedVerificationError = storedVerificationMutation.error
     ? getBlockchainErrorMessage(storedVerificationMutation.error)
@@ -157,7 +170,9 @@ export function DocumentTrustPanel({
         }}
       />
 
-      {anchorResult ? <AnchorBatchResultCard result={anchorResult} /> : null}
+      {displayedAnchorResult ? (
+        <AnchorBatchResultCard result={displayedAnchorResult} />
+      ) : null}
       {verificationResult ? (
         <VerificationResultCard result={verificationResult} />
       ) : null}

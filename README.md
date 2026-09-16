@@ -9,12 +9,12 @@ Giao diện web quản lý và ký hợp đồng điện tử, xây dựng bằn
 - Thiết lập người ký, bắt đầu quy trình ký và theo dõi trạng thái tài liệu.
 - Ký bằng tài khoản hoặc qua lời mời khách có xác minh OTP.
 - Tính SHA-256 cho PDF, PNG và JPEG, giới hạn 20 MiB; endpoint hashing không lưu file.
-- Ghi nhận frozen contract version/Appendix trên blockchain và xác minh bằng hash lưu hoặc file tải lên.
+- Ghi nhận frozen contract version/Appendix trên blockchain, theo dõi `SUBMITTED` đến trạng thái cuối và xác minh bằng hash lưu hoặc file tải lên.
 - Phát hành/rotate QR cho tài liệu đã anchor và cung cấp trang xác minh công khai không cần đăng nhập.
 - Dashboard dùng dữ liệu thật, bộ lọc lưu trên URL, bảng responsive và mobile cards.
 - Loading, empty, error và confirmation states thống nhất trên các luồng chính.
 
-Các chức năng Stage 6 như AI extraction, thông báo, báo cáo và audit-log UI chưa được giả lập khi backend chưa cung cấp API tương ứng.
+Trang chi tiết Contract Version đã tích hợp Gemini extraction cho hợp đồng `DRAFT`: kiểm tra response bằng schema runtime, hiển thị dữ liệu có cấu trúc/cảnh báo/source hash/cache metadata và chỉ cho phép refresh có chủ đích. Kết quả chỉ hỗ trợ rà soát, không tự động sửa dữ liệu hợp đồng chính thức. Thông báo, báo cáo và audit-log UI vẫn chờ API tương ứng.
 
 ## Công nghệ chính
 

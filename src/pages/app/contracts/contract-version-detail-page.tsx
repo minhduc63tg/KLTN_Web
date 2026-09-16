@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { ContractExtractionPanel } from '@/features/ai/components/contract-extraction-panel';
 import {
   anchorContract,
   verifyContractVersion,
@@ -162,6 +163,12 @@ function ContractVersionDetail({
           </div>
         </CardContent>
       </Card>
+
+      <ContractExtractionPanel
+        contract={contract}
+        key={`ai-${version.id}`}
+        version={version}
+      />
 
       {isSigningVersion ? (
         <>

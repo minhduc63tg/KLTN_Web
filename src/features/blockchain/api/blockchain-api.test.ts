@@ -6,6 +6,7 @@ import {
   anchorAppendix,
   anchorContract,
   anchorRequestTimeoutMs,
+  getAnchorBatch,
   verificationRequestTimeoutMs,
   verifyAppendix,
   verifyAppendixFile,
@@ -41,6 +42,15 @@ describe('blockchain API', () => {
       '/blockchain/anchor/appendix',
       { appendixId: 'appendix-id' },
       { timeout: anchorRequestTimeoutMs },
+    );
+  });
+
+  it('loads asynchronous reconciliation status by anchor batch ID', async () => {
+    await getAnchorBatch('batch-id');
+
+    expect(apiClient.get).toHaveBeenLastCalledWith(
+      '/blockchain/anchors/batch-id',
+      { timeout: verificationRequestTimeoutMs },
     );
   });
 

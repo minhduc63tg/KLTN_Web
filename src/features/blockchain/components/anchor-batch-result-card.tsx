@@ -1,4 +1,12 @@
-import { Box, CheckCircle2, Clock3, Fuel, Hash } from 'lucide-react';
+import {
+  AlertTriangle,
+  Box,
+  CheckCircle2,
+  Clock3,
+  Fuel,
+  Hash,
+  Network,
+} from 'lucide-react';
 
 import { CopyableValue } from '@/components/common/copyable-value';
 import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
@@ -24,14 +32,28 @@ export function AnchorBatchResultCard({
   result: AnchorBatchResponse;
 }) {
   const status = getAnchorStatusPresentation(result.status);
+  const StatusIcon =
+    result.status === 'CONFIRMED'
+      ? CheckCircle2
+      : result.status === 'FAILED'
+        ? AlertTriangle
+        : Clock3;
+  const statusIconClass =
+    result.status === 'CONFIRMED'
+      ? 'bg-success-soft text-success-foreground ring-success/10'
+      : result.status === 'FAILED'
+        ? 'bg-destructive/10 text-destructive ring-destructive/10'
+        : 'bg-primary/10 text-primary ring-primary/10';
 
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <span className="bg-success-soft text-success-foreground ring-success/10 flex size-10 shrink-0 items-center justify-center rounded-xl ring-1">
-              <CheckCircle2 aria-hidden="true" className="size-5" />
+            <span
+              className={`${statusIconClass} flex size-10 shrink-0 items-center justify-center rounded-xl ring-1`}
+            >
+              <StatusIcon aria-hidden="true" className="size-5" />
             </span>
             <div>
               <CardTitle>Kết quả ghi nhận blockchain</CardTitle>
@@ -69,11 +91,37 @@ export function AnchorBatchResultCard({
                 : 'Chưa xác nhận'
             }
           />
+          <MetadataItem
+            icon={Network}
+            label="Mạng / Chain ID"
+            value={
+              result.networkKey && result.chainId
+                ? `${result.networkKey} / ${result.chainId}`
+                : 'Chưa ghi nhận'
+            }
+          />
+          <MetadataItem
+            icon={Clock3}
+            label="Confirmations"
+            value={`${result.observedConfirmations}/${result.requiredConfirmations}`}
+          />
         </MetadataGrid>
 
         <CopyableValue label="Merkle root" value={result.merkleRoot} />
         {result.txHash ? (
           <CopyableValue label="Transaction hash" value={result.txHash} />
+        ) : null}
+        {result.contractAddress ? (
+          <CopyableValue
+            label="Contract registry"
+            value={result.contractAddress}
+          />
+        ) : null}
+        {result.errorMessage ? (
+          <p className="text-destructive text-sm" role="alert">
+            {result.failureCode ? `${result.failureCode}: ` : ''}
+            {result.errorMessage}
+          </p>
         ) : null}
       </CardContent>
     </Card>

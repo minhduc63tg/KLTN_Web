@@ -22,11 +22,28 @@ interface AnchorBatchBase {
   strategy: AnchoringStrategy;
   status: AnchorStatus;
   itemCount: number;
+  finalArtifactId: string | null;
   txHash: string | null;
   gasUsed: string | null;
   blockNumber: string | null;
+  networkKey: string | null;
+  chainId: string | null;
+  contractAddress: string | null;
+  deploymentId: string | null;
+  executorAddress: string | null;
+  walletNonce: string | null;
+  onChainBatchId: string | null;
+  requiredConfirmations: number;
+  observedConfirmations: number;
+  blockHash: string | null;
+  failureCode: string | null;
+  errorMessage: string | null;
+  reconciliationAttempts: number;
   createdAt: string;
+  broadcastAt: string | null;
   submittedAt: string | null;
+  lastCheckedAt: string | null;
+  nextCheckAt: string | null;
   confirmedAt: string | null;
 }
 
