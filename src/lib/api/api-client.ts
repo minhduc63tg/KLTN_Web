@@ -51,6 +51,17 @@ export const unauthenticatedApiClient = axios.create({
   timeout: 15_000,
 });
 
+function removeJsonContentTypeForFormData(
+  config: InternalAxiosRequestConfig,
+): InternalAxiosRequestConfig {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.headers = AxiosHeaders.from(config.headers);
+    config.headers.delete('Content-Type');
+  }
+
+  return config;
+}
+
 let refreshRequest: Promise<TokenPair> | null = null;
 
 function notifySessionExpired(): void {
@@ -114,8 +125,12 @@ apiClient.interceptors.request.use((config) => {
     config.headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  return config;
+  return removeJsonContentTypeForFormData(config);
 });
+
+unauthenticatedApiClient.interceptors.request.use(
+  removeJsonContentTypeForFormData,
+);
 
 apiClient.interceptors.response.use(
   (response) => response,

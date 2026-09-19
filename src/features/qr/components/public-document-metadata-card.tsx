@@ -1,5 +1,6 @@
-import { FileText, Files, Hash, Layers3 } from 'lucide-react';
+import { FileText, Files, Hash, Layers3, QrCode } from 'lucide-react';
 
+import { CopyableValue } from '@/components/common/copyable-value';
 import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -13,12 +14,15 @@ import {
 import type { PublicVerificationResponse } from '../types/qr';
 
 export function PublicDocumentMetadataCard({
+  code,
   result,
 }: {
+  code: string;
   result: PublicVerificationResponse;
 }) {
   const targetLabel =
     result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
+  const statusLabel = result.verified ? 'Đã xác minh' : 'Chưa đạt xác minh';
 
   return (
     <Card>
@@ -31,11 +35,21 @@ export function PublicDocumentMetadataCard({
               quả xác minh.
             </CardDescription>
           </div>
-          <Badge variant="info">{targetLabel}</Badge>
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="info">{targetLabel}</Badge>
+            <Badge variant={result.verified ? 'success' : 'destructive'}>
+              {statusLabel}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4">
         <MetadataGrid>
+          <MetadataItem
+            icon={QrCode}
+            label="Mã xác minh"
+            value={code}
+          />
           <MetadataItem
             icon={Files}
             label="Mã hợp đồng"
@@ -61,6 +75,8 @@ export function PublicDocumentMetadataCard({
             value="Đối chiếu blockchain công khai"
           />
         </MetadataGrid>
+        <CopyableValue label="Mã xác minh" value={code} />
+        <CopyableValue label="SHA-256 tài liệu" value={result.fileHash} />
       </CardContent>
     </Card>
   );

@@ -80,7 +80,7 @@ export function PublicVerificationPage() {
 
     content = (
       <div className="space-y-6">
-        <PublicDocumentMetadataCard result={verificationResult} />
+        <PublicDocumentMetadataCard code={code} result={verificationResult} />
         <VerificationResultCard result={verificationResult} />
         <VerifyDocumentFileForm
           documentLabel={documentLabel}
