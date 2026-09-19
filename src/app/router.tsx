@@ -29,6 +29,7 @@ import {
   PublicVerificationPage,
   RegisterPage,
   SigningPage,
+  VerifyRegistrationPage,
 } from '@/app/route-components';
 import { AdminRoute } from '@/features/auth/routes/admin-route';
 import { ProtectedRoute } from '@/features/auth/routes/protected-route';
@@ -165,6 +166,10 @@ export const router = createBrowserRouter([
           {
             path: '/register',
             element: <RegisterPage />,
+          },
+          {
+            path: '/register/verify',
+            element: <VerifyRegistrationPage />,
           },
         ],
       },

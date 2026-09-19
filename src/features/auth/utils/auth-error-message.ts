@@ -11,6 +11,17 @@ const errorMessages: Record<string, string> = {
   SESSION_INVALID:
     'Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.',
   NO_PROFILE_CHANGES: 'Không có thông tin hồ sơ nào thay đổi.',
+  REGISTRATION_OTP_INVALID: 'Mã OTP không chính xác.',
+  REGISTRATION_OTP_EXPIRED: 'Mã OTP đã hết hạn. Vui lòng đăng ký lại để nhận mã mới.',
+  REGISTRATION_OTP_ATTEMPTS_EXCEEDED:
+    'Bạn đã nhập sai OTP quá số lần cho phép. Vui lòng đăng ký lại để nhận mã mới.',
+  OTP_EXPIRED: 'Mã OTP đã hết hạn. Vui lòng đăng ký lại để nhận mã mới.',
+  OTP_INVALID: 'Mã OTP không chính xác.',
+  OTP_ATTEMPTS_EXCEEDED:
+    'Bạn đã nhập sai OTP quá số lần cho phép. Vui lòng đăng ký lại để nhận mã mới.',
+  OTP_ALREADY_USED: 'Mã OTP này đã được sử dụng.',
+  OTP_DELIVERY_NOT_CONFIGURED:
+    'Hệ thống chưa cấu hình kênh gửi OTP. Vui lòng liên hệ quản trị viên.',
 };
 
 export function getAuthErrorMessage(error: unknown, fallback: string): string {

@@ -27,6 +27,16 @@ export interface RegisterPayload extends LoginPayload {
   phone?: string;
 }
 
+export interface RegistrationPendingResponse {
+  message: string;
+  expiresAt: string;
+}
+
+export interface VerifyRegistrationPayload {
+  email: string;
+  otp: string;
+}
+
 export interface ChangePasswordPayload {
   currentPassword: string;
   newPassword: string;

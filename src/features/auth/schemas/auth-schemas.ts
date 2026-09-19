@@ -47,6 +47,16 @@ export const registerSchema = z
     path: ['confirmPassword'],
   });
 
+export const verifyRegistrationSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng nhập email.')
+    .email('Email không đúng định dạng.')
+    .max(320, 'Email không được vượt quá 320 ký tự.'),
+  otp: z.string().trim().regex(/^\d{6}$/, 'OTP phải gồm đúng 6 chữ số.'),
+});
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z
@@ -66,4 +76,7 @@ export const changePasswordSchema = z
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 export type RegisterFormValues = z.infer<typeof registerSchema>;
+export type VerifyRegistrationFormValues = z.infer<
+  typeof verifyRegistrationSchema
+>;
 export type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;

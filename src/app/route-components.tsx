@@ -122,6 +122,11 @@ export const RegisterPage = lazy(async () => ({
   default: (await import('@/pages/public/register-page')).RegisterPage,
 }));
 
+export const VerifyRegistrationPage = lazy(async () => ({
+  default: (await import('@/pages/public/verify-registration-page'))
+    .VerifyRegistrationPage,
+}));
+
 export const GuestSigningPage = lazy(async () => ({
   default: (await import('@/pages/public/guest-signing-page')).GuestSigningPage,
 }));

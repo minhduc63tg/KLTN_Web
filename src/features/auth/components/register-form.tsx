@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { LoaderCircle, UserPlus } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 
 import { FormField } from '@/components/common/form-field';
 import { Button } from '@/components/ui/button';
@@ -17,7 +18,7 @@ import { Input } from '@/components/ui/input';
 import { register as registerAccount } from '@/features/auth/api/auth-api';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { PasswordInput } from '@/features/auth/components/password-input';
-import { useAuth } from '@/features/auth/hooks/use-auth';
+import { registrationPendingStorage } from '@/features/auth/lib/registration-pending-storage';
 import {
   registerSchema,
   type RegisterFormValues,
@@ -26,7 +27,6 @@ import { getAuthErrorMessage } from '@/features/auth/utils/auth-error-message';
 
 export function RegisterForm() {
   const navigate = useNavigate();
-  const { startSession } = useAuth();
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -44,14 +44,19 @@ export function RegisterForm() {
 
     try {
       const phone = values.phone.trim();
+      const email = values.email.trim().toLowerCase();
       const response = await registerMutation.mutateAsync({
         fullName: values.fullName.trim(),
-        email: values.email.trim().toLowerCase(),
+        email,
         password: values.password,
         ...(phone ? { phone } : {}),
       });
-      startSession(response);
-      await navigate('/app/dashboard', { replace: true });
+      registrationPendingStorage.write({ email, expiresAt: response.expiresAt });
+      toast.success(response.message);
+      await navigate(
+        `/register/verify?email=${encodeURIComponent(email)}&expiresAt=${encodeURIComponent(response.expiresAt)}`,
+        { replace: true },
+      );
     } catch (error) {
       form.setError('root', {
         message: getAuthErrorMessage(
