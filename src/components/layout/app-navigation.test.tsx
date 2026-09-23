@@ -13,13 +13,12 @@ function renderNavigation(isAdmin: boolean): string {
 }
 
 describe('AppNavigation', () => {
-  it('groups workspace and utility links for every authenticated user', () => {
+  it('shows only workflow links for every authenticated user', () => {
     const markup = renderNavigation(false);
 
     expect(markup).toContain('aria-label="Công việc"');
-    expect(markup).toContain('aria-label="Công cụ"');
     expect(markup).toContain('href="/app/contracts"');
-    expect(markup).toContain('href="/app/hashing"');
+    expect(markup).not.toContain('href="/app/hashing"');
     expect(markup).not.toContain('href="/app/admin/users"');
   });
 

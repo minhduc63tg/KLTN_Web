@@ -100,10 +100,6 @@ export const SigningPage = lazy(async () => ({
   default: (await import('@/pages/app/signing-page')).SigningPage,
 }));
 
-export const HashingPage = lazy(async () => ({
-  default: (await import('@/pages/app/hashing-page')).HashingPage,
-}));
-
 export const AdminUserListPage = lazy(async () => ({
   default: (await import('@/pages/app/admin/admin-user-list-page'))
     .AdminUserListPage,

@@ -2,7 +2,6 @@ import {
   Building2,
   FileSignature,
   FileText,
-  Hash,
   LayoutDashboard,
   UsersRound,
   type LucideIcon,
@@ -45,14 +44,6 @@ const workspaceNavigation = [
   },
 ] as const;
 
-const toolNavigation = [
-  {
-    label: 'Tính hash',
-    href: '/app/hashing',
-    icon: Hash,
-  },
-] as const;
-
 const adminNavigation = [
   {
     label: 'Người dùng',
@@ -74,7 +65,6 @@ export function AppNavigation({
 }: AppNavigationProps) {
   const groups: NavigationGroup[] = [
     { label: 'Công việc', items: workspaceNavigation },
-    { label: 'Công cụ', items: toolNavigation },
   ];
 
   if (isAdmin) {

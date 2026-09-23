@@ -21,7 +21,6 @@ import {
   EditAppendixPage,
   EditPartnerPage,
   GuestSigningPage,
-  HashingPage,
   LoginPage,
   PartnerDetailPage,
   PartnerListPage,
@@ -66,10 +65,6 @@ export const router = createBrowserRouter([
           {
             path: 'signing',
             element: <SigningPage />,
-          },
-          {
-            path: 'hashing',
-            element: <HashingPage />,
           },
           {
             path: 'partners',

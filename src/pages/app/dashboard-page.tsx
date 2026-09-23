@@ -5,7 +5,6 @@ import {
   FilePlus2,
   FileSignature,
   FileText,
-  Hash,
   ShieldCheck,
   UserPlus,
   UsersRound,
@@ -57,12 +56,6 @@ const quickActions = [
     description: 'Lưu thông tin bên liên quan.',
     href: '/app/partners/new',
     icon: UserPlus,
-  },
-  {
-    title: 'Tính hash',
-    description: 'Kiểm tra SHA-256 của tài liệu.',
-    href: '/app/hashing',
-    icon: Hash,
   },
 ] as const;
 

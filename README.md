@@ -8,7 +8,7 @@ Giao diện web quản lý và ký hợp đồng điện tử, xây dựng bằn
 - Quản lý đối tác, hợp đồng, phiên bản hợp đồng và phụ lục.
 - Thiết lập người ký, bắt đầu quy trình ký và theo dõi trạng thái tài liệu.
 - Ký bằng tài khoản hoặc qua lời mời khách có xác minh OTP.
-- Tính SHA-256 cho PDF, PNG và JPEG, giới hạn 20 MiB; endpoint hashing không lưu file.
+- Backend tự tính SHA-256 khi upload và xác minh PDF, PNG hoặc JPEG; người dùng không phải copy/paste hash thủ công.
 - Ghi nhận frozen contract version/Appendix trên blockchain, theo dõi `SUBMITTED` đến trạng thái cuối và xác minh bằng hash lưu hoặc file tải lên.
 - Phát hành/rotate QR cho tài liệu đã anchor và cung cấp trang xác minh công khai không cần đăng nhập.
 - Dashboard dùng dữ liệu thật, bộ lọc lưu trên URL, bảng responsive và mobile cards.
@@ -89,7 +89,6 @@ npm.cmd run build
 | `/app/contracts`      | Đã đăng nhập   | Hợp đồng, phiên bản và phụ lục     |
 | `/app/partners`       | Đã đăng nhập   | Quản lý đối tác                    |
 | `/app/signing`        | Đã đăng nhập   | Danh sách tài liệu được phép ký    |
-| `/app/hashing`        | Đã đăng nhập   | Tính hash SHA-256                  |
 | `/app/profile`        | Đã đăng nhập   | Hồ sơ, mật khẩu và phiên đăng nhập |
 | `/app/admin/users`    | `ADMIN`        | Quản lý người dùng và vai trò      |
 
