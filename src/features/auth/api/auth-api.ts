@@ -1,12 +1,10 @@
-import {
-  apiClient,
-  unauthenticatedApiClient,
-} from '@/lib/api/api-client';
+import { apiClient, unauthenticatedApiClient } from '@/lib/api/api-client';
 
 import type {
   AuthResponse,
   ChangePasswordPayload,
   LoginPayload,
+  ResendRegistrationOtpPayload,
   RegistrationPendingResponse,
   RegisterPayload,
   VerifyRegistrationPayload,
@@ -20,10 +18,11 @@ export async function login(payload: LoginPayload): Promise<AuthResponse> {
 export async function register(
   payload: RegisterPayload,
 ): Promise<RegistrationPendingResponse> {
-  const { data } = await unauthenticatedApiClient.post<RegistrationPendingResponse>(
-    '/auth/register',
-    payload,
-  );
+  const { data } =
+    await unauthenticatedApiClient.post<RegistrationPendingResponse>(
+      '/auth/register',
+      payload,
+    );
   return data;
 }
 
@@ -34,6 +33,17 @@ export async function verifyRegistration(
     '/auth/register/verify',
     payload,
   );
+  return data;
+}
+
+export async function resendRegistrationOtp(
+  payload: ResendRegistrationOtpPayload,
+): Promise<RegistrationPendingResponse> {
+  const { data } =
+    await unauthenticatedApiClient.post<RegistrationPendingResponse>(
+      '/auth/register/otp/resend',
+      payload,
+    );
   return data;
 }
 

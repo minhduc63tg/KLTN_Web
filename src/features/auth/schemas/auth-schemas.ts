@@ -54,7 +54,10 @@ export const verifyRegistrationSchema = z.object({
     .min(1, 'Vui lòng nhập email.')
     .email('Email không đúng định dạng.')
     .max(320, 'Email không được vượt quá 320 ký tự.'),
-  otp: z.string().trim().regex(/^\d{6}$/, 'OTP phải gồm đúng 6 chữ số.'),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'OTP phải gồm đúng 6 chữ số.'),
 });
 
 export const changePasswordSchema = z

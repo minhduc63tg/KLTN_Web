@@ -1,6 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, ClockAlert, LoaderCircle } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
+import {
+  CheckCircle2,
+  ClockAlert,
+  LoaderCircle,
+  RefreshCw,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -16,7 +21,10 @@ import {
   CardHeader,
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { verifyRegistration } from '@/features/auth/api/auth-api';
+import {
+  resendRegistrationOtp,
+  verifyRegistration,
+} from '@/features/auth/api/auth-api';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import {
@@ -34,28 +42,36 @@ import {
   normalizeOtpInput,
 } from '@/features/guest-signing/utils/otp-expiry';
 
+function readDateParameter(
+  searchParams: URLSearchParams,
+  name: string,
+): string | null {
+  const value = searchParams.get(name);
+  return value && Number.isFinite(Date.parse(value)) ? value : null;
+}
+
 function readPendingRegistration(
   searchParams: URLSearchParams,
 ): RegistrationPending | null {
   const email = searchParams.get('email')?.trim().toLowerCase();
-  const expiresAt = searchParams.get('expiresAt');
+  const stored = registrationPendingStorage.read();
 
-  if (
-    email &&
-    expiresAt &&
-    Number.isFinite(Date.parse(expiresAt)) &&
-    Date.parse(expiresAt) > Date.now()
-  ) {
-    return { email, expiresAt };
-  }
+  if (!email) return stored;
+  if (stored?.email === email) return stored;
 
-  return registrationPendingStorage.read();
+  return {
+    email,
+    expiresAt: readDateParameter(searchParams, 'expiresAt'),
+    resendAvailableAt: readDateParameter(searchParams, 'resendAvailableAt'),
+  };
 }
 
 export function VerifyRegistrationForm() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [pending] = useState(() => readPendingRegistration(searchParams));
+  const [pending, setPending] = useState(() =>
+    readPendingRegistration(searchParams),
+  );
   const [now, setNow] = useState(() => Date.now());
   const { startSession } = useAuth();
   const form = useForm<VerifyRegistrationFormValues>({
@@ -65,10 +81,14 @@ export function VerifyRegistrationForm() {
       otp: '',
     },
   });
-  const remainingSeconds = pending
+  const remainingSeconds = pending?.expiresAt
     ? getOtpRemainingSeconds(pending.expiresAt, now)
     : 0;
-  const isExpired = pending === null || remainingSeconds === 0;
+  const resendRemainingSeconds = pending?.resendAvailableAt
+    ? getOtpRemainingSeconds(pending.resendAvailableAt, now)
+    : 0;
+  const isExpired = pending?.expiresAt === null || remainingSeconds === 0;
+  const canResend = pending !== null && resendRemainingSeconds === 0;
 
   useEffect(() => {
     if (!pending) return;
@@ -78,6 +98,8 @@ export function VerifyRegistrationForm() {
   }, [pending]);
 
   const verifyMutation = useMutation({ mutationFn: verifyRegistration });
+  const resendMutation = useMutation({ mutationFn: resendRegistrationOtp });
+  const isPending = verifyMutation.isPending || resendMutation.isPending;
 
   const handleSubmit = form.handleSubmit(async (values) => {
     if (!pending || isExpired) return;
@@ -86,12 +108,14 @@ export function VerifyRegistrationForm() {
 
     try {
       const response = await verifyMutation.mutateAsync({
-        email: values.email.trim().toLowerCase(),
+        email: pending.email,
         otp: values.otp,
       });
       registrationPendingStorage.clear();
       startSession(response);
-      toast.success('Email đã được xác minh. Chào mừng bạn đến với ContractHub.');
+      toast.success(
+        'Email đã được xác minh. Chào mừng bạn đến với ContractHub.',
+      );
       await navigate('/app/dashboard', { replace: true });
     } catch (error) {
       form.setError('root', {
@@ -102,6 +126,34 @@ export function VerifyRegistrationForm() {
       });
     }
   });
+
+  const handleResend = async () => {
+    if (!pending || !canResend) return;
+
+    form.clearErrors('root');
+    try {
+      const response = await resendMutation.mutateAsync({
+        email: pending.email,
+      });
+      const nextPending: RegistrationPending = {
+        email: pending.email,
+        expiresAt: response.expiresAt,
+        resendAvailableAt: response.resendAvailableAt,
+      };
+      registrationPendingStorage.write(nextPending);
+      setPending(nextPending);
+      setNow(Date.now());
+      form.reset({ email: pending.email, otp: '' });
+      toast.success('Mã OTP mới đã được gửi. Vui lòng kiểm tra email.');
+    } catch (error) {
+      form.setError('root', {
+        message: getAuthErrorMessage(
+          error,
+          'Không thể gửi lại OTP. Vui lòng thử lại.',
+        ),
+      });
+    }
+  };
 
   return (
     <Card>
@@ -126,7 +178,7 @@ export function VerifyRegistrationForm() {
         >
           <ClockAlert aria-hidden="true" className="size-4" />
           {isExpired
-            ? 'Mã OTP đã hết hạn. Hãy đăng ký lại để nhận mã mới.'
+            ? 'Mã OTP đã hết hạn hoặc chưa được cấp. Hãy yêu cầu gửi lại mã mới.'
             : `Mã còn hiệu lực ${formatOtpRemainingTime(remainingSeconds)}`}
         </div>
 
@@ -151,7 +203,7 @@ export function VerifyRegistrationForm() {
               autoComplete="one-time-code"
               autoFocus
               className="text-center font-mono text-xl tracking-[0.45em]"
-              disabled={verifyMutation.isPending || isExpired}
+              disabled={isPending || isExpired}
               enterKeyHint="done"
               id="registration-verification-otp"
               inputMode="numeric"
@@ -167,7 +219,7 @@ export function VerifyRegistrationForm() {
           </FormField>
           <Button
             className="w-full"
-            disabled={verifyMutation.isPending || isExpired}
+            disabled={isPending || isExpired}
             type="submit"
           >
             {verifyMutation.isPending ? (
@@ -180,15 +232,24 @@ export function VerifyRegistrationForm() {
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-3">
-        <p className="text-muted-foreground text-center text-sm">
-          Không nhận được mã hoặc mã đã hết hạn?{' '}
-          <Link
-            className="text-primary font-medium hover:underline"
-            to="/register"
-          >
-            Đăng ký lại
-          </Link>
-        </p>
+        <Button
+          className="w-full"
+          disabled={!canResend || isPending}
+          onClick={() => void handleResend()}
+          type="button"
+          variant="outline"
+        >
+          {resendMutation.isPending ? (
+            <LoaderCircle aria-hidden="true" className="animate-spin" />
+          ) : (
+            <RefreshCw aria-hidden="true" />
+          )}
+          {resendMutation.isPending
+            ? 'Đang gửi lại…'
+            : resendRemainingSeconds > 0
+              ? `Gửi lại sau ${formatOtpRemainingTime(resendRemainingSeconds)}`
+              : 'Gửi lại mã OTP'}
+        </Button>
         <Link
           className="text-muted-foreground text-center text-sm hover:underline"
           to="/login"

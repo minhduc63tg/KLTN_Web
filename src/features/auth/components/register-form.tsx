@@ -51,10 +51,14 @@ export function RegisterForm() {
         password: values.password,
         ...(phone ? { phone } : {}),
       });
-      registrationPendingStorage.write({ email, expiresAt: response.expiresAt });
+      registrationPendingStorage.write({
+        email,
+        expiresAt: response.expiresAt,
+        resendAvailableAt: response.resendAvailableAt,
+      });
       toast.success(response.message);
       await navigate(
-        `/register/verify?email=${encodeURIComponent(email)}&expiresAt=${encodeURIComponent(response.expiresAt)}`,
+        `/register/verify?email=${encodeURIComponent(email)}&expiresAt=${encodeURIComponent(response.expiresAt)}&resendAvailableAt=${encodeURIComponent(response.resendAvailableAt)}`,
         { replace: true },
       );
     } catch (error) {

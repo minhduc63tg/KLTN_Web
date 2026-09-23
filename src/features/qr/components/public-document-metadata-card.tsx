@@ -45,11 +45,7 @@ export function PublicDocumentMetadataCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <MetadataGrid>
-          <MetadataItem
-            icon={QrCode}
-            label="Mã xác minh"
-            value={code}
-          />
+          <MetadataItem icon={QrCode} label="Mã xác minh" value={code} />
           <MetadataItem
             icon={Files}
             label="Mã hợp đồng"

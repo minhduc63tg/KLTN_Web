@@ -23,6 +23,8 @@ import {
   type LoginFormValues,
 } from '@/features/auth/schemas/auth-schemas';
 import { getAuthErrorMessage } from '@/features/auth/utils/auth-error-message';
+import { registrationPendingStorage } from '@/features/auth/lib/registration-pending-storage';
+import { ApiError } from '@/lib/api/api-error';
 
 interface RedirectState {
   from?: {
@@ -68,6 +70,19 @@ export function LoginForm() {
       startSession(response);
       await navigate(readSafeRedirect(location.state), { replace: true });
     } catch (error) {
+      if (error instanceof ApiError && error.code === 'EMAIL_NOT_VERIFIED') {
+        const email = values.email.trim().toLowerCase();
+        registrationPendingStorage.write({
+          email,
+          expiresAt: null,
+          resendAvailableAt: null,
+        });
+        await navigate(`/register/verify?email=${encodeURIComponent(email)}`, {
+          replace: true,
+        });
+        return;
+      }
+
       form.setError('root', {
         message: getAuthErrorMessage(
           error,

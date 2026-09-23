@@ -30,11 +30,16 @@ export interface RegisterPayload extends LoginPayload {
 export interface RegistrationPendingResponse {
   message: string;
   expiresAt: string;
+  resendAvailableAt: string;
 }
 
 export interface VerifyRegistrationPayload {
   email: string;
   otp: string;
+}
+
+export interface ResendRegistrationOtpPayload {
+  email: string;
 }
 
 export interface ChangePasswordPayload {
