@@ -96,6 +96,11 @@ export const ContractSignersPage = lazy(async () => ({
     .ContractSignersPage,
 }));
 
+export const ContractAuditPage = lazy(async () => ({
+  default: (await import('@/pages/app/contracts/contract-audit-page'))
+    .ContractAuditPage,
+}));
+
 export const SigningPage = lazy(async () => ({
   default: (await import('@/pages/app/signing-page')).SigningPage,
 }));

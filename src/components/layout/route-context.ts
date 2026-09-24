@@ -45,6 +45,7 @@ export function getRouteBreadcrumbs(pathname: string): BreadcrumbItem[] {
 
     if (subsection === 'edit') return [...items, { label: 'Chỉnh sửa' }];
     if (subsection === 'signers') return [...items, { label: 'Người ký' }];
+    if (subsection === 'audit') return [...items, { label: 'Lịch sử' }];
 
     if (subsection === 'versions') {
       const versionsPath = `${contractPath}/versions`;

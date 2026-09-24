@@ -12,6 +12,7 @@ import {
   ContractVersionDetailPage,
   ContractVersionsPage,
   ContractAppendicesPage,
+  ContractAuditPage,
   CreateAppendixPage,
   CreateContractPage,
   CreateContractVersionPage,
@@ -129,6 +130,10 @@ export const router = createBrowserRouter([
           {
             path: 'contracts/:contractId/signers',
             element: <ContractSignersPage />,
+          },
+          {
+            path: 'contracts/:contractId/audit',
+            element: <ContractAuditPage />,
           },
           {
             element: <AdminRoute />,
