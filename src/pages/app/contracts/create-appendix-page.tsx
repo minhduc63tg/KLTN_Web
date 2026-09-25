@@ -13,6 +13,7 @@ import { AppendixForm } from '@/features/appendices/components/appendix-form';
 import type { AppendixFormValues } from '@/features/appendices/schemas/appendix-schema';
 import { getAppendixErrorMessage } from '@/features/appendices/utils/appendix-error-message';
 import { toCreateAppendixPayload } from '@/features/appendices/utils/appendix-mappers';
+import { getAppendixChangesDisabledReason } from '@/features/appendices/utils/appendix-permissions';
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 
@@ -42,11 +43,14 @@ function CreateAppendix({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  if (contract.status !== 'DRAFT') {
+  const changesDisabledReason = getAppendixChangesDisabledReason(
+    contract.status,
+  );
+  if (changesDisabledReason) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Chỉ hợp đồng còn ở trạng thái bản nháp mới có thể nhận thêm phụ lục."
+          description={changesDisabledReason}
           title="Không thể tạo phụ lục"
         />
         <Button asChild variant="outline">

@@ -23,6 +23,8 @@ const errorMessages: Record<string, string> = {
     'Danh sách người ký chỉ có thể thay đổi khi hợp đồng còn là bản nháp.',
   APPENDIX_NOT_EDITABLE:
     'Danh sách người ký chỉ có thể thay đổi khi phụ lục còn là bản nháp.',
+  CONTRACT_APPENDICES_NOT_EDITABLE:
+    'Không thể thay đổi người ký phụ lục khi hợp đồng đang ký, đã hủy hoặc đã lưu trữ.',
   CONTRACT_NOT_FOUND:
     'Không tìm thấy hợp đồng hoặc bạn không có quyền truy cập.',
   APPENDIX_NOT_FOUND:

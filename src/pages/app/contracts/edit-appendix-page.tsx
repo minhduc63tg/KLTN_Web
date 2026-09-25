@@ -16,6 +16,7 @@ import { AppendixForm } from '@/features/appendices/components/appendix-form';
 import type { AppendixFormValues } from '@/features/appendices/schemas/appendix-schema';
 import { getAppendixErrorMessage } from '@/features/appendices/utils/appendix-error-message';
 import { toUpdateAppendixPayload } from '@/features/appendices/utils/appendix-mappers';
+import { getAppendixChangesDisabledReason } from '@/features/appendices/utils/appendix-permissions';
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { toDateInputValue } from '@/lib/formatters/date';
@@ -68,11 +69,18 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
       <ErrorState message="Phụ lục không thuộc hợp đồng trong đường dẫn." />
     );
   }
-  if (contract.status !== 'DRAFT' || appendix.status !== 'DRAFT') {
+  const changesDisabledReason = getAppendixChangesDisabledReason(
+    contract.status,
+  );
+  if (changesDisabledReason || appendix.status !== 'DRAFT') {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Nội dung chỉ có thể thay đổi khi cả phụ lục và hợp đồng còn là bản nháp."
+          description={
+            appendix.status !== 'DRAFT'
+              ? 'Phụ lục đã bắt đầu ký hoặc đã hoàn tất nên nội dung không thể thay đổi.'
+              : changesDisabledReason
+          }
           title="Không thể chỉnh sửa phụ lục"
         />
         <Button asChild variant="outline">

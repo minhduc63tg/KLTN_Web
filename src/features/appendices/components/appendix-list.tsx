@@ -27,13 +27,13 @@ import { DeleteAppendixDialog } from './delete-appendix-dialog';
 interface AppendixListProps {
   appendices: Appendix[];
   contractId: string;
-  contractIsDraft: boolean;
+  contractAllowsAppendixChanges: boolean;
 }
 
 export function AppendixList({
   appendices,
   contractId,
-  contractIsDraft,
+  contractAllowsAppendixChanges,
 }: AppendixListProps) {
   return (
     <>
@@ -51,7 +51,8 @@ export function AppendixList({
           </TableHeader>
           <TableBody>
             {appendices.map((appendix) => {
-              const canChange = contractIsDraft && appendix.status === 'DRAFT';
+              const canChange =
+                contractAllowsAppendixChanges && appendix.status === 'DRAFT';
               return (
                 <TableRow key={appendix.id}>
                   <TableCell>
@@ -133,7 +134,8 @@ export function AppendixList({
 
       <div className="grid gap-4 lg:hidden">
         {appendices.map((appendix) => {
-          const canChange = contractIsDraft && appendix.status === 'DRAFT';
+          const canChange =
+            contractAllowsAppendixChanges && appendix.status === 'DRAFT';
           return (
             <Card
               className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"

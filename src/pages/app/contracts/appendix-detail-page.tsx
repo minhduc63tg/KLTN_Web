@@ -27,6 +27,10 @@ import { AppendixStatusBadge } from '@/features/appendices/components/appendix-s
 import { DeleteAppendixDialog } from '@/features/appendices/components/delete-appendix-dialog';
 import { getAppendixErrorMessage } from '@/features/appendices/utils/appendix-error-message';
 import {
+  canManageAppendicesForContract,
+  getAppendixChangesDisabledReason,
+} from '@/features/appendices/utils/appendix-permissions';
+import {
   anchorAppendix,
   verifyAppendix,
   verifyAppendixFile,
@@ -85,8 +89,15 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
       <ErrorState message="Phụ lục không thuộc hợp đồng trong đường dẫn." />
     );
   }
-  const canChange = contract.status === 'DRAFT' && appendix.status === 'DRAFT';
-  const canManageSigners = appendix.status === 'DRAFT';
+  const contractAllowsAppendixChanges = canManageAppendicesForContract(
+    contract.status,
+  );
+  const changesDisabledReason = getAppendixChangesDisabledReason(
+    contract.status,
+  );
+  const canChange =
+    contractAllowsAppendixChanges && appendix.status === 'DRAFT';
+  const canManageSigners = canChange;
 
   const handleSigningStarted = async () => {
     await Promise.all([
@@ -146,8 +157,9 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         <AppendixStatusBadge status={appendix.status} />
         {!canChange ? (
           <p className="text-muted-foreground text-sm">
-            Nội dung chỉ có thể chỉnh sửa khi cả phụ lục và hợp đồng còn là bản
-            nháp.
+            {appendix.status !== 'DRAFT'
+              ? 'Phụ lục đã bắt đầu ký hoặc đã hoàn tất nên nội dung không thể thay đổi.'
+              : changesDisabledReason}
           </p>
         ) : null}
       </div>

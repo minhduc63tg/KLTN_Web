@@ -24,6 +24,10 @@ import {
   type AppendixStatus,
 } from '@/features/appendices/types/appendix';
 import { getAppendixErrorMessage } from '@/features/appendices/utils/appendix-error-message';
+import {
+  canManageAppendicesForContract,
+  getAppendixChangesDisabledReason,
+} from '@/features/appendices/utils/appendix-permissions';
 import { getAppendixStatusPresentation } from '@/features/appendices/utils/appendix-status';
 import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
@@ -94,7 +98,10 @@ function ContractAppendices({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  const isDraft = contract.status === 'DRAFT';
+  const canManageAppendices = canManageAppendicesForContract(contract.status);
+  const changesDisabledReason = getAppendixChangesDisabledReason(
+    contract.status,
+  );
   const hasFilters = Boolean(search || status);
   const activeFilters: ActiveFilter[] = [];
   if (search) {
@@ -122,7 +129,7 @@ function ContractAppendices({ contractId }: { contractId: string }) {
       </Button>
       <PageHeader
         actions={
-          isDraft ? (
+          canManageAppendices ? (
             <Button asChild>
               <Link to={`/app/contracts/${contract.id}/appendices/new`}>
                 <Plus aria-hidden="true" />
@@ -136,10 +143,9 @@ function ContractAppendices({ contractId }: { contractId: string }) {
       />
       <div className="flex flex-wrap items-center gap-3">
         <ContractStatusBadge status={contract.status} />
-        {!isDraft ? (
+        {changesDisabledReason ? (
           <p className="text-muted-foreground text-sm">
-            Không thể tạo hoặc thay đổi phụ lục vì hợp đồng không còn là bản
-            nháp.
+            {changesDisabledReason}
           </p>
         ) : null}
       </div>
@@ -198,7 +204,7 @@ function ContractAppendices({ contractId }: { contractId: string }) {
               >
                 Xoá bộ lọc
               </Button>
-            ) : isDraft ? (
+            ) : canManageAppendices ? (
               <Button asChild>
                 <Link to={`/app/contracts/${contract.id}/appendices/new`}>
                   <Plus aria-hidden="true" />
@@ -221,7 +227,7 @@ function ContractAppendices({ contractId }: { contractId: string }) {
           <AppendixList
             appendices={appendicesQuery.data.data}
             contractId={contract.id}
-            contractIsDraft={isDraft}
+            contractAllowsAppendixChanges={canManageAppendices}
           />
           <Pagination
             itemLabel="phụ lục"
