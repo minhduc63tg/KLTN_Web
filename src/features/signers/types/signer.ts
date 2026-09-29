@@ -7,6 +7,8 @@ export const signerStatuses = [
 ] as const;
 
 export type SignerStatus = (typeof signerStatuses)[number];
+export type InvitationDeliveryStatus =
+  'NOT_REQUIRED' | 'NOT_SENT' | 'PENDING' | 'SENT' | 'FAILED';
 
 export interface Signer {
   id: string;
@@ -18,6 +20,12 @@ export interface Signer {
   signerRole: string | null;
   status: SignerStatus;
   signatureImageUrl: string | null;
+  invitationDeliveryStatus: InvitationDeliveryStatus;
+  invitationDeliveryAttempts: number;
+  invitationDeliveryError: string | null;
+  invitationExpiresAt: string | null;
+  documentViewedAt: string | null;
+  viewedDocumentHash: string | null;
   signedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -67,6 +75,7 @@ export interface SigningVersionOption {
 export interface Invitation {
   invitationToken: string;
   invitationExpiresAt: string;
+  invitationDeliveryStatus: InvitationDeliveryStatus;
 }
 
 export interface CreateSignerResponse extends Partial<Invitation> {

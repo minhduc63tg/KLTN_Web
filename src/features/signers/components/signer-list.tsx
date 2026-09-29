@@ -71,7 +71,20 @@ export function SignerList({
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  <SignerStatusBadge status={signer.status} />
+                  <div className="space-y-1">
+                    <SignerStatusBadge status={signer.status} />
+                    {!signer.userId ? (
+                      <p className="text-muted-foreground text-xs">
+                        {signer.invitationDeliveryStatus === 'FAILED'
+                          ? 'Gửi lời mời thất bại'
+                          : signer.invitationDeliveryStatus === 'SENT'
+                            ? 'Đã gửi lời mời'
+                            : signer.invitationDeliveryStatus === 'NOT_SENT'
+                              ? 'Sẽ gửi khi bắt đầu ký'
+                              : 'Đang gửi lời mời'}
+                      </p>
+                    ) : null}
+                  </div>
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {signer.signedAt
@@ -80,7 +93,9 @@ export function SignerList({
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap justify-end gap-2">
-                    {!signer.userId && signer.status !== 'SIGNED' ? (
+                    {!signer.userId &&
+                    signer.status !== 'SIGNED' &&
+                    signer.invitationDeliveryStatus !== 'NOT_SENT' ? (
                       <RenewInvitationDialog
                         isPending={pendingSignerId === signer.id}
                         onRenew={() => onRenewInvitation(signer)}
@@ -136,12 +151,25 @@ export function SignerList({
                 </span>
                 <SignerStatusBadge status={signer.status} />
               </div>
+              {!signer.userId ? (
+                <p className="text-muted-foreground text-xs">
+                  {signer.invitationDeliveryStatus === 'FAILED'
+                    ? 'Gửi lời mời thất bại — hãy thử gửi lại.'
+                    : signer.invitationDeliveryStatus === 'SENT'
+                      ? 'Lời mời đã được gửi qua email.'
+                      : signer.invitationDeliveryStatus === 'NOT_SENT'
+                        ? 'Lời mời sẽ được gửi khi bắt đầu ký.'
+                        : 'Lời mời đang được xử lý.'}
+                </p>
+              ) : null}
               {signer.signedAt ? (
                 <p className="text-muted-foreground text-xs">
                   Đã ký lúc {formatDateTime(signer.signedAt)}
                 </p>
               ) : null}
-              {!signer.userId && signer.status !== 'SIGNED' ? (
+              {!signer.userId &&
+              signer.status !== 'SIGNED' &&
+              signer.invitationDeliveryStatus !== 'NOT_SENT' ? (
                 <div className="border-border/70 flex flex-wrap justify-end gap-2 border-t pt-4">
                   <RenewInvitationDialog
                     isPending={pendingSignerId === signer.id}

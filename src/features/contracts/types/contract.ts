@@ -12,6 +12,8 @@ export const contractStatuses = [
 ] as const;
 
 export type ContractStatus = (typeof contractStatuses)[number];
+export type FinalizationStatus =
+  'NOT_STARTED' | 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';
 
 export interface ContractPartner {
   id: string;
@@ -30,6 +32,9 @@ export interface Contract {
   effectiveDate: string | null;
   expiryDate: string | null;
   extractedData: unknown | null;
+  finalizationStatus: FinalizationStatus;
+  finalizationAttempts: number;
+  finalizationError: string | null;
   partner: ContractPartner | null;
   versionCount: number;
   appendixCount: number;

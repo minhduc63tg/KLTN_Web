@@ -99,10 +99,13 @@ export function SignerManagement({
         invitation: {
           invitationToken: result.invitationToken,
           invitationExpiresAt: result.invitationExpiresAt,
+          invitationDeliveryStatus: result.signer.invitationDeliveryStatus,
         },
       });
-    } else {
+    } else if (result.signer.userId) {
       toast.info('Email đã liên kết với một tài khoản đăng ký.');
+    } else {
+      toast.info('Lời mời sẽ được phát hành khi bạn bắt đầu quy trình ký.');
     }
   };
 
@@ -112,7 +115,13 @@ export function SignerManagement({
       const invitation = await renewMutation.mutateAsync(signer.id);
       await refreshSigners();
       setVisibleInvitation({ signerName: signer.fullName, invitation });
-      toast.success('Đã tạo liên kết mời mới.');
+      if (invitation.invitationDeliveryStatus === 'SENT') {
+        toast.success('Đã tạo và gửi liên kết mời mới.');
+      } else {
+        toast.warning(
+          'Đã tạo liên kết mới nhưng email gửi thất bại. Bạn có thể sao chép liên kết để gửi thủ công.',
+        );
+      }
     } catch (error) {
       toast.error(
         getSignerErrorMessage(error, 'Không thể tạo lại lời mời người ký.'),

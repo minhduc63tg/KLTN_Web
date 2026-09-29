@@ -18,6 +18,7 @@ import {
   type AuthContextValue,
   type AuthStatus,
 } from './auth-context';
+import { clearSessionQueryCache } from './session-query-cache';
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
@@ -35,11 +36,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const endSession = useCallback(() => {
     tokenStorage.clear();
     setExpectsSession(false);
-    queryClient.removeQueries({ queryKey: authKeys.all });
+    clearSessionQueryCache(queryClient);
   }, [queryClient]);
 
   const startSession = useCallback(
     (response: AuthResponse) => {
+      clearSessionQueryCache(queryClient);
       tokenStorage.write({
         accessToken: response.accessToken,
         refreshToken: response.refreshToken,

@@ -35,7 +35,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { contractKeys } from '@/features/contracts/api/contract-keys';
+import {
+  contractKeys,
+  contractVersionKeys,
+} from '@/features/contracts/api/contract-keys';
 import type { Contract } from '@/features/contracts/types/contract';
 import type { ContractVersion } from '@/features/contracts/types/contract-version';
 import { formatDateTime } from '@/lib/formatters/date';
@@ -274,7 +277,7 @@ export function ContractExtractionPanel({
 }: ContractExtractionPanelProps) {
   const queryClient = useQueryClient();
   const stored = readStoredContractExtraction(
-    contract.extractedData,
+    version.extractedData,
     contract.id,
     version.id,
     version.fileHash,
@@ -285,6 +288,9 @@ export function ContractExtractionPanel({
     onSuccess: async (response) => {
       await queryClient.invalidateQueries({
         queryKey: contractKeys.detail(contract.id),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: contractVersionKeys.detail(contract.id, version.id),
       });
       toast.success(
         response.cached

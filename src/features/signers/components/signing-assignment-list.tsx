@@ -1,4 +1,6 @@
-import { ExternalLink, FileCheck2, FileText } from 'lucide-react';
+import { useState } from 'react';
+import { ExternalLink, FileCheck2, FileText, LoaderCircle } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
@@ -18,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/formatters/date';
+import { loadRegisteredSigningDocument } from '../api/signer-api';
 
 import type { SignDocumentFormValues } from '../schemas/sign-document-schema';
 import type { Signer, SigningAssignment } from '../types/signer';
@@ -45,6 +48,44 @@ function SignatureAction({ signer }: { signer: Signer }) {
         Xem chữ ký
         <ExternalLink aria-hidden="true" />
       </a>
+    </Button>
+  );
+}
+
+function SignedDocumentAction({ signer }: { signer: Signer }) {
+  const [loading, setLoading] = useState(false);
+
+  const openDocument = async () => {
+    setLoading(true);
+    try {
+      const blob = await loadRegisteredSigningDocument(signer.id);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      toast.error('Không thể mở tài liệu đã ký.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Button
+      disabled={loading}
+      onClick={() => void openDocument()}
+      size="sm"
+      variant="outline"
+    >
+      {loading ? (
+        <LoaderCircle aria-hidden="true" className="animate-spin" />
+      ) : (
+        <FileText />
+      )}
+      Xem tài liệu
     </Button>
   );
 }
@@ -106,7 +147,12 @@ export function SigningAssignmentList({
                           signer={signer}
                         />
                       ) : (
-                        <SignatureAction signer={signer} />
+                        <>
+                          {signer.status === 'SIGNED' ? (
+                            <SignedDocumentAction signer={signer} />
+                          ) : null}
+                          <SignatureAction signer={signer} />
+                        </>
                       )}
                     </div>
                   </TableCell>
@@ -174,7 +220,9 @@ export function SigningAssignmentList({
                     </div>
                   ) : null}
                 </div>
-                {canSignAsRegistered(signer) || signer.signatureImageUrl ? (
+                {canSignAsRegistered(signer) ||
+                signer.status === 'SIGNED' ||
+                signer.signatureImageUrl ? (
                   <div className="border-border/70 flex justify-end border-t pt-4">
                     {canSignAsRegistered(signer) ? (
                       <RegisteredSignDialog
@@ -182,7 +230,12 @@ export function SigningAssignmentList({
                         signer={signer}
                       />
                     ) : (
-                      <SignatureAction signer={signer} />
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {signer.status === 'SIGNED' ? (
+                          <SignedDocumentAction signer={signer} />
+                        ) : null}
+                        <SignatureAction signer={signer} />
+                      </div>
                     )}
                   </div>
                 ) : null}

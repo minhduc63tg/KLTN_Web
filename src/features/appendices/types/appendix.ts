@@ -1,4 +1,5 @@
 import type { PaginatedResponse } from '@/types/pagination';
+import type { FinalizationStatus } from '@/features/contracts/types/contract';
 
 export const appendixStatuses = [
   'DRAFT',
@@ -21,6 +22,9 @@ export interface Appendix {
   fileUrl: string;
   fileHash: string;
   effectiveDate: string | null;
+  finalizationStatus: FinalizationStatus;
+  finalizationAttempts: number;
+  finalizationError: string | null;
   createdBy: string;
   createdAt: string;
   updatedAt: string;

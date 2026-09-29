@@ -1,0 +1,221 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Download,
+  FileCheck2,
+  LoaderCircle,
+  RefreshCw,
+  ShieldCheck,
+} from 'lucide-react';
+import { toast } from 'sonner';
+
+import { CopyableValue } from '@/components/common/copyable-value';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import type { FinalizationStatus } from '@/features/contracts/types/contract';
+import { appendixKeys } from '@/features/appendices/api/appendix-keys';
+import { contractKeys } from '@/features/contracts/api/contract-keys';
+import { ApiError } from '@/lib/api/api-error';
+import { formatDateTime } from '@/lib/formatters/date';
+
+import {
+  generateFinalArtifact,
+  getFinalArtifact,
+  verifyFinalArtifact,
+  type FinalArtifactTarget,
+} from '../api/final-artifact-api';
+import { finalArtifactKeys } from '../api/final-artifact-keys';
+
+interface FinalArtifactCardProps {
+  documentId: string;
+  documentLabel: string;
+  finalizationAttempts: number;
+  finalizationError: string | null;
+  finalizationStatus: FinalizationStatus;
+  targetType: FinalArtifactTarget;
+}
+
+export function FinalArtifactCard(props: FinalArtifactCardProps) {
+  const queryClient = useQueryClient();
+  const queryKey = finalArtifactKeys.detail(props.targetType, props.documentId);
+  const artifactQuery = useQuery({
+    queryKey,
+    queryFn: () => getFinalArtifact(props.targetType, props.documentId),
+    enabled: props.finalizationStatus !== 'NOT_STARTED',
+    refetchInterval: (query) => (query.state.data ? false : 5_000),
+    retry: false,
+  });
+  const artifact =
+    artifactQuery.error instanceof ApiError &&
+    artifactQuery.error.status === 404
+      ? undefined
+      : artifactQuery.data;
+  const generation = useMutation({
+    mutationFn: () => generateFinalArtifact(props.targetType, props.documentId),
+    onSuccess: (data) => {
+      queryClient.setQueryData(queryKey, data);
+      toast.success('PDF ký cuối đã sẵn sàng.');
+    },
+    onError: () => toast.error('Không thể tạo PDF ký cuối. Vui lòng thử lại.'),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({
+        queryKey:
+          props.targetType === 'contract'
+            ? contractKeys.detail(props.documentId)
+            : appendixKeys.detail(props.documentId),
+      });
+    },
+  });
+  const verification = useMutation({
+    mutationFn: (artifactId: string) => verifyFinalArtifact(artifactId),
+    onError: () =>
+      toast.error(
+        'Chưa thể xác thực PDF cuối trên blockchain. Hãy kiểm tra trạng thái anchor.',
+      ),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-start gap-3">
+          <span className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-xl">
+            <FileCheck2 aria-hidden="true" className="size-5" />
+          </span>
+          <div>
+            <CardTitle>PDF ký cuối</CardTitle>
+            <CardDescription>
+              Bản PDF chuẩn cùng bằng chứng ký của {props.documentLabel}.
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {artifact ? (
+          <>
+            <Alert>
+              <AlertTitle>Đã hoàn tất</AlertTitle>
+              <AlertDescription>
+                Tạo lúc {formatDateTime(artifact.generatedAt)} ·{' '}
+                {artifact.evidence.length} người ký.
+              </AlertDescription>
+            </Alert>
+            <CopyableValue
+              label="SHA-256 tài liệu nguồn"
+              value={artifact.sourceFileHash}
+            />
+            <CopyableValue label="SHA-256 PDF cuối" value={artifact.fileHash} />
+            <CopyableValue
+              label="SHA-256 bằng chứng"
+              value={artifact.evidenceHash}
+            />
+            <div className="space-y-2">
+              <p className="text-sm font-medium">Bằng chứng người ký</p>
+              <div className="divide-border overflow-hidden rounded-xl border">
+                {artifact.evidence.map((evidence) => (
+                  <div
+                    className="space-y-1 px-3 py-2.5 text-sm"
+                    key={evidence.id}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-medium">{evidence.fullName}</span>
+                      <span className="text-muted-foreground">
+                        {formatDateTime(evidence.signedAt)}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground">
+                      {evidence.email}
+                      {evidence.signerRole ? ` · ${evidence.signerRole}` : ''}
+                      {' · '}
+                      {evidence.authorizationMethod === 'GUEST_OTP'
+                        ? 'Khách xác thực OTP'
+                        : 'Tài khoản đăng nhập'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <Button asChild>
+              <a href={artifact.fileUrl} rel="noreferrer" target="_blank">
+                <Download aria-hidden="true" />
+                Xem hoặc tải PDF cuối
+              </a>
+            </Button>
+            <Button
+              disabled={verification.isPending}
+              onClick={() => verification.mutate(artifact.id)}
+              variant="outline"
+            >
+              {verification.isPending ? (
+                <LoaderCircle aria-hidden="true" className="animate-spin" />
+              ) : (
+                <ShieldCheck aria-hidden="true" />
+              )}
+              Xác thực blockchain
+            </Button>
+            {verification.data ? (
+              <Alert
+                className={
+                  verification.data.verified
+                    ? undefined
+                    : 'border-destructive/30 bg-destructive/10'
+                }
+              >
+                <AlertTitle>
+                  {verification.data.verified
+                    ? 'PDF cuối khớp blockchain'
+                    : 'PDF cuối chưa đạt xác thực'}
+                </AlertTitle>
+                <AlertDescription className="break-all">
+                  Giao dịch: {verification.data.txHash}
+                </AlertDescription>
+              </Alert>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Alert
+              className={
+                props.finalizationStatus === 'FAILED'
+                  ? 'border-destructive/30 bg-destructive/10'
+                  : undefined
+              }
+            >
+              <AlertTitle>
+                {props.finalizationStatus === 'FAILED'
+                  ? 'Tạo PDF cuối thất bại'
+                  : 'PDF cuối đang được tạo'}
+              </AlertTitle>
+              <AlertDescription>
+                {props.finalizationError ??
+                  'Hệ thống sẽ tạo PDF sau khi tất cả người ký hoàn tất.'}
+                {props.finalizationAttempts > 0
+                  ? ` Đã thử ${props.finalizationAttempts} lần.`
+                  : ''}
+              </AlertDescription>
+            </Alert>
+            {props.finalizationStatus === 'FAILED' ? (
+              <Button
+                disabled={generation.isPending}
+                onClick={() => generation.mutate()}
+                variant="outline"
+              >
+                {generation.isPending ? (
+                  <LoaderCircle aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <RefreshCw aria-hidden="true" />
+                )}
+                Tạo lại PDF cuối
+              </Button>
+            ) : null}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

@@ -30,6 +30,7 @@ import { ContractNextStepCard } from '@/features/contracts/components/contract-n
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
 import { DeleteContractDialog } from '@/features/contracts/components/delete-contract-dialog';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
+import { FinalArtifactCard } from '@/features/final-artifacts/components/final-artifact-card';
 import { formatDate, formatDateOnly } from '@/lib/formatters/date';
 
 function ContractDetail({ contractId }: { contractId: string }) {
@@ -198,21 +199,15 @@ function ContractDetail({ contractId }: { contractId: string }) {
         </div>
       </div>
 
-      {contract.extractedData !== null ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Dữ liệu trích xuất</CardTitle>
-            <CardDescription>
-              Nội dung cấu trúc đã được lưu cùng hợp đồng, hiển thị nguyên trạng
-              để đối chiếu.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <pre className="bg-muted max-h-96 overflow-auto rounded-lg p-4 text-xs">
-              {JSON.stringify(contract.extractedData, null, 2)}
-            </pre>
-          </CardContent>
-        </Card>
+      {contract.finalizationStatus !== 'NOT_STARTED' ? (
+        <FinalArtifactCard
+          documentId={contract.id}
+          documentLabel={`hợp đồng ${contract.code}`}
+          finalizationAttempts={contract.finalizationAttempts}
+          finalizationError={contract.finalizationError}
+          finalizationStatus={contract.finalizationStatus}
+          targetType="contract"
+        />
       ) : null}
     </div>
   );

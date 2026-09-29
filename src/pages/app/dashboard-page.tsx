@@ -149,7 +149,7 @@ export function DashboardPage() {
             icon={FileText}
             isError={contractsQuery.isError}
             isPending={contractsQuery.isPending}
-            label="Tổng hợp đồng"
+            label="Hợp đồng do bạn tạo"
             linkLabel="Mở danh sách"
             onRetry={() => void contractsQuery.refetch()}
             value={contractsQuery.data?.total}
