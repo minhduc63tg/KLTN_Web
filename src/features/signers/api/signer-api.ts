@@ -6,6 +6,7 @@ import type {
   Invitation,
   SignDocumentPayload,
   Signer,
+  SigningAssignment,
   SignerDocumentType,
   StartContractSigningPayload,
 } from '../types/signer';
@@ -63,8 +64,17 @@ export async function startAppendixSigning(appendixId: string): Promise<void> {
   await apiClient.post(`/appendices/${appendixId}/signing/start`);
 }
 
-export async function listMySigningAssignments(): Promise<Signer[]> {
-  const { data } = await apiClient.get<Signer[]>('/signers/me');
+export async function listMySigningAssignments(): Promise<SigningAssignment[]> {
+  const { data } = await apiClient.get<SigningAssignment[]>('/signers/me');
+  return data;
+}
+
+export async function loadRegisteredSigningDocument(
+  signerId: string,
+): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(`/signers/${signerId}/document`, {
+    responseType: 'blob',
+  });
   return data;
 }
 

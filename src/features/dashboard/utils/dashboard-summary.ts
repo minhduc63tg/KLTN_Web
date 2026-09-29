@@ -1,4 +1,4 @@
-import type { Signer } from '@/features/signers/types/signer';
+import type { SigningAssignment } from '@/features/signers/types/signer';
 import { canSignAsRegistered } from '@/features/signers/utils/signing-assignment';
 
 export interface DashboardSigningSummary {
@@ -8,7 +8,7 @@ export interface DashboardSigningSummary {
 }
 
 export function getDashboardSigningSummary(
-  assignments: Signer[],
+  assignments: SigningAssignment[],
 ): DashboardSigningSummary {
   return {
     total: assignments.length,

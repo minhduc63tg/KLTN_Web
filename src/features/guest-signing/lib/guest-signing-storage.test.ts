@@ -9,6 +9,18 @@ const authorization: GuestSigningAuthorization = {
   signerId: 'signer-id',
   contractId: 'contract-id',
   appendixId: null,
+  document: {
+    type: 'CONTRACT',
+    id: 'contract-id',
+    contractId: 'contract-id',
+    contractCode: 'HD-001',
+    contractTitle: 'Service contract',
+    code: 'HD-001',
+    title: 'Service contract',
+    versionId: 'version-id',
+    versionNumber: 1,
+    fileHash: `0x${'a'.repeat(64)}`,
+  },
 };
 
 function useSessionStorage(initialValue?: string) {

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '@/lib/api/api-client';
 
 import {
+  loadRegisteredSigningDocument,
   signAsRegistered,
   startAppendixSigning,
   startContractSigning,
@@ -10,6 +11,7 @@ import {
 
 vi.mock('@/lib/api/api-client', () => ({
   apiClient: {
+    get: vi.fn(),
     post: vi.fn(),
   },
 }));
@@ -18,6 +20,7 @@ describe('start signing API', () => {
   beforeEach(() => {
     vi.mocked(apiClient.post).mockReset();
     vi.mocked(apiClient.post).mockResolvedValue({ data: undefined });
+    vi.mocked(apiClient.get).mockReset();
   });
 
   it('sends the explicitly selected version when starting contract signing', async () => {
@@ -52,5 +55,17 @@ describe('start signing API', () => {
     expect(formData.get('signature')).toBe(signature);
     expect(formData.get('consent')).toBe('true');
     expect(formData.has('signatureImageUrl')).toBe(false);
+  });
+
+  it('loads the assigned document as authenticated binary data', async () => {
+    const file = new Blob(['document'], { type: 'application/pdf' });
+    vi.mocked(apiClient.get).mockResolvedValue({ data: file });
+
+    await expect(loadRegisteredSigningDocument('signer-id')).resolves.toBe(
+      file,
+    );
+    expect(apiClient.get).toHaveBeenCalledWith('/signers/signer-id/document', {
+      responseType: 'blob',
+    });
   });
 });

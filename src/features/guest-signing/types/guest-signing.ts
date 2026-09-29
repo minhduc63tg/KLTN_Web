@@ -1,4 +1,5 @@
 import type { Signer } from '@/features/signers/types/signer';
+import type { SigningDocument } from '@/features/signers/types/signer';
 
 export interface RequestGuestOtpPayload {
   invitationToken: string;
@@ -19,6 +20,7 @@ export interface GuestSigningAuthorization {
   signerId: string;
   contractId: string;
   appendixId: string | null;
+  document: SigningDocument;
 }
 
 export interface GuestSignDocumentPayload {

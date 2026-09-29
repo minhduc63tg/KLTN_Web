@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileSignature, LoaderCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
+import { loadRegisteredSigningDocument } from '@/features/signers/api/signer-api';
 import { formatFileSize } from '@/lib/formatters/file-size';
 import { signatureImageAccept } from '@/lib/validation/signature-image';
 
@@ -24,12 +25,13 @@ import {
   signDocumentSchema,
   type SignDocumentFormValues,
 } from '../schemas/sign-document-schema';
-import type { Signer } from '../types/signer';
+import type { ActionableSigningAssignment } from '../utils/signing-assignment';
 import { getSignerErrorMessage } from '../utils/signer-error-message';
 import { getSignerDocumentReference } from '../utils/signing-assignment';
+import { SigningDocumentViewer } from './signing-document-viewer';
 
 interface RegisteredSignDialogProps {
-  signer: Signer;
+  signer: ActionableSigningAssignment;
   onSign: (values: SignDocumentFormValues) => Promise<void>;
 }
 
@@ -38,6 +40,7 @@ export function RegisteredSignDialog({
   onSign,
 }: RegisteredSignDialogProps) {
   const [open, setOpen] = useState(false);
+  const [documentReady, setDocumentReady] = useState(false);
   const document = getSignerDocumentReference(signer);
   const form = useForm<SignDocumentFormValues>({
     resolver: zodResolver(signDocumentSchema),
@@ -47,6 +50,10 @@ export function RegisteredSignDialog({
     control: form.control,
     name: 'signature',
   });
+  const loadDocument = useCallback(
+    () => loadRegisteredSigningDocument(signer.id),
+    [signer.id],
+  );
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (form.formState.isSubmitting && !nextOpen) return;
@@ -55,6 +62,7 @@ export function RegisteredSignDialog({
   };
 
   const handleSubmit = form.handleSubmit(async (values) => {
+    if (!documentReady) return;
     form.clearErrors('root');
     try {
       await onSign(values);
@@ -78,7 +86,7 @@ export function RegisteredSignDialog({
           Ký tài liệu
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className={'sm:max-w-4xl'}>
         <AlertDialogHeader>
           <AlertDialogTitle>
             Xác nhận ký {document.label.toLowerCase()}
@@ -90,6 +98,11 @@ export function RegisteredSignDialog({
         </AlertDialogHeader>
 
         <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+          <SigningDocumentViewer
+            document={signer.document}
+            loadFile={loadDocument}
+            onReadyChange={setDocumentReady}
+          />
           <FormApiError message={form.formState.errors.root?.message} />
           <dl className="bg-surface-subtle/70 border-border/60 grid gap-3 rounded-xl border p-4 text-sm">
             <div className="grid gap-1 sm:grid-cols-[7rem_1fr]">
@@ -122,7 +135,7 @@ export function RegisteredSignDialog({
                 <Input
                   accept={signatureImageAccept}
                   aria-invalid={Boolean(form.formState.errors.signature)}
-                  disabled={form.formState.isSubmitting}
+                  disabled={!documentReady || form.formState.isSubmitting}
                   id={`signature-file-${signer.id}`}
                   name={field.name}
                   onBlur={field.onBlur}
@@ -150,6 +163,7 @@ export function RegisteredSignDialog({
                 className="mt-1 size-4"
                 id={`signature-consent-${signer.id}`}
                 type="checkbox"
+                disabled={!documentReady || form.formState.isSubmitting}
                 {...form.register('consent')}
               />
               <span>
@@ -172,14 +186,16 @@ export function RegisteredSignDialog({
             >
               Huỷ
             </AlertDialogCancel>
-            <Button disabled={form.formState.isSubmitting} type="submit">
-              {form.formState.isSubmitting ? (
-                <LoaderCircle aria-hidden="true" className="animate-spin" />
-              ) : (
-                <FileSignature aria-hidden="true" />
-              )}
-              {form.formState.isSubmitting ? 'Đang ký…' : 'Xác nhận ký'}
-            </Button>
+            {documentReady ? (
+              <Button disabled={form.formState.isSubmitting} type="submit">
+                {form.formState.isSubmitting ? (
+                  <LoaderCircle aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <FileSignature aria-hidden="true" />
+                )}
+                {form.formState.isSubmitting ? 'Đang ký…' : 'Xác nhận ký'}
+              </Button>
+            ) : null}
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>

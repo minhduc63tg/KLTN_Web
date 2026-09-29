@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileSignature, LoaderCircle, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
@@ -31,10 +31,12 @@ import {
   signDocumentSchema,
   type SignDocumentFormValues,
 } from '@/features/signers/schemas/sign-document-schema';
+import { SigningDocumentViewer } from '@/features/signers/components/signing-document-viewer';
 import { formatDateTime } from '@/lib/formatters/date';
 import { formatFileSize } from '@/lib/formatters/file-size';
 import { signatureImageAccept } from '@/lib/validation/signature-image';
 
+import { loadGuestSigningDocument } from '../api/guest-signing-api';
 import type { GuestSigningAuthorization } from '../types/guest-signing';
 import { getGuestSigningErrorMessage } from '../utils/guest-signing-error-message';
 
@@ -50,6 +52,7 @@ export function GuestSignatureForm({
   onUseAnotherInvitation,
 }: GuestSignatureFormProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [documentReady, setDocumentReady] = useState(false);
   const form = useForm<SignDocumentFormValues>({
     resolver: zodResolver(signDocumentSchema),
     defaultValues: { signature: undefined, consent: false },
@@ -60,8 +63,18 @@ export function GuestSignatureForm({
   });
   const isAppendix = authorization.appendixId !== null;
   const documentId = authorization.appendixId ?? authorization.contractId;
+  const loadDocument = useCallback(
+    () =>
+      loadGuestSigningDocument(
+        authorization.signerId,
+        authorization.guestSigningToken,
+      ),
+    [authorization.guestSigningToken, authorization.signerId],
+  );
 
-  const handleSubmit = form.handleSubmit(() => setConfirmOpen(true));
+  const handleSubmit = form.handleSubmit(() => {
+    if (documentReady) setConfirmOpen(true);
+  });
 
   const handleConfirm = form.handleSubmit(async (values) => {
     form.clearErrors('root');
@@ -112,9 +125,15 @@ export function GuestSignatureForm({
           ) : null}
         </div>
 
+        <SigningDocumentViewer
+          document={authorization.document}
+          loadFile={loadDocument}
+          onReadyChange={setDocumentReady}
+        />
+
         <Alert>
           <AlertTitle>Chỉ xác nhận khi bạn nhận đúng tài liệu</AlertTitle>
-          <AlertDescription>
+          <AlertDescription className={'sr-only'}>
             Phiên này chỉ có quyền ký tài liệu mang mã định danh nêu trên. Vì
             chưa có tên và nội dung tài liệu trong màn hình này, hãy đối chiếu
             file trực tiếp với người gửi trước khi tiếp tục.
@@ -136,7 +155,7 @@ export function GuestSignatureForm({
                 <Input
                   accept={signatureImageAccept}
                   aria-invalid={Boolean(form.formState.errors.signature)}
-                  disabled={form.formState.isSubmitting}
+                  disabled={!documentReady || form.formState.isSubmitting}
                   id="guest-signature-file"
                   name={field.name}
                   onBlur={field.onBlur}
@@ -164,6 +183,7 @@ export function GuestSignatureForm({
                 className="mt-1 size-4"
                 id="guest-signature-consent"
                 type="checkbox"
+                disabled={!documentReady || form.formState.isSubmitting}
                 {...form.register('consent')}
               />
               <span>
@@ -179,7 +199,7 @@ export function GuestSignatureForm({
 
           <Button
             className="w-full"
-            disabled={form.formState.isSubmitting}
+            disabled={!documentReady || form.formState.isSubmitting}
             type="submit"
           >
             {form.formState.isSubmitting ? (

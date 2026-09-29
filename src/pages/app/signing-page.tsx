@@ -17,7 +17,7 @@ import {
 import { signerKeys } from '@/features/signers/api/signer-keys';
 import { SigningAssignmentList } from '@/features/signers/components/signing-assignment-list';
 import type { SignDocumentFormValues } from '@/features/signers/schemas/sign-document-schema';
-import type { Signer } from '@/features/signers/types/signer';
+import type { SigningAssignment } from '@/features/signers/types/signer';
 import { getSignerErrorMessage } from '@/features/signers/utils/signer-error-message';
 import {
   canSignAsRegistered,
@@ -26,7 +26,7 @@ import {
 } from '@/features/signers/utils/signing-assignment';
 
 interface SignRequest {
-  signer: Signer;
+  signer: SigningAssignment;
   values: SignDocumentFormValues;
 }
 
@@ -87,14 +87,21 @@ export function SigningPage() {
     (assignment) => assignment.status === 'SIGNED',
   ).length;
 
-  const handleSign = async (signer: Signer, values: SignDocumentFormValues) => {
+  const handleSign = async (
+    signer: SigningAssignment,
+    values: SignDocumentFormValues,
+  ) => {
     const updatedSigner = await signMutation.mutateAsync({ signer, values });
     const document = getSignerDocumentReference(updatedSigner);
 
-    queryClient.setQueryData<Signer[]>(signerKeys.mine(), (current) =>
-      current?.map((item) =>
-        item.id === updatedSigner.id ? updatedSigner : item,
-      ),
+    queryClient.setQueryData<SigningAssignment[]>(
+      signerKeys.mine(),
+      (current) =>
+        current?.map((item) =>
+          item.id === updatedSigner.id
+            ? { ...item, ...updatedSigner, canSign: false }
+            : item,
+        ),
     );
 
     const refreshes = [

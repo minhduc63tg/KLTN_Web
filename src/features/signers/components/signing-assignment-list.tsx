@@ -20,7 +20,7 @@ import {
 import { formatDateTime } from '@/lib/formatters/date';
 
 import type { SignDocumentFormValues } from '../schemas/sign-document-schema';
-import type { Signer } from '../types/signer';
+import type { Signer, SigningAssignment } from '../types/signer';
 import {
   canSignAsRegistered,
   getSignerDocumentReference,
@@ -29,8 +29,11 @@ import { RegisteredSignDialog } from './registered-sign-dialog';
 import { SignerStatusBadge } from './signer-status-badge';
 
 interface SigningAssignmentListProps {
-  assignments: Signer[];
-  onSign: (signer: Signer, values: SignDocumentFormValues) => Promise<void>;
+  assignments: SigningAssignment[];
+  onSign: (
+    signer: SigningAssignment,
+    values: SignDocumentFormValues,
+  ) => Promise<void>;
 }
 
 function SignatureAction({ signer }: { signer: Signer }) {

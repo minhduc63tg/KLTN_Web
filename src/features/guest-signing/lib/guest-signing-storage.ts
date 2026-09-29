@@ -2,6 +2,21 @@ import type { GuestSigningAuthorization } from '../types/guest-signing';
 
 const guestSigningStorageKey = 'contracthub.guest-signing.authorization';
 
+function isSigningDocument(value: unknown): boolean {
+  if (!value || typeof value !== 'object') return false;
+  const document = value as Record<string, unknown>;
+  return (
+    (document.type === 'CONTRACT' || document.type === 'APPENDIX') &&
+    typeof document.id === 'string' &&
+    typeof document.contractId === 'string' &&
+    typeof document.contractCode === 'string' &&
+    typeof document.contractTitle === 'string' &&
+    typeof document.code === 'string' &&
+    typeof document.title === 'string' &&
+    typeof document.fileHash === 'string'
+  );
+}
+
 function isGuestSigningAuthorization(
   value: unknown,
 ): value is GuestSigningAuthorization {
@@ -18,7 +33,8 @@ function isGuestSigningAuthorization(
     candidate.contractId.length > 0 &&
     ((typeof candidate.appendixId === 'string' &&
       candidate.appendixId.length > 0) ||
-      candidate.appendixId === null)
+      candidate.appendixId === null) &&
+    isSigningDocument(candidate.document)
   );
 }
 

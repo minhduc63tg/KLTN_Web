@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { unauthenticatedApiClient } from '@/lib/api/api-client';
 
-import { signAsGuest } from './guest-signing-api';
+import { loadGuestSigningDocument, signAsGuest } from './guest-signing-api';
 
 vi.mock('@/lib/api/api-client', () => ({
-  unauthenticatedApiClient: { post: vi.fn() },
+  unauthenticatedApiClient: { get: vi.fn(), post: vi.fn() },
 }));
 
 describe('guest signing API', () => {
@@ -13,6 +13,7 @@ describe('guest signing API', () => {
     vi.mocked(unauthenticatedApiClient.post)
       .mockReset()
       .mockResolvedValue({ data: {} });
+    vi.mocked(unauthenticatedApiClient.get).mockReset();
   });
 
   it('uploads signature bytes, scoped token and explicit consent as multipart', async () => {
@@ -35,5 +36,21 @@ describe('guest signing API', () => {
     expect(formData.get('signature')).toBe(signature);
     expect(formData.get('guestSigningToken')).toBe('guest-token');
     expect(formData.get('consent')).toBe('true');
+  });
+
+  it('loads guest document bytes with only the scoped guest token', async () => {
+    const file = new Blob(['document'], { type: 'application/pdf' });
+    vi.mocked(unauthenticatedApiClient.get).mockResolvedValue({ data: file });
+
+    await expect(
+      loadGuestSigningDocument('signer-id', 'guest-token'),
+    ).resolves.toBe(file);
+    expect(unauthenticatedApiClient.get).toHaveBeenCalledWith(
+      '/guest-signing/signers/signer-id/document',
+      {
+        headers: { Authorization: 'Bearer guest-token' },
+        responseType: 'blob',
+      },
+    );
   });
 });

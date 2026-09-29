@@ -44,3 +44,17 @@ export async function signAsGuest(
   );
   return data;
 }
+
+export async function loadGuestSigningDocument(
+  signerId: string,
+  guestSigningToken: string,
+): Promise<Blob> {
+  const { data } = await unauthenticatedApiClient.get<Blob>(
+    `/guest-signing/signers/${signerId}/document`,
+    {
+      headers: { Authorization: `Bearer ${guestSigningToken}` },
+      responseType: 'blob',
+    },
+  );
+  return data;
+}

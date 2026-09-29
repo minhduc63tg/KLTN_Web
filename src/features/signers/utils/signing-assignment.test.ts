@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Signer } from '../types/signer';
+import type { SigningAssignment } from '../types/signer';
 import {
   canSignAsRegistered,
   getSignerDocumentReference,
   prioritizeSigningAssignments,
 } from './signing-assignment';
 
-const baseSigner: Signer = {
+const baseSigner: SigningAssignment = {
   id: 'signer-id',
   contractId: 'contract-id',
   appendixId: null,
@@ -20,6 +20,19 @@ const baseSigner: Signer = {
   signedAt: null,
   createdAt: '2026-09-05T08:00:00.000Z',
   updatedAt: '2026-09-05T08:00:00.000Z',
+  canSign: true,
+  document: {
+    type: 'CONTRACT',
+    id: 'contract-id',
+    contractId: 'contract-id',
+    contractCode: 'HD-001',
+    contractTitle: 'Service contract',
+    code: 'HD-001',
+    title: 'Service contract',
+    versionId: 'version-id',
+    versionNumber: 1,
+    fileHash: `0x${'a'.repeat(64)}`,
+  },
 };
 
 describe('registered signing assignment', () => {
@@ -44,19 +57,31 @@ describe('registered signing assignment', () => {
 
   it('allows only pending signer rows linked to a registered account', () => {
     expect(canSignAsRegistered(baseSigner)).toBe(true);
-    expect(canSignAsRegistered({ ...baseSigner, status: 'SIGNED' })).toBe(
-      false,
-    );
-    expect(canSignAsRegistered({ ...baseSigner, userId: null })).toBe(false);
+    expect(
+      canSignAsRegistered({ ...baseSigner, status: 'SIGNED', canSign: false }),
+    ).toBe(false);
+    expect(
+      canSignAsRegistered({ ...baseSigner, userId: null, canSign: false }),
+    ).toBe(false);
   });
 
   it('puts actionable assignments first without changing group order', () => {
     const assignments = [
-      { ...baseSigner, id: 'signed-1', status: 'SIGNED' as const },
+      {
+        ...baseSigner,
+        id: 'signed-1',
+        status: 'SIGNED' as const,
+        canSign: false,
+      },
       { ...baseSigner, id: 'pending-1' },
-      { ...baseSigner, id: 'guest', userId: null },
+      { ...baseSigner, id: 'guest', userId: null, canSign: false },
       { ...baseSigner, id: 'pending-2' },
-      { ...baseSigner, id: 'signed-2', status: 'SIGNED' as const },
+      {
+        ...baseSigner,
+        id: 'signed-2',
+        status: 'SIGNED' as const,
+        canSign: false,
+      },
     ];
 
     expect(

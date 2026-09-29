@@ -23,6 +23,24 @@ export interface Signer {
   updatedAt: string;
 }
 
+export interface SigningDocument {
+  type: 'CONTRACT' | 'APPENDIX';
+  id: string;
+  contractId: string;
+  contractCode: string;
+  contractTitle: string;
+  code: string;
+  title: string;
+  versionId: string | null;
+  versionNumber: number | null;
+  fileHash: string;
+}
+
+export interface SigningAssignment extends Signer {
+  document: SigningDocument | null;
+  canSign: boolean;
+}
+
 export interface CreateSignerPayload {
   fullName: string;
   email: string;
