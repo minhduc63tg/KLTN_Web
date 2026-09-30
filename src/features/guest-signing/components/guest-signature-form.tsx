@@ -32,8 +32,8 @@ import {
   type SignDocumentFormValues,
 } from '@/features/signers/schemas/sign-document-schema';
 import { SigningDocumentViewer } from '@/features/signers/components/signing-document-viewer';
+import { SignatureImagePreview } from '@/features/signers/components/signature-image-preview';
 import { formatDateTime } from '@/lib/formatters/date';
-import { formatFileSize } from '@/lib/formatters/file-size';
 import { signatureImageAccept } from '@/lib/validation/signature-image';
 
 import { loadGuestSigningDocument } from '../api/guest-signing-api';
@@ -44,12 +44,14 @@ interface GuestSignatureFormProps {
   authorization: GuestSigningAuthorization;
   onSign: (values: SignDocumentFormValues) => Promise<void>;
   onUseAnotherInvitation: () => void;
+  onRecoverSession: () => Promise<void>;
 }
 
 export function GuestSignatureForm({
   authorization,
   onSign,
   onUseAnotherInvitation,
+  onRecoverSession,
 }: GuestSignatureFormProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [documentReady, setDocumentReady] = useState(false);
@@ -133,10 +135,10 @@ export function GuestSignatureForm({
 
         <Alert>
           <AlertTitle>Chỉ xác nhận khi bạn nhận đúng tài liệu</AlertTitle>
-          <AlertDescription className={'sr-only'}>
-            Phiên này chỉ có quyền ký tài liệu mang mã định danh nêu trên. Vì
-            chưa có tên và nội dung tài liệu trong màn hình này, hãy đối chiếu
-            file trực tiếp với người gửi trước khi tiếp tục.
+          <AlertDescription>
+            Phiên này chỉ có quyền ký {authorization.document.code} ·{' '}
+            {authorization.document.title}. Hãy đọc nội dung file và đối chiếu
+            SHA-256 trước khi tiếp tục.
           </AlertDescription>
         </Alert>
 
@@ -167,10 +169,10 @@ export function GuestSignatureForm({
             )}
           />
           {selectedSignature instanceof File ? (
-            <p className="text-muted-foreground text-xs">
-              {selectedSignature.name} ·{' '}
-              {formatFileSize(selectedSignature.size)}
-            </p>
+            <SignatureImagePreview
+              file={selectedSignature}
+              onRemove={() => form.resetField('signature')}
+            />
           ) : null}
 
           <FormField
@@ -282,9 +284,8 @@ export function GuestSignatureForm({
             <AlertDialogHeader>
               <AlertDialogTitle>Huỷ phiên ký hiện tại?</AlertDialogTitle>
               <AlertDialogDescription>
-                Mã OTP đã được sử dụng và lời mời cũ không còn hiệu lực. Nếu xoá
-                phiên này, bạn cần một lời mời mới để quay lại tài liệu hiện
-                tại.
+                OTP cũ đã được sử dụng. Liên kết lời mời vẫn có thể dùng để yêu
+                cầu OTP mới cho tới khi hết hạn hoặc tài liệu đã được ký.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -295,6 +296,14 @@ export function GuestSignatureForm({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+        <Button
+          className="w-full"
+          onClick={() => void onRecoverSession()}
+          type="button"
+          variant="outline"
+        >
+          Phiên sắp hết hạn? Xác minh lại OTP
+        </Button>
       </CardContent>
     </Card>
   );

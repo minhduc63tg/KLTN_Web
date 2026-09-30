@@ -18,7 +18,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { loadRegisteredSigningDocument } from '@/features/signers/api/signer-api';
-import { formatFileSize } from '@/lib/formatters/file-size';
 import { signatureImageAccept } from '@/lib/validation/signature-image';
 
 import {
@@ -29,6 +28,7 @@ import type { ActionableSigningAssignment } from '../utils/signing-assignment';
 import { getSignerErrorMessage } from '../utils/signer-error-message';
 import { getSignerDocumentReference } from '../utils/signing-assignment';
 import { SigningDocumentViewer } from './signing-document-viewer';
+import { SignatureImagePreview } from './signature-image-preview';
 
 interface RegisteredSignDialogProps {
   signer: ActionableSigningAssignment;
@@ -147,10 +147,10 @@ export function RegisteredSignDialog({
             )}
           />
           {selectedSignature instanceof File ? (
-            <p className="text-muted-foreground text-xs">
-              {selectedSignature.name} ·{' '}
-              {formatFileSize(selectedSignature.size)}
-            </p>
+            <SignatureImagePreview
+              file={selectedSignature}
+              onRemove={() => form.resetField('signature')}
+            />
           ) : null}
 
           <FormField

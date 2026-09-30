@@ -25,6 +25,7 @@ import {
 import { ContractExtractionPanel } from '@/features/ai/components/contract-extraction-panel';
 import {
   anchorContract,
+  getLatestContractVersionAnchor,
   verifyContractVersion,
   verifyContractVersionFile,
 } from '@/features/blockchain/api/blockchain-api';
@@ -176,8 +177,10 @@ function ContractVersionDetail({
             anchorDisabledReason={getContractAnchorDisabledReason(
               contract.status,
             )}
+            anchorTargetId={version.id}
             documentLabel={`phiên bản ${version.versionNumber}`}
             key={`trust-${version.id}`}
+            loadCurrentAnchor={() => getLatestContractVersionAnchor(version.id)}
             onAnchor={() => anchorContract(contract.id)}
             onVerifyFile={(file) => verifyContractVersionFile(version.id, file)}
             onVerifyStored={() => verifyContractVersion(version.id)}

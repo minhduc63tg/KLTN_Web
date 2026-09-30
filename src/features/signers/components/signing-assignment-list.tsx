@@ -39,6 +39,13 @@ interface SigningAssignmentListProps {
   ) => Promise<void>;
 }
 
+function pendingLabel(signer: SigningAssignment): string | undefined {
+  if (signer.status !== 'PENDING') return undefined;
+  if (signer.assignmentState === 'CONFIGURED') return 'Đã được cấu hình';
+  if (signer.assignmentState === 'OPEN') return 'Đang chờ bạn ký';
+  return 'Chưa thể ký';
+}
+
 function SignatureAction({ signer }: { signer: Signer }) {
   if (!signer.signatureImageUrl) return null;
 
@@ -115,13 +122,21 @@ export function SigningAssignmentList({
               return (
                 <TableRow key={signer.id}>
                   <TableCell>
-                    <p className="font-medium">{document.label}</p>
-                    <code className="text-muted-foreground mt-1 block max-w-56 truncate text-xs">
-                      {document.documentId}
-                    </code>
-                    {document.type === 'appendix' ? (
-                      <p className="text-muted-foreground mt-1 max-w-56 truncate text-xs">
-                        Hợp đồng: {signer.contractId}
+                    <p className="text-primary font-mono text-xs font-semibold">
+                      {signer.document?.code ?? document.label}
+                    </p>
+                    <p className="mt-1 max-w-72 truncate font-medium">
+                      {signer.document?.title ?? document.label}
+                    </p>
+                    {signer.document ? (
+                      <p className="text-muted-foreground mt-1 max-w-72 truncate text-xs">
+                        {signer.document.type === 'CONTRACT'
+                          ? `Phiên bản ${signer.document.versionNumber ?? '—'}`
+                          : `Thuộc ${signer.document.contractCode} · ${signer.document.contractTitle}`}
+                        {' · '}
+                        <span className="font-mono">
+                          {signer.document.fileHash.slice(0, 12)}…
+                        </span>
                       </p>
                     ) : null}
                   </TableCell>
@@ -129,7 +144,10 @@ export function SigningAssignmentList({
                     {signer.signerRole ?? 'Chưa chỉ định'}
                   </TableCell>
                   <TableCell>
-                    <SignerStatusBadge status={signer.status} />
+                    <SignerStatusBadge
+                      pendingLabel={pendingLabel(signer)}
+                      status={signer.status}
+                    />
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDateTime(signer.createdAt)}
@@ -155,6 +173,11 @@ export function SigningAssignmentList({
                         </>
                       )}
                     </div>
+                    {!signer.canSign && signer.canSignReason ? (
+                      <p className="text-muted-foreground mt-2 text-right text-xs">
+                        {signer.canSignReason}
+                      </p>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               );
@@ -182,12 +205,15 @@ export function SigningAssignmentList({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <CardTitle className="text-base">
-                        {document.label}
+                        {signer.document?.code ?? document.label}
                       </CardTitle>
-                      <SignerStatusBadge status={signer.status} />
+                      <SignerStatusBadge
+                        pendingLabel={pendingLabel(signer)}
+                        status={signer.status}
+                      />
                     </div>
-                    <CardDescription className="mt-1 truncate font-mono text-xs">
-                      {document.documentId}
+                    <CardDescription className="mt-1 truncate">
+                      {signer.document?.title ?? document.label}
                     </CardDescription>
                   </div>
                 </div>
@@ -195,7 +221,21 @@ export function SigningAssignmentList({
               <CardContent className="space-y-4 text-sm">
                 {document.type === 'appendix' ? (
                   <p className="text-muted-foreground truncate text-xs">
-                    Hợp đồng: {signer.contractId}
+                    Hợp đồng:{' '}
+                    {signer.document?.contractCode ?? signer.contractId}
+                    {signer.document?.contractTitle
+                      ? ` · ${signer.document.contractTitle}`
+                      : ''}
+                  </p>
+                ) : null}
+                {signer.document ? (
+                  <p className="text-muted-foreground font-mono text-xs">
+                    SHA-256: {signer.document.fileHash.slice(0, 18)}…
+                  </p>
+                ) : null}
+                {!signer.canSign && signer.canSignReason ? (
+                  <p className="text-muted-foreground text-xs">
+                    {signer.canSignReason}
                   </p>
                 ) : null}
                 <div className="bg-surface-subtle/70 space-y-3 rounded-xl p-3.5">

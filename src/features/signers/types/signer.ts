@@ -1,3 +1,5 @@
+import type { PaginatedResponse } from '@/types/pagination';
+
 export const signerStatuses = [
   'PENDING',
   'OTP_VERIFIED',
@@ -47,6 +49,23 @@ export interface SigningDocument {
 export interface SigningAssignment extends Signer {
   document: SigningDocument | null;
   canSign: boolean;
+  assignmentState:
+    'CONFIGURED' | 'OPEN' | 'SIGNED' | 'DECLINED' | 'EXPIRED' | 'UNAVAILABLE';
+  canSignReason: string | null;
+}
+
+export interface SigningAssignmentListParams {
+  page: number;
+  limit: number;
+  status?: SignerStatus;
+}
+
+export type PaginatedSigningAssignments = PaginatedResponse<SigningAssignment>;
+
+export interface SigningAssignmentSummary {
+  total: number;
+  pending: number;
+  signed: number;
 }
 
 export interface CreateSignerPayload {

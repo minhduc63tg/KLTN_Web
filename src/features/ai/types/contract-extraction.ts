@@ -12,6 +12,13 @@ export interface ExtractedContractObligation {
   dueDate: string | null;
 }
 
+export interface ExtractedContractSourceReference {
+  field: string;
+  page: number | null;
+  excerpt: string;
+  confidence: 'LOW' | 'MEDIUM' | 'HIGH';
+}
+
 export interface ContractExtractionData {
   documentTitle: string | null;
   contractNumber: string | null;
@@ -29,10 +36,11 @@ export interface ContractExtractionData {
   terminationTerms: string[];
   governingLaw: string | null;
   warnings: string[];
+  sourceReferences: ExtractedContractSourceReference[];
 }
 
 export interface StoredContractExtraction {
-  schemaVersion: 'CONTRACT_EXTRACTION_V1';
+  schemaVersion: 'CONTRACT_EXTRACTION_V2';
   sourceVersionId: string;
   sourceFileHash: string;
   provider: 'gemini';

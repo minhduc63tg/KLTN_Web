@@ -25,6 +25,14 @@ const obligationSchema = z
     dueDate: nullableString,
   })
   .strict();
+const sourceReferenceSchema = z
+  .object({
+    field: z.string().min(1).max(100),
+    page: z.number().int().positive().nullable(),
+    excerpt: z.string().min(1).max(300),
+    confidence: z.enum(['LOW', 'MEDIUM', 'HIGH']),
+  })
+  .strict();
 const dataSchema = z
   .object({
     documentTitle: nullableString,
@@ -43,11 +51,12 @@ const dataSchema = z
     terminationTerms: z.array(z.string()),
     governingLaw: nullableString,
     warnings: z.array(z.string()),
+    sourceReferences: z.array(sourceReferenceSchema).max(50),
   })
   .strict();
 const storedSchema = z
   .object({
-    schemaVersion: z.literal('CONTRACT_EXTRACTION_V1'),
+    schemaVersion: z.literal('CONTRACT_EXTRACTION_V2'),
     sourceVersionId: z.string().min(1),
     sourceFileHash: z.string().regex(/^0x[0-9a-f]{64}$/),
     provider: z.literal('gemini'),

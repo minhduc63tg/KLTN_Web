@@ -19,7 +19,7 @@ import { listContracts } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractList } from '@/features/contracts/components/contract-list';
 import {
-  contractStatuses,
+  contractWorkflowStatuses,
   type ContractListParams,
   type ContractStatus,
 } from '@/features/contracts/types/contract';
@@ -37,7 +37,7 @@ const PAGE_SIZE = 20;
 const partnerParams = { page: 1, limit: 100 } as const;
 
 function readStatus(value: string | null): ContractStatus | undefined {
-  return contractStatuses.find((status) => status === value);
+  return contractWorkflowStatuses.find((status) => status === value);
 }
 
 export function ContractListPage() {
@@ -150,7 +150,7 @@ export function ContractListPage() {
           value={status ?? ''}
         >
           <option value="">Tất cả trạng thái</option>
-          {contractStatuses.map((value) => (
+          {contractWorkflowStatuses.map((value) => (
             <option key={value} value={value}>
               {getContractStatusPresentation(value).label}
             </option>

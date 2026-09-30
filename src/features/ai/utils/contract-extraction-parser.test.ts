@@ -4,7 +4,7 @@ import { readStoredContractExtraction } from './contract-extraction-parser';
 
 const hash = `0x${'b'.repeat(64)}`;
 const stored = {
-  schemaVersion: 'CONTRACT_EXTRACTION_V1',
+  schemaVersion: 'CONTRACT_EXTRACTION_V2',
   sourceVersionId: 'version-id',
   sourceFileHash: hash,
   provider: 'gemini',
@@ -27,6 +27,7 @@ const stored = {
     terminationTerms: [],
     governingLaw: null,
     warnings: [],
+    sourceReferences: [],
   },
 };
 

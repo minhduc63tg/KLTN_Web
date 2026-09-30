@@ -8,7 +8,7 @@ vi.mock('@/lib/api/api-client', () => ({ apiClient: { post: vi.fn() } }));
 
 const response = {
   contractId: 'contract-id',
-  schemaVersion: 'CONTRACT_EXTRACTION_V1',
+  schemaVersion: 'CONTRACT_EXTRACTION_V2',
   sourceVersionId: 'version-id',
   sourceFileHash: `0x${'a'.repeat(64)}`,
   provider: 'gemini',
@@ -33,6 +33,7 @@ const response = {
     terminationTerms: [],
     governingLaw: null,
     warnings: [],
+    sourceReferences: [],
   },
 };
 

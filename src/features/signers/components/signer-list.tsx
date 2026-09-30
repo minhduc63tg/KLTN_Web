@@ -72,17 +72,30 @@ export function SignerList({
                 </TableCell>
                 <TableCell>
                   <div className="space-y-1">
-                    <SignerStatusBadge status={signer.status} />
+                    <SignerStatusBadge
+                      pendingLabel={canManage ? 'Đã cấu hình' : 'Đang chờ ký'}
+                      status={signer.status}
+                    />
                     {!signer.userId ? (
-                      <p className="text-muted-foreground text-xs">
-                        {signer.invitationDeliveryStatus === 'FAILED'
-                          ? 'Gửi lời mời thất bại'
-                          : signer.invitationDeliveryStatus === 'SENT'
-                            ? 'Đã gửi lời mời'
-                            : signer.invitationDeliveryStatus === 'NOT_SENT'
-                              ? 'Sẽ gửi khi bắt đầu ký'
-                              : 'Đang gửi lời mời'}
-                      </p>
+                      <div className="text-muted-foreground space-y-0.5 text-xs">
+                        <p>
+                          {signer.invitationDeliveryStatus === 'FAILED'
+                            ? 'Gửi lời mời thất bại'
+                            : signer.invitationDeliveryStatus === 'SENT'
+                              ? 'Đã gửi lời mời'
+                              : signer.invitationDeliveryStatus === 'NOT_SENT'
+                                ? 'Sẽ gửi khi bắt đầu ký'
+                                : 'Đang gửi lời mời'}
+                        </p>
+                        {signer.invitationExpiresAt ? (
+                          <p>
+                            {signer.status === 'EXPIRED'
+                              ? 'Đã hết hạn'
+                              : 'Hết hạn'}
+                            : {formatDateTime(signer.invitationExpiresAt)}
+                          </p>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
                 </TableCell>
@@ -149,18 +162,29 @@ export function SignerList({
                 <span className="text-muted-foreground text-sm">
                   {signer.signerRole ?? 'Chưa chỉ định vai trò ký'}
                 </span>
-                <SignerStatusBadge status={signer.status} />
+                <SignerStatusBadge
+                  pendingLabel={canManage ? 'Đã cấu hình' : 'Đang chờ ký'}
+                  status={signer.status}
+                />
               </div>
               {!signer.userId ? (
-                <p className="text-muted-foreground text-xs">
-                  {signer.invitationDeliveryStatus === 'FAILED'
-                    ? 'Gửi lời mời thất bại — hãy thử gửi lại.'
-                    : signer.invitationDeliveryStatus === 'SENT'
-                      ? 'Lời mời đã được gửi qua email.'
-                      : signer.invitationDeliveryStatus === 'NOT_SENT'
-                        ? 'Lời mời sẽ được gửi khi bắt đầu ký.'
-                        : 'Lời mời đang được xử lý.'}
-                </p>
+                <div className="text-muted-foreground space-y-1 text-xs">
+                  <p>
+                    {signer.invitationDeliveryStatus === 'FAILED'
+                      ? 'Gửi lời mời thất bại — hãy thử gửi lại.'
+                      : signer.invitationDeliveryStatus === 'SENT'
+                        ? 'Lời mời đã được gửi qua email.'
+                        : signer.invitationDeliveryStatus === 'NOT_SENT'
+                          ? 'Lời mời sẽ được gửi khi bắt đầu ký.'
+                          : 'Lời mời đang được xử lý.'}
+                  </p>
+                  {signer.invitationExpiresAt ? (
+                    <p>
+                      {signer.status === 'EXPIRED' ? 'Đã hết hạn' : 'Hết hạn'}:{' '}
+                      {formatDateTime(signer.invitationExpiresAt)}
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
               {signer.signedAt ? (
                 <p className="text-muted-foreground text-xs">

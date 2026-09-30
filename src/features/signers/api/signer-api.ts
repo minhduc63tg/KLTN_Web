@@ -6,7 +6,9 @@ import type {
   Invitation,
   SignDocumentPayload,
   Signer,
-  SigningAssignment,
+  SigningAssignmentListParams,
+  PaginatedSigningAssignments,
+  SigningAssignmentSummary,
   SignerDocumentType,
   StartContractSigningPayload,
 } from '../types/signer';
@@ -64,8 +66,20 @@ export async function startAppendixSigning(appendixId: string): Promise<void> {
   await apiClient.post(`/appendices/${appendixId}/signing/start`);
 }
 
-export async function listMySigningAssignments(): Promise<SigningAssignment[]> {
-  const { data } = await apiClient.get<SigningAssignment[]>('/signers/me');
+export async function listMySigningAssignments(
+  params: SigningAssignmentListParams,
+): Promise<PaginatedSigningAssignments> {
+  const { data } = await apiClient.get<PaginatedSigningAssignments>(
+    '/signers/me',
+    { params },
+  );
+  return data;
+}
+
+export async function getMySigningAssignmentSummary(): Promise<SigningAssignmentSummary> {
+  const { data } = await apiClient.get<SigningAssignmentSummary>(
+    '/signers/me/summary',
+  );
   return data;
 }
 

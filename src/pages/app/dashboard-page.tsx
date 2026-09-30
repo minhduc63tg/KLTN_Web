@@ -27,11 +27,10 @@ import { contractKeys } from '@/features/contracts/api/contract-keys';
 import type { ContractListParams } from '@/features/contracts/types/contract';
 import { DashboardStatCard } from '@/features/dashboard/components/dashboard-stat-card';
 import { RecentContractsCard } from '@/features/dashboard/components/recent-contracts-card';
-import { getDashboardSigningSummary } from '@/features/dashboard/utils/dashboard-summary';
 import { listPartners } from '@/features/partners/api/partner-api';
 import { partnerKeys } from '@/features/partners/api/partner-keys';
 import type { PartnerListParams } from '@/features/partners/types/partner';
-import { listMySigningAssignments } from '@/features/signers/api/signer-api';
+import { getMySigningAssignmentSummary } from '@/features/signers/api/signer-api';
 import { signerKeys } from '@/features/signers/api/signer-keys';
 
 const recentContractParams = {
@@ -69,14 +68,12 @@ export function DashboardPage() {
     queryKey: partnerKeys.list(dashboardPartnerParams),
     queryFn: () => listPartners(dashboardPartnerParams),
   });
-  const assignmentsQuery = useQuery({
-    queryKey: signerKeys.mine(),
-    queryFn: listMySigningAssignments,
+  const signingSummaryQuery = useQuery({
+    queryKey: signerKeys.mineSummary(),
+    queryFn: getMySigningAssignmentSummary,
   });
 
-  const signingSummary = assignmentsQuery.data
-    ? getDashboardSigningSummary(assignmentsQuery.data)
-    : undefined;
+  const signingSummary = signingSummaryQuery.data;
   const hasPendingSignatures = (signingSummary?.pending ?? 0) > 0;
 
   return (
@@ -170,11 +167,11 @@ export function DashboardPage() {
             description="Lượt ký đang chờ đúng tài khoản của bạn xử lý."
             href="/app/signing"
             icon={FileSignature}
-            isError={assignmentsQuery.isError}
-            isPending={assignmentsQuery.isPending}
+            isError={signingSummaryQuery.isError}
+            isPending={signingSummaryQuery.isPending}
             label="Đang chờ bạn ký"
             linkLabel="Xem việc cần làm"
-            onRetry={() => void assignmentsQuery.refetch()}
+            onRetry={() => void signingSummaryQuery.refetch()}
             tone="warning"
             value={signingSummary?.pending}
           />

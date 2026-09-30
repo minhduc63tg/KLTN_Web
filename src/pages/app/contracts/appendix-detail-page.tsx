@@ -32,6 +32,7 @@ import {
 } from '@/features/appendices/utils/appendix-permissions';
 import {
   anchorAppendix,
+  getLatestAppendixAnchor,
   verifyAppendix,
   verifyAppendixFile,
 } from '@/features/blockchain/api/blockchain-api';
@@ -259,8 +260,10 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
             anchorDisabledReason={getAppendixAnchorDisabledReason(
               appendix.status,
             )}
+            anchorTargetId={appendix.id}
             documentLabel={`phụ lục ${appendix.code}`}
             key={`trust-${appendix.id}`}
+            loadCurrentAnchor={() => getLatestAppendixAnchor(appendix.id)}
             onAnchor={() => anchorAppendix(appendix.id)}
             onVerifyFile={(file) => verifyAppendixFile(appendix.id, file)}
             onVerifyStored={() => verifyAppendix(appendix.id)}

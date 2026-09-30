@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
+  BookOpenCheck,
   Bot,
   CalendarDays,
   FileSearch,
@@ -263,6 +265,55 @@ function Result({ result }: { result: ContractExtractionResponse }) {
         </Card>
       </div>
 
+      <Card className="shadow-none">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <BookOpenCheck aria-hidden="true" className="text-primary size-4" />
+            Tham chiếu tài liệu nguồn
+          </CardTitle>
+          <CardDescription>
+            Đối chiếu các trích đoạn này với file gốc trước khi sử dụng kết quả
+            AI.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {data.sourceReferences.length ? (
+            <ul className="space-y-3">
+              {data.sourceReferences.map((reference, index) => (
+                <li
+                  className="bg-surface-subtle/70 border-border/60 rounded-xl border p-3 text-sm"
+                  key={`${reference.field}-${reference.page ?? 'unknown'}-${index}`}
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium">{reference.field}</span>
+                    <Badge variant="outline">
+                      {reference.page
+                        ? `Trang ${reference.page}`
+                        : 'Chưa xác định trang'}
+                    </Badge>
+                    <Badge
+                      variant={
+                        reference.confidence === 'LOW' ? 'warning' : 'secondary'
+                      }
+                    >
+                      Độ tin cậy {reference.confidence.toLowerCase()}
+                    </Badge>
+                  </div>
+                  <blockquote className="text-muted-foreground mt-2 border-l-2 pl-3 leading-6">
+                    “{reference.excerpt}”
+                  </blockquote>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              AI không cung cấp được tham chiếu nguồn đáng tin cậy. Hãy kiểm tra
+              trực tiếp tài liệu.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
       <CopyableValue
         label="SHA-256 của file nguồn AI đã đọc"
         value={result.sourceFileHash}
@@ -276,6 +327,7 @@ export function ContractExtractionPanel({
   version,
 }: ContractExtractionPanelProps) {
   const queryClient = useQueryClient();
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const stored = readStoredContractExtraction(
     version.extractedData,
     contract.id,
@@ -326,7 +378,7 @@ export function ContractExtractionPanel({
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
-                      disabled={mutation.isPending}
+                      disabled={mutation.isPending || !privacyAccepted}
                       type="button"
                       variant="outline"
                     >
@@ -346,7 +398,10 @@ export function ContractExtractionPanel({
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Huỷ</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => mutation.mutate(true)}>
+                      <AlertDialogAction
+                        disabled={!privacyAccepted}
+                        onClick={() => mutation.mutate(true)}
+                      >
                         Xác nhận trích xuất lại
                       </AlertDialogAction>
                     </AlertDialogFooter>
@@ -354,7 +409,7 @@ export function ContractExtractionPanel({
                 </AlertDialog>
               ) : (
                 <Button
-                  disabled={mutation.isPending}
+                  disabled={mutation.isPending || !privacyAccepted}
                   onClick={() => mutation.mutate(false)}
                   type="button"
                 >
@@ -372,6 +427,33 @@ export function ContractExtractionPanel({
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          {canExtract ? (
+            <Alert className="border-info/30 bg-background/70">
+              <AlertTitle>Quyền riêng tư khi dùng AI</AlertTitle>
+              <AlertDescription className="space-y-3">
+                <p>
+                  Khi bạn yêu cầu trích xuất, toàn bộ file của phiên bản này
+                  được gửi tới Google Gemini. Hệ thống cố gắng xóa file tạm trên
+                  Gemini sau khi xử lý; việc lưu giữ phía nhà cung cấp vẫn phụ
+                  thuộc cấu hình và chính sách dịch vụ. AI không tự chạy và kết
+                  quả luôn cần người dùng kiểm tra.
+                </p>
+                <label className="text-foreground flex cursor-pointer items-start gap-2 text-sm">
+                  <input
+                    checked={privacyAccepted}
+                    className="border-input mt-0.5 size-4 rounded"
+                    onChange={(event) =>
+                      setPrivacyAccepted(event.target.checked)
+                    }
+                    type="checkbox"
+                  />
+                  <span>
+                    Tôi hiểu và đồng ý gửi file này tới Gemini để trích xuất.
+                  </span>
+                </label>
+              </AlertDescription>
+            </Alert>
+          ) : null}
           {!canExtract ? (
             <Alert>
               <AlertTitle>Hợp đồng không còn là bản nháp</AlertTitle>

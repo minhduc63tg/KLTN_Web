@@ -88,14 +88,24 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
             <FileCheck2 aria-hidden="true" className="size-5" />
           </span>
           <div>
-            <CardTitle>PDF ký cuối</CardTitle>
+            <CardTitle>Gói PDF bằng chứng ký</CardTitle>
             <CardDescription>
-              Bản PDF chuẩn cùng bằng chứng ký của {props.documentLabel}.
+              Tài liệu nguồn cùng hồ sơ bằng chứng ký của {props.documentLabel}.
             </CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
+        <Alert className="border-info/30 bg-info-soft/30">
+          <AlertTitle>Phạm vi của chữ ký điện tử</AlertTitle>
+          <AlertDescription>
+            Hệ thống ghi nhận ảnh chữ ký, danh tính/phương thức xác thực, thời
+            điểm và hash ở các trang bằng chứng riêng; không chèn chữ ký vào một
+            tọa độ trên tài liệu và không tạo chữ ký số PAdES bằng chứng thư số.
+            File nguồn nguyên byte cũng được đính kèm trong PDF để đối chiếu
+            hash.
+          </AlertDescription>
+        </Alert>
         {artifact ? (
           <>
             <Alert>

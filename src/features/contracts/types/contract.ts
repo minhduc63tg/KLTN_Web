@@ -11,6 +11,15 @@ export const contractStatuses = [
   'ARCHIVED',
 ] as const;
 
+// Only states produced by the current workflow are offered as filters. Legacy
+// values remain in ContractStatus so older records can still be rendered.
+export const contractWorkflowStatuses = [
+  'DRAFT',
+  'PENDING_SIGNATURE',
+  'PARTIALLY_SIGNED',
+  'SIGNED',
+] as const;
+
 export type ContractStatus = (typeof contractStatuses)[number];
 export type FinalizationStatus =
   'NOT_STARTED' | 'PENDING' | 'PROCESSING' | 'READY' | 'FAILED';

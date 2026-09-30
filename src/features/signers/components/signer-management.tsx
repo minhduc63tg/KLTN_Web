@@ -1,11 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, CircleDashed, Clock3, UsersRound } from 'lucide-react';
+import {
+  CheckCircle2,
+  CircleDashed,
+  Clock3,
+  UserPlus,
+  UsersRound,
+} from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 
 import {
   createDocumentSigner,
@@ -55,6 +65,7 @@ export function SignerManagement({
   onSigningStarted,
 }: SignerManagementProps) {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
   const [visibleInvitation, setVisibleInvitation] =
     useState<VisibleInvitation | null>(null);
   const [pendingSignerId, setPendingSignerId] = useState<string | null>(null);
@@ -85,9 +96,12 @@ export function SignerManagement({
   });
 
   const refreshSigners = () =>
-    queryClient.invalidateQueries({
-      queryKey: signerKeys.document(documentType, documentId),
-    });
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: signerKeys.document(documentType, documentId),
+      }),
+      queryClient.invalidateQueries({ queryKey: signerKeys.mine() }),
+    ]);
 
   const handleCreate = async (values: SignerFormValues) => {
     const result = await createMutation.mutateAsync(values);
@@ -106,6 +120,24 @@ export function SignerManagement({
       toast.info('Email đã liên kết với một tài khoản đăng ký.');
     } else {
       toast.info('Lời mời sẽ được phát hành khi bạn bắt đầu quy trình ký.');
+    }
+  };
+
+  const handleAddMyself = async () => {
+    if (!user) return;
+    try {
+      await handleCreate({
+        fullName: user.fullName,
+        email: user.email,
+        signerRole: 'Người tạo tài liệu',
+      });
+    } catch (error) {
+      toast.error(
+        getSignerErrorMessage(
+          error,
+          'Không thể thêm bạn vào danh sách người ký.',
+        ),
+      );
     }
   };
 
@@ -173,7 +205,10 @@ export function SignerManagement({
   }
 
   const signers = signersQuery.data;
-  const pendingCount = signers.filter(
+  const currentUserSigner = signers.find(
+    (signer) => signer.userId === user?.id,
+  );
+  const incompleteCount = signers.filter(
     ({ status }) => status === 'PENDING' || status === 'OTP_VERIFIED',
   ).length;
   const signedCount = signers.filter(
@@ -202,7 +237,8 @@ export function SignerManagement({
               </span>
               <span className="bg-warning-soft text-warning-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
                 <Clock3 aria-hidden="true" className="size-3.5" />
-                {pendingCount} đang chờ
+                {incompleteCount}{' '}
+                {canManage ? 'đã cấu hình' : 'chưa hoàn tất ký'}
               </span>
               <span className="bg-success-soft text-success-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1">
                 <CheckCircle2 aria-hidden="true" className="size-3.5" />
@@ -222,6 +258,36 @@ export function SignerManagement({
           />
         ) : null}
       </div>
+
+      <Alert>
+        <AlertTitle>Người tạo và người ký là hai vai trò riêng</AlertTitle>
+        <AlertDescription>
+          Người tạo tài liệu không tự động trở thành người ký. Nếu bạn cần ký,
+          hãy thêm chính mình trước khi mở quy trình ký.
+        </AlertDescription>
+        <div className="mt-3">
+          {canManage && !currentUserSigner ? (
+            <Button
+              disabled={!user || createMutation.isPending}
+              onClick={() => void handleAddMyself()}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <UserPlus aria-hidden="true" />
+              Tôi cũng là người ký
+            </Button>
+          ) : currentUserSigner && !canManage ? (
+            <Button asChild size="sm" variant="outline">
+              <Link to="/app/signing">Mở lượt ký của tôi</Link>
+            </Button>
+          ) : currentUserSigner ? (
+            <p className="text-muted-foreground text-xs">
+              Bạn đã có trong danh sách người ký.
+            </p>
+          ) : null}
+        </div>
+      </Alert>
 
       {canManage ? (
         <div className="bg-surface-subtle/60 border-border/70 grid gap-4 rounded-xl border p-4 sm:grid-cols-2">

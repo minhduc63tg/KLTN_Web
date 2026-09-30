@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { ApiError } from '@/lib/api/api-error';
 
 import type {
   AnchorBatchResponse,
@@ -27,7 +28,9 @@ import { VerifyDocumentFileForm } from './verify-document-file-form';
 
 interface DocumentTrustPanelProps {
   anchorDisabledReason?: string;
+  anchorTargetId: string;
   documentLabel: string;
+  loadCurrentAnchor: () => Promise<AnchorBatchResponse>;
   onAnchor: () => Promise<AnchorBatchResponse>;
   onVerifyFile: (file: File) => Promise<AuthenticatedVerificationResponse>;
   onVerifyStored: () => Promise<AuthenticatedVerificationResponse>;
@@ -35,7 +38,9 @@ interface DocumentTrustPanelProps {
 
 export function DocumentTrustPanel({
   anchorDisabledReason,
+  anchorTargetId,
   documentLabel,
+  loadCurrentAnchor,
   onAnchor,
   onVerifyFile,
   onVerifyStored,
@@ -45,6 +50,12 @@ export function DocumentTrustPanel({
   );
   const [verificationResult, setVerificationResult] =
     useState<VerificationResult | null>(null);
+  const currentAnchorQuery = useQuery({
+    queryKey: ['blockchain', 'current-anchor', anchorTargetId],
+    queryFn: loadCurrentAnchor,
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && error.status === 404) && failureCount < 2,
+  });
 
   const storedVerificationMutation = useMutation({
     mutationFn: onVerifyStored,
@@ -60,23 +71,33 @@ export function DocumentTrustPanel({
     mutationFn: onAnchor,
     onSuccess: (result) => {
       setAnchorResult(result);
+      void currentAnchorQuery.refetch();
       setVerificationResult(null);
       storedVerificationMutation.reset();
       fileVerificationMutation.reset();
     },
   });
+  const anchorToPoll = anchorResult ?? currentAnchorQuery.data ?? null;
   const anchorStatusQuery = useQuery({
-    queryKey: ['blockchain', 'anchor-batch', anchorResult?.id],
-    queryFn: () => getAnchorBatch(anchorResult!.id),
+    queryKey: ['blockchain', 'anchor-batch', anchorToPoll?.id],
+    queryFn: () => getAnchorBatch(anchorToPoll!.id),
     enabled:
-      anchorResult?.status === 'PENDING' ||
-      anchorResult?.status === 'SUBMITTED',
+      anchorToPoll?.status === 'PENDING' ||
+      anchorToPoll?.status === 'SUBMITTED',
     refetchInterval: (query) => {
-      const status = query.state.data?.status ?? anchorResult?.status;
+      const status = query.state.data?.status ?? anchorToPoll?.status;
       return status === 'PENDING' || status === 'SUBMITTED' ? 3_000 : false;
     },
   });
-  const displayedAnchorResult = anchorStatusQuery.data ?? anchorResult;
+  const displayedAnchorResult = anchorStatusQuery.data ?? anchorToPoll;
+  const effectiveAnchorDisabledReason = displayedAnchorResult
+    ? displayedAnchorResult.status === 'CONFIRMED'
+      ? 'Tài liệu này đã được ghi nhận trên blockchain.'
+      : displayedAnchorResult.status === 'PENDING' ||
+          displayedAnchorResult.status === 'SUBMITTED'
+        ? 'Giao dịch blockchain đang được xử lý.'
+        : anchorDisabledReason
+    : anchorDisabledReason;
 
   const storedVerificationError = storedVerificationMutation.error
     ? getBlockchainErrorMessage(storedVerificationMutation.error)
@@ -140,7 +161,7 @@ export function DocumentTrustPanel({
                   storedVerificationMutation.isPending ||
                   fileVerificationMutation.isPending
                 }
-                disabledReason={anchorDisabledReason}
+                disabledReason={effectiveAnchorDisabledReason}
                 documentLabel={documentLabel}
                 isPending={anchorMutation.isPending}
                 onAnchor={async () => {
@@ -150,6 +171,17 @@ export function DocumentTrustPanel({
             </div>
           </div>
           <OperationError message={storedVerificationError} />
+          <OperationError
+            message={
+              currentAnchorQuery.isError &&
+              !(
+                currentAnchorQuery.error instanceof ApiError &&
+                currentAnchorQuery.error.status === 404
+              )
+                ? getBlockchainErrorMessage(currentAnchorQuery.error)
+                : null
+            }
+          />
         </CardContent>
       </Card>
 

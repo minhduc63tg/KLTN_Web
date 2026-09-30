@@ -1,17 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert, Clock3, FileCheck2, Files } from 'lucide-react';
 import { toast } from 'sonner';
+import { useState } from 'react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { Pagination } from '@/components/common/pagination';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { appendixKeys } from '@/features/appendices/api/appendix-keys';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import {
   listMySigningAssignments,
+  getMySigningAssignmentSummary,
   signAsRegistered,
 } from '@/features/signers/api/signer-api';
 import { signerKeys } from '@/features/signers/api/signer-keys';
@@ -20,7 +23,6 @@ import type { SignDocumentFormValues } from '@/features/signers/schemas/sign-doc
 import type { SigningAssignment } from '@/features/signers/types/signer';
 import { getSignerErrorMessage } from '@/features/signers/utils/signer-error-message';
 import {
-  canSignAsRegistered,
   getSignerDocumentReference,
   prioritizeSigningAssignments,
 } from '@/features/signers/utils/signing-assignment';
@@ -56,9 +58,15 @@ function SummaryCard({ label, value, icon: Icon }: SummaryCardProps) {
 
 export function SigningPage() {
   const queryClient = useQueryClient();
+  const [page, setPage] = useState(1);
+  const listParams = { page, limit: 10 } as const;
   const assignmentsQuery = useQuery({
-    queryKey: signerKeys.mine(),
-    queryFn: listMySigningAssignments,
+    queryKey: signerKeys.mineList(listParams),
+    queryFn: () => listMySigningAssignments(listParams),
+  });
+  const summaryQuery = useQuery({
+    queryKey: signerKeys.mineSummary(),
+    queryFn: getMySigningAssignmentSummary,
   });
   const signMutation = useMutation({
     mutationFn: ({ signer, values }: SignRequest) =>
@@ -81,11 +89,9 @@ export function SigningPage() {
     );
   }
 
-  const assignments = prioritizeSigningAssignments(assignmentsQuery.data);
-  const pendingCount = assignments.filter(canSignAsRegistered).length;
-  const signedCount = assignments.filter(
-    (assignment) => assignment.status === 'SIGNED',
-  ).length;
+  const assignments = prioritizeSigningAssignments(assignmentsQuery.data.data);
+  const pendingCount = summaryQuery.data?.pending ?? 0;
+  const signedCount = summaryQuery.data?.signed ?? 0;
 
   const handleSign = async (
     signer: SigningAssignment,
@@ -93,16 +99,6 @@ export function SigningPage() {
   ) => {
     const updatedSigner = await signMutation.mutateAsync({ signer, values });
     const document = getSignerDocumentReference(updatedSigner);
-
-    queryClient.setQueryData<SigningAssignment[]>(
-      signerKeys.mine(),
-      (current) =>
-        current?.map((item) =>
-          item.id === updatedSigner.id
-            ? { ...item, ...updatedSigner, canSign: false }
-            : item,
-        ),
-    );
 
     const refreshes = [
       queryClient.invalidateQueries({ queryKey: signerKeys.mine() }),
@@ -149,9 +145,8 @@ export function SigningPage() {
           <div>
             <AlertTitle>Thông tin hiển thị</AlertTitle>
             <AlertDescription>
-              Danh sách hiện hiển thị mã định danh của hợp đồng hoặc phụ lục.
-              Tên, mã nghiệp vụ và file tài liệu sẽ xuất hiện khi hệ thống cung
-              cấp đầy đủ thông tin.
+              Mỗi lượt ký hiển thị mã, tên, phiên bản và hash của tài liệu đã
+              được đóng băng. Hãy đối chiếu các thông tin này trước khi ký.
             </AlertDescription>
           </div>
         </div>
@@ -161,7 +156,7 @@ export function SigningPage() {
         <SummaryCard
           icon={Files}
           label="Tổng lượt ký"
-          value={assignments.length}
+          value={summaryQuery.data?.total ?? assignmentsQuery.data.total}
         />
         <SummaryCard icon={Clock3} label="Đang chờ ký" value={pendingCount} />
         <SummaryCard icon={FileCheck2} label="Đã ký" value={signedCount} />
@@ -174,7 +169,19 @@ export function SigningPage() {
           title="Không có tài liệu cần ký"
         />
       ) : (
-        <SigningAssignmentList assignments={assignments} onSign={handleSign} />
+        <div className="space-y-4">
+          <SigningAssignmentList
+            assignments={assignments}
+            onSign={handleSign}
+          />
+          <Pagination
+            itemLabel="lượt ký"
+            onPageChange={setPage}
+            page={assignmentsQuery.data.page}
+            total={assignmentsQuery.data.total}
+            totalPages={assignmentsQuery.data.totalPages}
+          />
+        </div>
       )}
     </div>
   );

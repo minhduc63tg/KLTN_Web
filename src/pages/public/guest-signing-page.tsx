@@ -35,7 +35,9 @@ function readIncomingInvitation(): string {
 
 export function GuestSigningPage() {
   const [invitationSeed, setInvitationSeed] = useState(readIncomingInvitation);
-  const [invitationToken, setInvitationToken] = useState<string | null>(null);
+  const [invitationToken, setInvitationToken] = useState<string | null>(
+    () => invitationSeed || null,
+  );
   const [challenge, setChallenge] = useState<OtpChallenge | null>(null);
   const [authorization, setAuthorization] =
     useState<GuestSigningAuthorization | null>(() =>
@@ -44,12 +46,9 @@ export function GuestSigningPage() {
   const [result, setResult] = useState<GuestSigningResult | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !readIncomingInvitation()) return;
-
+    if (!readIncomingInvitation() || authorization) return;
     guestSigningStorage.clear();
-    const cleanUrl = `${window.location.pathname}${window.location.search}`;
-    window.history.replaceState(window.history.state, '', cleanUrl);
-  }, []);
+  }, [authorization]);
 
   const handleRequestOtp = async (values: GuestInvitationFormValues) => {
     const nextChallenge = await requestGuestOtp({
@@ -76,7 +75,6 @@ export function GuestSigningPage() {
     });
 
     guestSigningStorage.write(nextAuthorization);
-    setInvitationToken(null);
     setChallenge(null);
     setAuthorization(nextAuthorization);
     toast.success('OTP hợp lệ. Phiên ký dành cho khách đã sẵn sàng.');
@@ -93,6 +91,10 @@ export function GuestSigningPage() {
     guestSigningStorage.clear();
     setAuthorization(null);
     setResult(signed);
+    if (typeof window !== 'undefined') {
+      const cleanUrl = `${window.location.pathname}${window.location.search}`;
+      window.history.replaceState(window.history.state, '', cleanUrl);
+    }
     toast.success('Đã ký tài liệu thành công.');
   };
 
@@ -103,6 +105,23 @@ export function GuestSigningPage() {
     setChallenge(null);
     setAuthorization(null);
     setResult(null);
+    if (typeof window !== 'undefined') {
+      const cleanUrl = `${window.location.pathname}${window.location.search}`;
+      window.history.replaceState(window.history.state, '', cleanUrl);
+    }
+  };
+
+  const handleRecoverSession = async () => {
+    if (!invitationToken) {
+      setAuthorization(null);
+      toast.error('Không còn liên kết phục hồi. Hãy mở lại email mời ký.');
+      return;
+    }
+    guestSigningStorage.clear();
+    setAuthorization(null);
+    const nextChallenge = await requestGuestOtp({ invitationToken });
+    setChallenge(nextChallenge);
+    toast.success('Đã gửi OTP mới để khôi phục phiên ký.');
   };
 
   const currentStep = result ? 4 : authorization ? 3 : challenge ? 2 : 1;
@@ -159,6 +178,7 @@ export function GuestSigningPage() {
           <GuestSignatureForm
             authorization={authorization}
             onSign={handleSign}
+            onRecoverSession={handleRecoverSession}
             onUseAnotherInvitation={handleUseAnotherInvitation}
           />
         ) : challenge ? (

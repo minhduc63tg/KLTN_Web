@@ -47,6 +47,26 @@ export async function getAnchorBatch(
   return data;
 }
 
+export async function getLatestContractVersionAnchor(
+  contractVersionId: string,
+): Promise<AnchorBatchResponse> {
+  const { data } = await apiClient.get<AnchorBatchResponse>(
+    `/blockchain/anchors/contract-version/${contractVersionId}/latest`,
+    { timeout: verificationRequestTimeoutMs },
+  );
+  return data;
+}
+
+export async function getLatestAppendixAnchor(
+  appendixId: string,
+): Promise<AnchorBatchResponse> {
+  const { data } = await apiClient.get<AnchorBatchResponse>(
+    `/blockchain/anchors/appendix/${appendixId}/latest`,
+    { timeout: verificationRequestTimeoutMs },
+  );
+  return data;
+}
+
 export async function verifyContractVersion(
   contractVersionId: string,
 ): Promise<ContractVersionVerificationResponse> {
