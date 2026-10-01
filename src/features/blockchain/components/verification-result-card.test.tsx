@@ -30,15 +30,39 @@ const result: VerificationResult = {
 };
 
 describe('verification result card', () => {
-  it('renders false and not-run checks independently', () => {
+  it('separates an untested file from failed checks on the stored record', () => {
     const markup = renderToStaticMarkup(
       <VerificationResultCard result={result} />,
     );
 
-    expect(markup).toContain('Không đạt xác minh');
+    expect(markup).toContain('Bản ghi chưa xác minh');
+    expect(markup).toContain('File bạn tải lên');
+    expect(markup).toContain('Bản ghi gốc và blockchain');
     expect(markup).toContain('Chưa kiểm tra');
-    expect(markup).toContain('Merkle proof hợp lệ');
+    expect(markup).toContain('Merkle proof của bản ghi gốc hợp lệ');
     expect(markup).toContain('Không đạt');
+  });
+
+  it('makes a mismatched uploaded file the reason for failure without blaming the stored record', () => {
+    const markup = renderToStaticMarkup(
+      <VerificationResultCard
+        result={{
+          ...result,
+          uploadedFileHash: `0x${'d'.repeat(64)}`,
+          checks: {
+            ...result.checks,
+            uploadedFileMatchesDocument: false,
+          },
+        }}
+      />,
+    );
+
+    expect(markup).toContain('File không khớp');
+    expect(markup).toContain('File tải lên không khớp tài liệu gốc');
+    expect(markup).toContain('File tải lên khớp Merkle proof');
+    expect(markup).toContain('Bản ghi gốc và blockchain');
+    expect(markup).toContain('chúng không có nghĩa file tải lên đã khớp');
+    expect(markup).not.toContain('Merkle proof của bản ghi gốc hợp lệ');
   });
 
   it('renders a public result without requiring internal identifiers', () => {
@@ -59,7 +83,7 @@ describe('verification result card', () => {
       <VerificationResultCard result={publicResult} />,
     );
 
-    expect(markup).toContain('Đã xác minh');
-    expect(markup).toContain('Mọi kiểm tra bắt buộc đều đạt');
+    expect(markup).toContain('Bản ghi đã xác minh');
+    expect(markup).toContain('Bản ghi gốc đã được xác minh');
   });
 });

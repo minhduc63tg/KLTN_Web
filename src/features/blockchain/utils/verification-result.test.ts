@@ -6,6 +6,7 @@ import type {
 } from '../types/blockchain';
 import {
   getVerificationCheckItems,
+  getVerificationPresentation,
   normalizeVerificationResult,
 } from './verification-result';
 
@@ -42,6 +43,9 @@ describe('verification result adapter', () => {
     expect(result.documentId).toBe('version-id');
     expect(result.checks.uploadedFileMatchesDocument).toBeNull();
     expect(getVerificationCheckItems(result)).toHaveLength(5);
+    expect(getVerificationPresentation(result).badgeLabel).toBe(
+      'Bản ghi đã xác minh',
+    );
   });
 
   it('preserves an appendix file mismatch as a valid response result', () => {
@@ -69,5 +73,38 @@ describe('verification result adapter', () => {
         ({ key }) => key === 'uploadedFileMatchesDocument',
       )?.value,
     ).toBe(false);
+    expect(
+      getVerificationCheckItems(result).find(
+        ({ key }) => key === 'merkleProofValid',
+      )?.label,
+    ).toBe('File tải lên khớp Merkle proof');
+    expect(getVerificationPresentation(result).badgeLabel).toBe(
+      'File không khớp',
+    );
+  });
+
+  it('separates a matching file from a failed blockchain check', () => {
+    const response: ContractVersionVerificationResponse = {
+      ...commonResponse,
+      verified: false,
+      contractVersionId: 'version-id',
+      uploadedFileHash: `0x${'a'.repeat(64)}`,
+      checks: {
+        uploadedFileMatchesVersion: true,
+        fileHashMatchesAnchor: true,
+        merkleProofValid: false,
+        transactionConfirmed: true,
+        onChainRootMatches: true,
+      },
+    };
+
+    const result = normalizeVerificationResult(response);
+
+    expect(getVerificationPresentation(result).badgeLabel).toBe(
+      'Blockchain chưa đạt',
+    );
+    expect(getVerificationPresentation(result).alertTitle).toContain(
+      'File khớp bản gốc',
+    );
   });
 });

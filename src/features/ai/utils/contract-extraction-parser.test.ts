@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { readStoredContractExtraction } from './contract-extraction-parser';
+import {
+  contractExtractionDisclaimer,
+  readStoredContractExtraction,
+} from './contract-extraction-parser';
 
 const hash = `0x${'b'.repeat(64)}`;
 const stored = {
@@ -35,7 +38,11 @@ describe('stored AI extraction parser', () => {
   it('restores only data belonging to the displayed version and hash', () => {
     expect(
       readStoredContractExtraction(stored, 'contract-id', 'version-id', hash),
-    ).toMatchObject({ contractId: 'contract-id', cached: true });
+    ).toMatchObject({
+      contractId: 'contract-id',
+      cached: true,
+      disclaimer: contractExtractionDisclaimer,
+    });
     expect(
       readStoredContractExtraction(
         stored,

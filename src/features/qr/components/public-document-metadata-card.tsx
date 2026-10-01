@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/card';
 
 import type { PublicVerificationResponse } from '../types/qr';
+import { getVerificationPresentation } from '@/features/blockchain/utils/verification-result';
 
 export function PublicDocumentMetadataCard({
   code,
@@ -22,7 +23,7 @@ export function PublicDocumentMetadataCard({
 }) {
   const targetLabel =
     result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
-  const statusLabel = result.verified ? 'Đã xác minh' : 'Chưa đạt xác minh';
+  const statusLabel = getVerificationPresentation(result).badgeLabel;
 
   return (
     <Card>
@@ -72,7 +73,10 @@ export function PublicDocumentMetadataCard({
           />
         </MetadataGrid>
         <CopyableValue label="Mã xác minh" value={code} />
-        <CopyableValue label="SHA-256 tài liệu" value={result.fileHash} />
+        <CopyableValue
+          label="SHA-256 tài liệu gốc đã lưu"
+          value={result.fileHash}
+        />
       </CardContent>
     </Card>
   );

@@ -24,7 +24,10 @@ import { cn } from '@/lib/utils';
 
 import type { VerificationDisplayResult } from '../types/blockchain';
 import { formatChainTimestamp } from '../utils/blockchain-timestamp';
-import { getVerificationCheckItems } from '../utils/verification-result';
+import {
+  getVerificationCheckItems,
+  getVerificationPresentation,
+} from '../utils/verification-result';
 
 export function VerificationResultCard({
   result,
@@ -32,6 +35,18 @@ export function VerificationResultCard({
   result: VerificationDisplayResult;
 }) {
   const checks = getVerificationCheckItems(result);
+  const presentation = getVerificationPresentation(result);
+  const hasUploadedFile = result.uploadedFileHash !== null;
+  const uploadedFileChecks = checks.filter(
+    (check) =>
+      check.key === 'uploadedFileMatchesDocument' ||
+      (hasUploadedFile && check.key === 'merkleProofValid'),
+  );
+  const storedRecordChecks = checks.filter(
+    (check) =>
+      check.key !== 'uploadedFileMatchesDocument' &&
+      (!hasUploadedFile || check.key !== 'merkleProofValid'),
+  );
   const ResultIcon = result.verified ? ShieldCheck : ShieldX;
   const targetLabel =
     result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
@@ -52,15 +67,20 @@ export function VerificationResultCard({
               <ResultIcon aria-hidden="true" className="size-5" />
             </span>
             <div>
-              <CardTitle>Kết quả xác minh blockchain</CardTitle>
+              <CardTitle>
+                {hasUploadedFile
+                  ? 'Kết quả đối chiếu file và blockchain'
+                  : 'Kết quả xác minh bản ghi gốc'}
+              </CardTitle>
               <CardDescription className="mt-1">
-                {targetLabel} được đối chiếu qua dữ liệu lưu trữ, Merkle proof
-                và giao dịch trên chain.
+                {hasUploadedFile
+                  ? `File tải lên được đối chiếu với ${targetLabel.toLowerCase()} và bằng chứng trên chain.`
+                  : `${targetLabel} được đối chiếu qua hash đã lưu, Merkle proof và giao dịch trên chain.`}
               </CardDescription>
             </div>
           </div>
           <Badge variant={result.verified ? 'success' : 'destructive'}>
-            {result.verified ? 'Đã xác minh' : 'Không đạt xác minh'}
+            {presentation.badgeLabel}
           </Badge>
         </div>
       </CardHeader>
@@ -73,24 +93,37 @@ export function VerificationResultCard({
           )}
           role="status"
         >
-          <AlertTitle>
-            {result.verified
-              ? 'Mọi kiểm tra bắt buộc đều đạt'
-              : 'Có ít nhất một kiểm tra không đạt'}
-          </AlertTitle>
-          <AlertDescription>
-            {result.verified
-              ? 'Thông tin hiện tại nhất quán với anchor đã xác nhận.'
-              : 'Không nên xem tài liệu là hợp lệ cho đến khi nguyên nhân được kiểm tra.'}
-          </AlertDescription>
+          <AlertTitle>{presentation.alertTitle}</AlertTitle>
+          <AlertDescription>{presentation.alertDescription}</AlertDescription>
         </Alert>
 
-        <section aria-labelledby="verification-checks-title">
-          <h3 className="text-sm font-semibold" id="verification-checks-title">
-            Các kiểm tra độc lập
-          </h3>
+        <section aria-label="Đối chiếu file tải lên">
+          <h3 className="text-sm font-semibold">File bạn tải lên</h3>
+          <p className="text-muted-foreground mt-1 text-xs leading-5">
+            {hasUploadedFile
+              ? 'Chỉ các mục trong nhóm này đánh giá file bạn vừa chọn.'
+              : 'Chưa có file nào được tải lên. Kết quả bên dưới chưa xác nhận bản tài liệu bạn đang giữ.'}
+          </p>
           <div className="mt-3 grid gap-3">
-            {checks.map((check) => (
+            {uploadedFileChecks.map((check) => (
+              <VerificationCheck
+                description={check.description}
+                key={check.key}
+                label={check.label}
+                value={check.value}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section aria-label="Bằng chứng của bản ghi gốc">
+          <h3 className="text-sm font-semibold">Bản ghi gốc và blockchain</h3>
+          <p className="text-muted-foreground mt-1 text-xs leading-5">
+            Các mục Đạt ở đây xác nhận hash đã lưu và giao dịch trên chain;
+            chúng không có nghĩa file tải lên đã khớp.
+          </p>
+          <div className="mt-3 grid gap-3">
+            {storedRecordChecks.map((check) => (
               <VerificationCheck
                 description={check.description}
                 key={check.key}
@@ -124,7 +157,10 @@ export function VerificationResultCard({
           />
         </MetadataGrid>
 
-        <CopyableValue label="SHA-256 tài liệu" value={result.fileHash} />
+        <CopyableValue
+          label="SHA-256 tài liệu gốc đã lưu"
+          value={result.fileHash}
+        />
         {result.uploadedFileHash ? (
           <CopyableValue
             label="SHA-256 file tải lên"
