@@ -34,6 +34,21 @@ export async function verifyFinalArtifact(
 ): Promise<FinalArtifactVerification> {
   const { data } = await apiClient.get<FinalArtifactVerification>(
     `/blockchain/verify/final-artifact/${artifactId}`,
+    { timeout: 30_000 },
+  );
+  return data;
+}
+
+export async function verifyFinalArtifactFile(
+  artifactId: string,
+  file: File,
+): Promise<FinalArtifactVerification> {
+  const payload = new FormData();
+  payload.append('file', file, file.name);
+  const { data } = await apiClient.post<FinalArtifactVerification>(
+    `/blockchain/verify/final-artifact/${artifactId}/file`,
+    payload,
+    { timeout: 30_000 },
   );
   return data;
 }

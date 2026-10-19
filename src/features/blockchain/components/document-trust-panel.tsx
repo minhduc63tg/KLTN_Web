@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LoaderCircle, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
@@ -18,8 +18,10 @@ import type {
   AuthenticatedVerificationResponse,
   VerificationResult,
 } from '../types/blockchain';
-import { getAnchorBatch } from '../api/blockchain-api';
+import { getAnchorBatch, releaseMissingAnchor } from '../api/blockchain-api';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getBlockchainErrorMessage } from '../utils/blockchain-error-message';
+import { getAnchorActionState } from '../utils/anchor-action-state';
 import { normalizeVerificationResult } from '../utils/verification-result';
 import { AnchorBatchResultCard } from './anchor-batch-result-card';
 import { AnchorDocumentDialog } from './anchor-document-dialog';
@@ -45,9 +47,7 @@ export function DocumentTrustPanel({
   onVerifyFile,
   onVerifyStored,
 }: DocumentTrustPanelProps) {
-  const [anchorResult, setAnchorResult] = useState<AnchorBatchResponse | null>(
-    null,
-  );
+  const queryClient = useQueryClient();
   const [verificationResult, setVerificationResult] =
     useState<VerificationResult | null>(null);
   const currentAnchorQuery = useQuery({
@@ -68,36 +68,74 @@ export function DocumentTrustPanel({
       setVerificationResult(normalizeVerificationResult(result)),
   });
   const anchorMutation = useMutation({
-    mutationFn: onAnchor,
+    mutationFn: async () => {
+      if (canRecoverMissingAnchor && displayedAnchorResult) {
+        const released = await releaseMissingAnchor(displayedAnchorResult.id);
+        queryClient.setQueryData(
+          ['blockchain', 'current-anchor', anchorTargetId],
+          released,
+        );
+        queryClient.setQueryData(
+          ['blockchain', 'anchor-batch', released.id],
+          released,
+        );
+      }
+      return onAnchor();
+    },
     onSuccess: (result) => {
-      setAnchorResult(result);
+      queryClient.setQueryData(
+        ['blockchain', 'current-anchor', anchorTargetId],
+        result,
+      );
       void currentAnchorQuery.refetch();
       setVerificationResult(null);
       storedVerificationMutation.reset();
       fileVerificationMutation.reset();
     },
+    onError: () => {
+      void currentAnchorQuery.refetch();
+    },
   });
-  const anchorToPoll = anchorResult ?? currentAnchorQuery.data ?? null;
+  const anchorToPoll = currentAnchorQuery.data ?? null;
   const anchorStatusQuery = useQuery({
     queryKey: ['blockchain', 'anchor-batch', anchorToPoll?.id],
     queryFn: () => getAnchorBatch(anchorToPoll!.id),
     enabled:
-      anchorToPoll?.status === 'PENDING' ||
-      anchorToPoll?.status === 'SUBMITTED',
+      anchorToPoll?.isCurrentDeployment !== false &&
+      (anchorToPoll?.status === 'PENDING' ||
+        anchorToPoll?.status === 'SUBMITTED'),
     refetchInterval: (query) => {
       const status = query.state.data?.status ?? anchorToPoll?.status;
       return status === 'PENDING' || status === 'SUBMITTED' ? 3_000 : false;
     },
   });
-  const displayedAnchorResult = anchorStatusQuery.data ?? anchorToPoll;
-  const effectiveAnchorDisabledReason = displayedAnchorResult
-    ? displayedAnchorResult.status === 'CONFIRMED'
-      ? 'Tài liệu này đã được ghi nhận trên blockchain.'
-      : displayedAnchorResult.status === 'PENDING' ||
-          displayedAnchorResult.status === 'SUBMITTED'
-        ? 'Giao dịch blockchain đang được xử lý.'
-        : anchorDisabledReason
-    : anchorDisabledReason;
+  const displayedAnchorResult =
+    anchorStatusQuery.data &&
+    anchorStatusQuery.dataUpdatedAt > currentAnchorQuery.dataUpdatedAt
+      ? anchorStatusQuery.data
+      : anchorToPoll;
+  const anchorStateUnknown =
+    currentAnchorQuery.isPending ||
+    (currentAnchorQuery.isError &&
+      !(
+        currentAnchorQuery.error instanceof ApiError &&
+        currentAnchorQuery.error.status === 404
+      ));
+  const {
+    isHistoricalDeployment,
+    canRecoverMissingAnchor,
+    disabledReason: effectiveAnchorDisabledReason,
+  } = getAnchorActionState(
+    displayedAnchorResult,
+    verificationResult,
+    anchorStateUnknown,
+    anchorDisabledReason,
+  );
+  const reanchorReason = isHistoricalDeployment
+    ? 'Bản ghi cũ thuộc mạng hoặc lần triển khai khác. Hệ thống sẽ tạo giao dịch trên mạng hiện tại, giữ lịch sử cũ và không yêu cầu ký lại. Thời điểm ghi nhận mới không thay thế bằng chứng thời gian cũ.'
+    : canRecoverMissingAnchor
+      ? 'Giao dịch cũ không còn tìm thấy. Sau khi kiểm tra lại RPC, hệ thống sẽ giữ lịch sử cũ, cho phép tạo giao dịch mới với thời điểm ghi nhận mới. Không khôi phục thời điểm của giao dịch đã mất.'
+      : undefined;
 
   const storedVerificationError = storedVerificationMutation.error
     ? getBlockchainErrorMessage(storedVerificationMutation.error)
@@ -157,6 +195,7 @@ export function DocumentTrustPanel({
                   : 'Xác minh dữ liệu lưu'}
               </Button>
               <AnchorDocumentDialog
+                reanchorReason={reanchorReason}
                 disabled={
                   storedVerificationMutation.isPending ||
                   fileVerificationMutation.isPending
@@ -171,6 +210,14 @@ export function DocumentTrustPanel({
             </div>
           </div>
           <OperationError message={storedVerificationError} />
+          {reanchorReason ? (
+            <Alert>
+              <AlertTitle>
+                Cần ghi nhận mới để xác minh trên mạng hiện tại
+              </AlertTitle>
+              <AlertDescription>{reanchorReason}</AlertDescription>
+            </Alert>
+          ) : null}
           <OperationError
             message={
               currentAnchorQuery.isError &&
@@ -203,7 +250,10 @@ export function DocumentTrustPanel({
       />
 
       {displayedAnchorResult ? (
-        <AnchorBatchResultCard result={displayedAnchorResult} />
+        <AnchorBatchResultCard
+          result={displayedAnchorResult}
+          evidenceMissing={canRecoverMissingAnchor}
+        />
       ) : null}
       {verificationResult ? (
         <VerificationResultCard result={verificationResult} />

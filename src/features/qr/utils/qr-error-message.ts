@@ -11,7 +11,7 @@ const errorPresentations: Record<string, QrErrorPresentation> = {
   PUBLICATION_TARGET_NOT_FOUND: {
     title: 'Chưa thể phát hành mã xác minh',
     message:
-      'Tài liệu phải thuộc tài khoản hiện tại, đúng phiên bản ký và có anchor đã xác nhận trước khi phát hành.',
+      'Tài liệu hoặc PDF cuối phải thuộc tài khoản hiện tại và có ghi nhận blockchain đã xác nhận trước khi phát hành.',
     retryable: false,
   },
   PUBLIC_VERIFICATION_NOT_FOUND: {

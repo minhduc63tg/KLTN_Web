@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { FileCheck2, FileSearch2, LoaderCircle } from 'lucide-react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useId } from 'react';
 
 import { FormField } from '@/components/common/form-field';
 import { OperationError } from '@/components/common/operation-error';
@@ -17,6 +18,8 @@ import { formatFileSize } from '@/lib/formatters/file-size';
 import {
   documentFileAccept,
   documentFileSchema,
+  finalPdfFileAccept,
+  finalPdfFileSchema,
   type DocumentFileFormValues,
 } from '@/lib/validation/document-file';
 
@@ -25,6 +28,7 @@ import { getBlockchainErrorMessage } from '../utils/blockchain-error-message';
 interface VerifyDocumentFileFormProps {
   disabled?: boolean;
   documentLabel: string;
+  fileKind?: 'document' | 'final-pdf';
   getErrorMessage?: (error: unknown) => string;
   onFileChange?: () => void;
   onVerify: (file: File) => Promise<void>;
@@ -33,12 +37,15 @@ interface VerifyDocumentFileFormProps {
 export function VerifyDocumentFileForm({
   disabled = false,
   documentLabel,
+  fileKind = 'document',
   getErrorMessage = getBlockchainErrorMessage,
   onFileChange,
   onVerify,
 }: VerifyDocumentFileFormProps) {
+  const inputId = useId();
+  const isFinalPdf = fileKind === 'final-pdf';
   const form = useForm<DocumentFileFormValues>({
-    resolver: zodResolver(documentFileSchema),
+    resolver: zodResolver(isFinalPdf ? finalPdfFileSchema : documentFileSchema),
     defaultValues: { file: undefined },
     mode: 'onChange',
   });
@@ -59,7 +66,9 @@ export function VerifyDocumentFileForm({
         <div className="bg-primary/10 text-primary mb-2 flex size-10 items-center justify-center rounded-xl">
           <FileSearch2 aria-hidden="true" className="size-5" />
         </div>
-        <CardTitle>Đối chiếu file tài liệu</CardTitle>
+        <CardTitle>
+          {isFinalPdf ? 'Đối chiếu file PDF cuối' : 'Đối chiếu file tài liệu'}
+        </CardTitle>
         <CardDescription>
           Tải file {documentLabel} lên để hệ thống tính SHA-256 và đối chiếu với
           bản ghi blockchain đã xác nhận. File không được lưu lại.
@@ -76,14 +85,18 @@ export function VerifyDocumentFileForm({
             render={({ field }) => (
               <FormField
                 error={form.formState.errors.file?.message}
-                hint="Hỗ trợ PDF, PNG và JPEG; dung lượng tối đa 20 MiB."
-                id="verification-file"
+                hint={
+                  isFinalPdf
+                    ? 'Chọn PDF cuối đã tải từ hệ thống; tối đa 50 MiB. File nguồn trước khi ký có hash khác.'
+                    : 'Hỗ trợ PDF, PNG và JPEG; dung lượng tối đa 20 MiB.'
+                }
+                id={inputId}
                 label="File cần đối chiếu"
               >
                 <Input
-                  accept={documentFileAccept}
+                  accept={isFinalPdf ? finalPdfFileAccept : documentFileAccept}
                   disabled={disabled || form.formState.isSubmitting}
-                  id="verification-file"
+                  id={inputId}
                   name={field.name}
                   onBlur={field.onBlur}
                   onChange={(event) => {

@@ -12,7 +12,10 @@ import {
 } from '@/components/ui/card';
 
 import type { PublicVerificationResponse } from '../types/qr';
-import { getVerificationPresentation } from '@/features/blockchain/utils/verification-result';
+import {
+  getVerificationPresentation,
+  getVerificationTargetLabel,
+} from '@/features/blockchain/utils/verification-result';
 
 export function PublicDocumentMetadataCard({
   code,
@@ -21,9 +24,9 @@ export function PublicDocumentMetadataCard({
   code: string;
   result: PublicVerificationResponse;
 }) {
-  const targetLabel =
-    result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
-  const statusLabel = getVerificationPresentation(result).badgeLabel;
+  const targetLabel = getVerificationTargetLabel(result.targetType);
+  const presentation = getVerificationPresentation(result);
+  const statusLabel = presentation.badgeLabel;
 
   return (
     <Card>
@@ -38,7 +41,15 @@ export function PublicDocumentMetadataCard({
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge variant="info">{targetLabel}</Badge>
-            <Badge variant={result.verified ? 'success' : 'destructive'}>
+            <Badge
+              variant={
+                result.verified
+                  ? 'success'
+                  : presentation.tone === 'warning'
+                    ? 'warning'
+                    : 'destructive'
+              }
+            >
               {statusLabel}
             </Badge>
           </div>
@@ -62,7 +73,9 @@ export function PublicDocumentMetadataCard({
             label="Phiên bản"
             value={
               result.versionNumber === null
-                ? 'Không áp dụng cho phụ lục'
+                ? result.targetType === 'FINAL_ARTIFACT'
+                  ? 'PDF kết quả ký phụ lục'
+                  : 'Không áp dụng cho phụ lục'
                 : `Phiên bản ${result.versionNumber}`
             }
           />
@@ -74,7 +87,11 @@ export function PublicDocumentMetadataCard({
         </MetadataGrid>
         <CopyableValue label="Mã xác minh" value={code} />
         <CopyableValue
-          label="SHA-256 tài liệu gốc đã lưu"
+          label={
+            result.targetType === 'FINAL_ARTIFACT'
+              ? 'SHA-256 PDF cuối đã lưu'
+              : 'SHA-256 tài liệu gốc đã lưu'
+          }
           value={result.fileHash}
         />
       </CardContent>

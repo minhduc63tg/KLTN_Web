@@ -30,6 +30,53 @@ const result: VerificationResult = {
 };
 
 describe('verification result card', () => {
+  it('does not claim the root or correct file failed when the transaction disappeared', () => {
+    const markup = renderToStaticMarkup(
+      <VerificationResultCard
+        result={{
+          ...result,
+          blockchainStatus: 'TRANSACTION_NOT_FOUND',
+          uploadedFileHash: result.fileHash,
+          checks: {
+            ...result.checks,
+            uploadedFileMatchesDocument: true,
+            merkleProofValid: true,
+            transactionConfirmed: false,
+            onChainRootMatches: null,
+          },
+        }}
+      />,
+    );
+    expect(markup).toContain(
+      'File khớp tài liệu gốc, nhưng chưa xác minh được blockchain',
+    );
+    expect(markup).toContain('Không tìm thấy giao dịch');
+    expect(markup).toContain('không kết luận root bị sai');
+    expect(markup).not.toContain('Không đạt');
+  });
+
+  it('explains a local chain versus Amoy mismatch', () => {
+    const markup = renderToStaticMarkup(
+      <VerificationResultCard
+        result={{
+          ...result,
+          blockchainStatus: 'NETWORK_MISMATCH',
+          chainId: '31337',
+          configuredChainId: '80002',
+          checks: {
+            ...result.checks,
+            merkleProofValid: true,
+            transactionConfirmed: false,
+            onChainRootMatches: null,
+          },
+        }}
+      />,
+    );
+    expect(markup).toContain('Bằng chứng thuộc mạng khác');
+    expect(markup).toContain('31337');
+    expect(markup).toContain('80002');
+    expect(markup).not.toContain('Không đạt');
+  });
   it('separates an untested file from failed checks on the stored record', () => {
     const markup = renderToStaticMarkup(
       <VerificationResultCard result={result} />,

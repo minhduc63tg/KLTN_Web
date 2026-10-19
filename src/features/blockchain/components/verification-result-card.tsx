@@ -27,6 +27,7 @@ import { formatChainTimestamp } from '../utils/blockchain-timestamp';
 import {
   getVerificationCheckItems,
   getVerificationPresentation,
+  getVerificationTargetLabel,
 } from '../utils/verification-result';
 
 export function VerificationResultCard({
@@ -36,7 +37,10 @@ export function VerificationResultCard({
 }) {
   const checks = getVerificationCheckItems(result);
   const presentation = getVerificationPresentation(result);
+  const isWarning = presentation.tone === 'warning';
   const hasUploadedFile = result.uploadedFileHash !== null;
+  const recordLabel =
+    result.targetType === 'FINAL_ARTIFACT' ? 'Bản ghi PDF cuối' : 'Bản ghi gốc';
   const uploadedFileChecks = checks.filter(
     (check) =>
       check.key === 'uploadedFileMatchesDocument' ||
@@ -47,9 +51,12 @@ export function VerificationResultCard({
       check.key !== 'uploadedFileMatchesDocument' &&
       (!hasUploadedFile || check.key !== 'merkleProofValid'),
   );
-  const ResultIcon = result.verified ? ShieldCheck : ShieldX;
-  const targetLabel =
-    result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
+  const ResultIcon = result.verified
+    ? ShieldCheck
+    : isWarning
+      ? Clock3
+      : ShieldX;
+  const targetLabel = getVerificationTargetLabel(result.targetType);
 
   return (
     <Card>
@@ -61,7 +68,9 @@ export function VerificationResultCard({
                 'flex size-10 shrink-0 items-center justify-center rounded-xl ring-1',
                 result.verified
                   ? 'bg-success-soft text-success-foreground ring-success/10'
-                  : 'bg-destructive/10 text-destructive ring-destructive/10',
+                  : isWarning
+                    ? 'bg-primary/10 text-primary ring-primary/10'
+                    : 'bg-destructive/10 text-destructive ring-destructive/10',
               )}
             >
               <ResultIcon aria-hidden="true" className="size-5" />
@@ -70,7 +79,7 @@ export function VerificationResultCard({
               <CardTitle>
                 {hasUploadedFile
                   ? 'Kết quả đối chiếu file và blockchain'
-                  : 'Kết quả xác minh bản ghi gốc'}
+                  : `Kết quả xác minh ${recordLabel.toLowerCase()}`}
               </CardTitle>
               <CardDescription className="mt-1">
                 {hasUploadedFile
@@ -79,7 +88,15 @@ export function VerificationResultCard({
               </CardDescription>
             </div>
           </div>
-          <Badge variant={result.verified ? 'success' : 'destructive'}>
+          <Badge
+            variant={
+              result.verified
+                ? 'success'
+                : isWarning
+                  ? 'warning'
+                  : 'destructive'
+            }
+          >
             {presentation.badgeLabel}
           </Badge>
         </div>
@@ -89,7 +106,9 @@ export function VerificationResultCard({
           className={cn(
             result.verified
               ? 'border-success/20 bg-success-soft/60'
-              : 'border-destructive/25 bg-destructive/5',
+              : isWarning
+                ? 'border-primary/20 bg-primary/5'
+                : 'border-destructive/25 bg-destructive/5',
           )}
           role="status"
         >
@@ -116,8 +135,8 @@ export function VerificationResultCard({
           </div>
         </section>
 
-        <section aria-label="Bằng chứng của bản ghi gốc">
-          <h3 className="text-sm font-semibold">Bản ghi gốc và blockchain</h3>
+        <section aria-label={`Bằng chứng của ${recordLabel.toLowerCase()}`}>
+          <h3 className="text-sm font-semibold">{recordLabel} và blockchain</h3>
           <p className="text-muted-foreground mt-1 text-xs leading-5">
             Các mục Đạt ở đây xác nhận hash đã lưu và giao dịch trên chain;
             chúng không có nghĩa file tải lên đã khớp.
@@ -135,6 +154,16 @@ export function VerificationResultCard({
         </section>
 
         <MetadataGrid>
+          {result.chainId ? (
+            <MetadataItem
+              label="Mạng của bằng chứng / Chain ID"
+              value={
+                result.chainId === '80002'
+                  ? 'Polygon Amoy / 80002'
+                  : result.chainId
+              }
+            />
+          ) : null}
           <MetadataItem
             icon={Database}
             label="Batch trên chain"
@@ -158,7 +187,11 @@ export function VerificationResultCard({
         </MetadataGrid>
 
         <CopyableValue
-          label="SHA-256 tài liệu gốc đã lưu"
+          label={
+            result.targetType === 'FINAL_ARTIFACT'
+              ? 'SHA-256 PDF cuối đã lưu'
+              : 'SHA-256 tài liệu gốc đã lưu'
+          }
           value={result.fileHash}
         />
         {result.uploadedFileHash ? (

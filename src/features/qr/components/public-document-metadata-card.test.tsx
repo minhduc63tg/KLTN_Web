@@ -28,6 +28,18 @@ const result: PublicVerificationResponse = {
 };
 
 describe('public document metadata card', () => {
+  it('identifies the final PDF and its hash without presenting it as the unsigned source', () => {
+    const markup = renderToStaticMarkup(
+      <PublicDocumentMetadataCard
+        code="final-code"
+        result={{ ...result, targetType: 'FINAL_ARTIFACT' }}
+      />,
+    );
+    expect(markup).toContain('PDF ký cuối');
+    expect(markup).toContain('SHA-256 PDF cuối đã lưu');
+    expect(markup).not.toContain('SHA-256 tài liệu gốc đã lưu');
+    expect(markup).toContain('File không khớp');
+  });
   it('labels a failed uploaded-file comparison without marking the original document invalid', () => {
     const markup = renderToStaticMarkup(
       <PublicDocumentMetadataCard code="verification-code" result={result} />,

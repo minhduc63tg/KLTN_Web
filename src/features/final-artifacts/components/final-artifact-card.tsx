@@ -1,11 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Download,
-  FileCheck2,
-  LoaderCircle,
-  RefreshCw,
-  ShieldCheck,
-} from 'lucide-react';
+import { Download, FileCheck2, LoaderCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { CopyableValue } from '@/components/common/copyable-value';
@@ -27,10 +21,10 @@ import { formatDateTime } from '@/lib/formatters/date';
 import {
   generateFinalArtifact,
   getFinalArtifact,
-  verifyFinalArtifact,
   type FinalArtifactTarget,
 } from '../api/final-artifact-api';
 import { finalArtifactKeys } from '../api/final-artifact-keys';
+import { FinalArtifactVerificationPanel } from './final-artifact-verification-panel';
 
 interface FinalArtifactCardProps {
   documentId: string;
@@ -72,160 +66,135 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
       });
     },
   });
-  const verification = useMutation({
-    mutationFn: (artifactId: string) => verifyFinalArtifact(artifactId),
-    onError: () =>
-      toast.error(
-        'Chưa thể xác thực PDF cuối trên blockchain. Hãy kiểm tra trạng thái anchor.',
-      ),
-  });
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start gap-3">
-          <span className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-xl">
-            <FileCheck2 aria-hidden="true" className="size-5" />
-          </span>
-          <div>
-            <CardTitle>Gói PDF bằng chứng ký</CardTitle>
-            <CardDescription>
-              Tài liệu nguồn cùng hồ sơ bằng chứng ký của {props.documentLabel}.
-            </CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Alert className="border-info/30 bg-info-soft/30">
-          <AlertTitle>Phạm vi của chữ ký điện tử</AlertTitle>
-          <AlertDescription>
-            Hệ thống ghi nhận ảnh chữ ký, danh tính/phương thức xác thực, thời
-            điểm và hash ở các trang bằng chứng riêng; không chèn chữ ký vào một
-            tọa độ trên tài liệu và không tạo chữ ký số PAdES bằng chứng thư số.
-            File nguồn nguyên byte cũng được đính kèm trong PDF để đối chiếu
-            hash.
-          </AlertDescription>
-        </Alert>
-        {artifact ? (
-          <>
-            <Alert>
-              <AlertTitle>Đã hoàn tất</AlertTitle>
-              <AlertDescription>
-                Tạo lúc {formatDateTime(artifact.generatedAt)} ·{' '}
-                {artifact.evidence.length} người ký.
-              </AlertDescription>
-            </Alert>
-            <CopyableValue
-              label="SHA-256 tài liệu nguồn"
-              value={artifact.sourceFileHash}
-            />
-            <CopyableValue label="SHA-256 PDF cuối" value={artifact.fileHash} />
-            <CopyableValue
-              label="SHA-256 bằng chứng"
-              value={artifact.evidenceHash}
-            />
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Bằng chứng người ký</p>
-              <div className="divide-border overflow-hidden rounded-xl border">
-                {artifact.evidence.map((evidence) => (
-                  <div
-                    className="space-y-1 px-3 py-2.5 text-sm"
-                    key={evidence.id}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-medium">{evidence.fullName}</span>
-                      <span className="text-muted-foreground">
-                        {formatDateTime(evidence.signedAt)}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground">
-                      {evidence.email}
-                      {evidence.signerRole ? ` · ${evidence.signerRole}` : ''}
-                      {' · '}
-                      {evidence.authorizationMethod === 'GUEST_OTP'
-                        ? 'Khách xác thực OTP'
-                        : 'Tài khoản đăng nhập'}
-                    </p>
-                  </div>
-                ))}
-              </div>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <div className="flex items-start gap-3">
+            <span className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-xl">
+              <FileCheck2 aria-hidden="true" className="size-5" />
+            </span>
+            <div>
+              <CardTitle>Gói PDF bằng chứng ký</CardTitle>
+              <CardDescription>
+                Tài liệu nguồn cùng hồ sơ bằng chứng ký của{' '}
+                {props.documentLabel}.
+              </CardDescription>
             </div>
-            <Button asChild>
-              <a href={artifact.fileUrl} rel="noreferrer" target="_blank">
-                <Download aria-hidden="true" />
-                Xem hoặc tải PDF cuối
-              </a>
-            </Button>
-            <Button
-              disabled={verification.isPending}
-              onClick={() => verification.mutate(artifact.id)}
-              variant="outline"
-            >
-              {verification.isPending ? (
-                <LoaderCircle aria-hidden="true" className="animate-spin" />
-              ) : (
-                <ShieldCheck aria-hidden="true" />
-              )}
-              Xác thực blockchain
-            </Button>
-            {verification.data ? (
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Alert className="border-info/30 bg-info-soft/30">
+            <AlertTitle>Phạm vi của chữ ký điện tử</AlertTitle>
+            <AlertDescription>
+              Hệ thống ghi nhận ảnh chữ ký, danh tính/phương thức xác thực, thời
+              điểm và hash ở các trang bằng chứng riêng; không chèn chữ ký vào
+              một tọa độ trên tài liệu và không tạo chữ ký số PAdES bằng chứng
+              thư số. File nguồn nguyên byte cũng được đính kèm trong PDF để đối
+              chiếu hash.
+            </AlertDescription>
+          </Alert>
+          {artifact ? (
+            <>
+              <Alert>
+                <AlertTitle>Đã hoàn tất</AlertTitle>
+                <AlertDescription>
+                  Tạo lúc {formatDateTime(artifact.generatedAt)} ·{' '}
+                  {artifact.evidence.length} người ký.
+                </AlertDescription>
+              </Alert>
+              <CopyableValue
+                label="SHA-256 tài liệu nguồn"
+                value={artifact.sourceFileHash}
+              />
+              <CopyableValue
+                label="SHA-256 PDF cuối"
+                value={artifact.fileHash}
+              />
+              <CopyableValue
+                label="SHA-256 bằng chứng"
+                value={artifact.evidenceHash}
+              />
+              <div className="space-y-2">
+                <p className="text-sm font-medium">Bằng chứng người ký</p>
+                <div className="divide-border overflow-hidden rounded-xl border">
+                  {artifact.evidence.map((evidence) => (
+                    <div
+                      className="space-y-1 px-3 py-2.5 text-sm"
+                      key={evidence.id}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium">{evidence.fullName}</span>
+                        <span className="text-muted-foreground">
+                          {formatDateTime(evidence.signedAt)}
+                        </span>
+                      </div>
+                      <p className="text-muted-foreground">
+                        {evidence.email}
+                        {evidence.signerRole ? ` · ${evidence.signerRole}` : ''}
+                        {' · '}
+                        {evidence.authorizationMethod === 'GUEST_OTP'
+                          ? 'Khách xác thực OTP'
+                          : 'Tài khoản đăng nhập'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <Button asChild>
+                <a href={artifact.fileUrl} rel="noreferrer" target="_blank">
+                  <Download aria-hidden="true" />
+                  Xem hoặc tải PDF cuối
+                </a>
+              </Button>
+            </>
+          ) : (
+            <>
               <Alert
                 className={
-                  verification.data.verified
-                    ? undefined
-                    : 'border-destructive/30 bg-destructive/10'
+                  props.finalizationStatus === 'FAILED'
+                    ? 'border-destructive/30 bg-destructive/10'
+                    : undefined
                 }
               >
                 <AlertTitle>
-                  {verification.data.verified
-                    ? 'PDF cuối khớp blockchain'
-                    : 'PDF cuối chưa đạt xác thực'}
+                  {props.finalizationStatus === 'FAILED'
+                    ? 'Tạo PDF cuối thất bại'
+                    : 'PDF cuối đang được tạo'}
                 </AlertTitle>
-                <AlertDescription className="break-all">
-                  Giao dịch: {verification.data.txHash}
+                <AlertDescription>
+                  {props.finalizationError ??
+                    'Hệ thống sẽ tạo PDF sau khi tất cả người ký hoàn tất.'}
+                  {props.finalizationAttempts > 0
+                    ? ` Đã thử ${props.finalizationAttempts} lần.`
+                    : ''}
                 </AlertDescription>
               </Alert>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Alert
-              className={
-                props.finalizationStatus === 'FAILED'
-                  ? 'border-destructive/30 bg-destructive/10'
-                  : undefined
-              }
-            >
-              <AlertTitle>
-                {props.finalizationStatus === 'FAILED'
-                  ? 'Tạo PDF cuối thất bại'
-                  : 'PDF cuối đang được tạo'}
-              </AlertTitle>
-              <AlertDescription>
-                {props.finalizationError ??
-                  'Hệ thống sẽ tạo PDF sau khi tất cả người ký hoàn tất.'}
-                {props.finalizationAttempts > 0
-                  ? ` Đã thử ${props.finalizationAttempts} lần.`
-                  : ''}
-              </AlertDescription>
-            </Alert>
-            {props.finalizationStatus === 'FAILED' ? (
-              <Button
-                disabled={generation.isPending}
-                onClick={() => generation.mutate()}
-                variant="outline"
-              >
-                {generation.isPending ? (
-                  <LoaderCircle aria-hidden="true" className="animate-spin" />
-                ) : (
-                  <RefreshCw aria-hidden="true" />
-                )}
-                Tạo lại PDF cuối
-              </Button>
-            ) : null}
-          </>
-        )}
-      </CardContent>
-    </Card>
+              {props.finalizationStatus === 'FAILED' ? (
+                <Button
+                  disabled={generation.isPending}
+                  onClick={() => generation.mutate()}
+                  variant="outline"
+                >
+                  {generation.isPending ? (
+                    <LoaderCircle aria-hidden="true" className="animate-spin" />
+                  ) : (
+                    <RefreshCw aria-hidden="true" />
+                  )}
+                  Tạo lại PDF cuối
+                </Button>
+              ) : null}
+            </>
+          )}
+        </CardContent>
+      </Card>
+      {artifact ? (
+        <FinalArtifactVerificationPanel
+          key={artifact.id}
+          artifactId={artifact.id}
+        />
+      ) : null}
+    </div>
   );
 }

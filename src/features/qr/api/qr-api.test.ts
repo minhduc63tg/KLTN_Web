@@ -5,6 +5,7 @@ import { apiClient, unauthenticatedApiClient } from '@/lib/api/api-client';
 import {
   issueAppendixVerification,
   issueContractVersionVerification,
+  issueFinalArtifactVerification,
   publicVerificationRequestTimeoutMs,
   verifyPublicDocument,
   verifyPublicDocumentFile,
@@ -33,6 +34,11 @@ describe('QR API', () => {
 
     await issueAppendixVerification('appendix-id');
     expect(apiClient.post).toHaveBeenLastCalledWith('/qr/appendix/appendix-id');
+
+    await issueFinalArtifactVerification('final-artifact-id');
+    expect(apiClient.post).toHaveBeenLastCalledWith(
+      '/qr/final-artifact/final-artifact-id',
+    );
   });
 
   it('verifies a code without using the authenticated client', async () => {

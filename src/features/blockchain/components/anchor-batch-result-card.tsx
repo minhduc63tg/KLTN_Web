@@ -28,18 +28,24 @@ import {
 
 export function AnchorBatchResultCard({
   result,
+  evidenceMissing = false,
 }: {
   result: AnchorBatchResponse;
+  evidenceMissing?: boolean;
 }) {
   const status = getAnchorStatusPresentation(result.status);
-  const StatusIcon =
-    result.status === 'CONFIRMED'
+  const isHistorical = result.isCurrentDeployment === false;
+  const showWarning = isHistorical || evidenceMissing;
+  const StatusIcon = showWarning
+    ? Clock3
+    : result.status === 'CONFIRMED'
       ? CheckCircle2
       : result.status === 'FAILED'
         ? AlertTriangle
         : Clock3;
-  const statusIconClass =
-    result.status === 'CONFIRMED'
+  const statusIconClass = showWarning
+    ? 'bg-primary/10 text-primary ring-primary/10'
+    : result.status === 'CONFIRMED'
       ? 'bg-success-soft text-success-foreground ring-success/10'
       : result.status === 'FAILED'
         ? 'bg-destructive/10 text-destructive ring-destructive/10'
@@ -58,11 +64,21 @@ export function AnchorBatchResultCard({
             <div>
               <CardTitle>Kết quả ghi nhận blockchain</CardTitle>
               <CardDescription className="mt-1">
-                {status.description}
+                {evidenceMissing
+                  ? 'Database còn lưu xác nhận cũ, nhưng hiện không tìm thấy giao dịch trên chain. Cần phục hồi có kiểm soát; thông tin bên dưới là lịch sử đã lưu.'
+                  : isHistorical
+                    ? 'Đây là lịch sử ghi nhận trên mạng hoặc lần triển khai cũ, không xác nhận tài liệu đã được ghi nhận trên mạng hiện tại.'
+                    : status.description}
               </CardDescription>
             </div>
           </div>
-          <Badge variant={status.variant}>{status.label}</Badge>
+          <Badge variant={showWarning ? 'warning' : status.variant}>
+            {evidenceMissing
+              ? 'Không tìm thấy giao dịch đã lưu'
+              : isHistorical
+                ? 'Bản ghi từ mạng/lần triển khai khác'
+                : status.label}
+          </Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-5">

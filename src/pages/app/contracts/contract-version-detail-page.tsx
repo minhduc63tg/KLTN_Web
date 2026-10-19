@@ -186,7 +186,7 @@ function ContractVersionDetail({
             onVerifyStored={() => verifyContractVersion(version.id)}
           />
           <PublicVerificationPanel
-            documentLabel={`phiên bản ${version.versionNumber}`}
+            documentLabel={`file nguồn của phiên bản ${version.versionNumber}`}
             key={`public-${version.id}`}
             onIssue={() => issueContractVersionVerification(version.id)}
           />

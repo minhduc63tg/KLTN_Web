@@ -18,6 +18,63 @@ export interface BlockchainErrorPresentation {
 }
 
 const errorPresentations: Record<string, BlockchainErrorPresentation> = {
+  BLOCKCHAIN_NOT_CONFIGURED: {
+    kind: 'unavailable',
+    message:
+      'Chưa cấu hình đầy đủ kết nối blockchain. Cần ví testnet, RPC và địa chỉ registry đã deploy.',
+  },
+  BLOCKCHAIN_CHAIN_ID_MISMATCH: {
+    kind: 'unavailable',
+    message:
+      'RPC đang kết nối sai mạng. Với Polygon Amoy, Chain ID phải là 80002.',
+  },
+  BLOCKCHAIN_REGISTRY_NOT_DEPLOYED: {
+    kind: 'unavailable',
+    message:
+      'Không có smart contract tại địa chỉ registry trên mạng đang cấu hình. Cần deploy và cập nhật địa chỉ đúng mạng.',
+  },
+  BLOCKCHAIN_INSUFFICIENT_FUNDS: {
+    kind: 'unavailable',
+    message:
+      'Ví backend chưa đủ token trả phí gas. Trên Amoy, hãy nạp POL thử nghiệm cho ví testnet.',
+  },
+  ANCHOR_EVIDENCE_STILL_PRESENT: {
+    kind: 'already-anchored',
+    message:
+      'Giao dịch cũ vẫn tồn tại. Không gửi lại; hãy tải lại và xác minh.',
+  },
+  ANCHOR_RECOVERY_NOT_ALLOWED: {
+    kind: 'conflict',
+    message:
+      'Không thể phục hồi bản ghi ở trạng thái này. Hãy tải lại trạng thái blockchain.',
+  },
+  ANCHOR_RECOVERY_STATE_CHANGED: {
+    kind: 'conflict',
+    message: 'Trạng thái bản ghi vừa thay đổi. Hãy tải lại trước khi tiếp tục.',
+  },
+  BLOCKCHAIN_BROADCAST_FAILED: {
+    kind: 'unavailable',
+    message:
+      'Chưa gửi được giao dịch blockchain. Kiểm tra RPC, địa chỉ registry và số dư trả phí gas của ví backend.',
+  },
+  ANCHOR_SUBMISSION_PERSIST_FAILED: {
+    kind: 'uncertain',
+    message:
+      'Giao dịch đã được gửi nhưng chưa lưu được mã giao dịch. Không gửi lại; hệ thống sẽ đối soát để khôi phục.',
+  },
+  FINAL_ARTIFACT_NOT_FOUND: {
+    kind: 'not-found',
+    message: 'Không tìm thấy PDF cuối hoặc bạn không có quyền truy cập.',
+  },
+  FINAL_ARTIFACT_ANCHOR_NOT_FOUND: {
+    kind: 'not-anchored',
+    message:
+      'PDF cuối chưa có ghi nhận blockchain đã xác nhận. Hãy ghi nhận tại mục blockchain của tài liệu và chờ xác nhận.',
+  },
+  FINAL_ARTIFACT_FILE_TYPE_UNSUPPORTED: {
+    kind: 'invalid-file',
+    message: 'Hãy chọn đúng file PDF cuối đã tải từ hệ thống.',
+  },
   CONTRACT_NOT_FOUND: {
     kind: 'not-found',
     message: 'Không tìm thấy hợp đồng hoặc bạn không có quyền truy cập.',
@@ -122,7 +179,11 @@ export function getBlockchainErrorPresentation(
   if (mapped) return mapped;
 
   if (error.status === 413) {
-    return { kind: 'invalid-file', message: 'File vượt quá giới hạn 20 MiB.' };
+    return {
+      kind: 'invalid-file',
+      message:
+        'File vượt quá dung lượng cho phép. Hãy kiểm tra giới hạn hiển thị ở ô chọn file.',
+    };
   }
   if (error.status === 415) {
     return {

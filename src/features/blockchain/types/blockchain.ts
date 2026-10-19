@@ -1,5 +1,6 @@
 export const anchorTargetTypes = ['CONTRACT_VERSION', 'APPENDIX'] as const;
 export type AnchorTargetType = (typeof anchorTargetTypes)[number];
+export type VerificationTargetType = AnchorTargetType | 'FINAL_ARTIFACT';
 
 export const anchoringStrategies = [
   'INDIVIDUAL',
@@ -17,6 +18,7 @@ export const anchorStatuses = [
 export type AnchorStatus = (typeof anchorStatuses)[number];
 
 interface AnchorBatchBase {
+  isCurrentDeployment?: boolean;
   id: string;
   merkleRoot: string;
   strategy: AnchoringStrategy;
@@ -61,15 +63,31 @@ export type AnchorBatchResponse = AnchorBatchBase &
       }
   );
 
+export type BlockchainVerificationStatus =
+  | 'VERIFIED'
+  | 'TRANSACTION_NOT_FOUND'
+  | 'NETWORK_MISMATCH'
+  | 'DEPLOYMENT_MISMATCH'
+  | 'TRANSACTION_REVERTED'
+  | 'PENDING_CONFIRMATIONS'
+  | 'EVIDENCE_MISMATCH';
+
+export interface BlockchainVerificationMetadata {
+  blockchainStatus?: BlockchainVerificationStatus;
+  chainId?: string | null;
+  configuredChainId?: string | null;
+  contractAddress?: string | null;
+}
+
 export interface ContractVersionVerificationChecks {
   uploadedFileMatchesVersion: boolean | null;
   fileHashMatchesAnchor: boolean;
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
-  onChainRootMatches: boolean;
+  onChainRootMatches: boolean | null;
 }
 
-export interface ContractVersionVerificationResponse {
+export interface ContractVersionVerificationResponse extends BlockchainVerificationMetadata {
   verified: boolean;
   contractId: string;
   contractVersionId: string;
@@ -89,10 +107,10 @@ export interface AppendixVerificationChecks {
   fileHashMatchesAnchor: boolean;
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
-  onChainRootMatches: boolean;
+  onChainRootMatches: boolean | null;
 }
 
-export interface AppendixVerificationResponse {
+export interface AppendixVerificationResponse extends BlockchainVerificationMetadata {
   verified: boolean;
   contractId: string;
   appendixId: string;
@@ -115,12 +133,12 @@ export interface VerificationChecks {
   fileHashMatchesAnchor: boolean;
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
-  onChainRootMatches: boolean;
+  onChainRootMatches: boolean | null;
 }
 
-export interface VerificationDisplayResult {
+export interface VerificationDisplayResult extends BlockchainVerificationMetadata {
   verified: boolean;
-  targetType: AnchorTargetType;
+  targetType: VerificationTargetType;
   fileHash: string;
   uploadedFileHash: string | null;
   merkleRoot: string;

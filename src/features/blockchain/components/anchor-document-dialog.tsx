@@ -22,6 +22,7 @@ interface AnchorDocumentDialogProps {
   disabled?: boolean;
   disabledReason?: string;
   documentLabel: string;
+  reanchorReason?: string;
   isPending: boolean;
   onAnchor: () => Promise<void>;
 }
@@ -30,6 +31,7 @@ export function AnchorDocumentDialog({
   disabled = false,
   disabledReason,
   documentLabel,
+  reanchorReason,
   isPending,
   onAnchor,
 }: AnchorDocumentDialogProps) {
@@ -77,10 +79,14 @@ export function AnchorDocumentDialog({
           </AlertDialogHeader>
 
           <Alert>
-            <AlertTitle>Giao dịch không nên được gửi lặp lại</AlertTitle>
+            <AlertTitle>
+              {reanchorReason
+                ? 'Tạo lần ghi nhận mới, giữ lịch sử cũ'
+                : 'Giao dịch không nên được gửi lặp lại'}
+            </AlertTitle>
             <AlertDescription>
-              Quá trình xác nhận có thể kéo dài. Nếu kết nối hết thời gian chờ,
-              hãy dùng chức năng xác minh trước khi thử lại.
+              {reanchorReason ??
+                'Quá trình xác nhận có thể kéo dài. Nếu kết nối hết thời gian chờ, hãy dùng chức năng xác minh trước khi thử lại.'}
             </AlertDescription>
           </Alert>
 
@@ -100,7 +106,7 @@ export function AnchorDocumentDialog({
               ) : (
                 <DatabaseZap aria-hidden="true" />
               )}
-              {isPending ? 'Đang chờ xác nhận…' : 'Xác nhận ghi nhận'}
+              {isPending ? 'Đang gửi giao dịch…' : 'Xác nhận ghi nhận'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

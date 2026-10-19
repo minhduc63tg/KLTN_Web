@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/common/loading-state';
 import { Brand } from '@/components/layout/brand';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { VerificationResultCard } from '@/features/blockchain/components/verification-result-card';
 import { VerifyDocumentFileForm } from '@/features/blockchain/components/verify-document-file-form';
 import {
@@ -39,8 +40,10 @@ export function PublicVerificationPage() {
     retry: false,
   });
   const fileVerificationMutation = useMutation({
-    mutationFn: (file: File) => verifyPublicDocumentFile(code, file),
-    onSuccess: (result) => setFileVerification({ code, result }),
+    mutationFn: ({ requestCode, file }: { requestCode: string; file: File }) =>
+      verifyPublicDocumentFile(requestCode, file),
+    onSuccess: (result, { requestCode }) =>
+      setFileVerification({ code: requestCode, result }),
   });
 
   const verificationResult =
@@ -74,23 +77,44 @@ export function PublicVerificationPage() {
     );
   } else if (verificationResult) {
     const documentLabel =
-      verificationResult.targetType === 'CONTRACT_VERSION'
-        ? `hợp đồng ${verificationResult.contractCode}`
-        : `phụ lục ${verificationResult.documentCode}`;
+      verificationResult.targetType === 'FINAL_ARTIFACT'
+        ? `PDF ký cuối của tài liệu ${verificationResult.documentCode}`
+        : verificationResult.targetType === 'CONTRACT_VERSION'
+          ? `hợp đồng ${verificationResult.contractCode}`
+          : `phụ lục ${verificationResult.documentCode}`;
 
     content = (
       <div className="space-y-6">
         <PublicDocumentMetadataCard code={code} result={verificationResult} />
+        {verificationResult.targetType === 'FINAL_ARTIFACT' ? (
+          <Alert>
+            <AlertTitle>Liên kết xác minh dành cho PDF ký cuối</AlertTitle>
+            <AlertDescription>
+              Chọn đúng file PDF kết quả có các trang bằng chứng chữ ký đã nhận
+              từ hệ thống. File nguồn trước khi ký là một tài liệu khác và sẽ
+              không khớp mã này.
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <VerificationResultCard result={verificationResult} />
         <VerifyDocumentFileForm
+          key={code}
           documentLabel={documentLabel}
+          fileKind={
+            verificationResult.targetType === 'FINAL_ARTIFACT'
+              ? 'final-pdf'
+              : 'document'
+          }
           getErrorMessage={getQrErrorMessage}
           onFileChange={() => {
             fileVerificationMutation.reset();
             setFileVerification(null);
           }}
           onVerify={async (file) => {
-            await fileVerificationMutation.mutateAsync(file);
+            await fileVerificationMutation.mutateAsync({
+              requestCode: code,
+              file,
+            });
           }}
         />
       </div>

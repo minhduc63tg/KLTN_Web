@@ -46,6 +46,15 @@ export async function verifyPublicDocument(
   return data;
 }
 
+export async function issueFinalArtifactVerification(
+  artifactId: string,
+): Promise<IssuePublicVerificationResponse> {
+  const { data } = await apiClient.post<IssuePublicVerificationResponse>(
+    `/qr/final-artifact/${artifactId}`,
+  );
+  return data;
+}
+
 export async function verifyPublicDocumentFile(
   code: string,
   file: File,

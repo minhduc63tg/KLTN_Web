@@ -9,6 +9,17 @@ import type {
 export const anchorRequestTimeoutMs = 30_000;
 export const verificationRequestTimeoutMs = 30_000;
 
+export async function releaseMissingAnchor(
+  batchId: string,
+): Promise<AnchorBatchResponse> {
+  const { data } = await apiClient.post<AnchorBatchResponse>(
+    `/blockchain/anchors/${batchId}/release-missing`,
+    {},
+    { timeout: verificationRequestTimeoutMs },
+  );
+  return data;
+}
+
 function filePayload(file: File): FormData {
   const formData = new FormData();
   formData.append('file', file, file.name);

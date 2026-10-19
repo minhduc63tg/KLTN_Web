@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { QrCode } from 'lucide-react';
+import { useId } from 'react';
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import {
@@ -23,10 +24,11 @@ export function PublicVerificationPanel({
   documentLabel,
   onIssue,
 }: PublicVerificationPanelProps) {
+  const titleId = useId();
   const issueMutation = useMutation({ mutationFn: onIssue });
 
   return (
-    <section className="space-y-6" aria-labelledby="public-verification-title">
+    <section className="space-y-6" aria-labelledby={titleId}>
       <Card className="border-info/20 bg-info-soft/30">
         <CardHeader>
           <div className="flex items-start gap-3">
@@ -34,9 +36,7 @@ export function PublicVerificationPanel({
               <QrCode aria-hidden="true" className="size-5" />
             </span>
             <div>
-              <CardTitle id="public-verification-title">
-                Xác minh công khai bằng QR
-              </CardTitle>
+              <CardTitle id={titleId}>Xác minh công khai bằng QR</CardTitle>
               <CardDescription className="mt-1">
                 Phát hành đường dẫn để người nhận tự kiểm tra {documentLabel}
                 mà không cần tài khoản ContractHub.

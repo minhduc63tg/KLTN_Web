@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/formatters/date';
+import { getVerificationTargetLabel } from '@/features/blockchain/utils/verification-result';
 
 import type { IssuePublicVerificationResponse } from '../types/qr';
 import { createPublicVerificationUrl } from '../utils/public-verification-url';
@@ -62,8 +63,7 @@ export function PublicVerificationQrCard({
       : null;
   const generationFailed = failedCode === result.verificationCode;
 
-  const targetLabel =
-    result.targetType === 'CONTRACT_VERSION' ? 'Phiên bản hợp đồng' : 'Phụ lục';
+  const targetLabel = getVerificationTargetLabel(result.targetType);
 
   return (
     <Card>

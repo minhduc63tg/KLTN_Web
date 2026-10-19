@@ -1,11 +1,11 @@
 import type {
-  AnchorTargetType,
+  VerificationTargetType,
   VerificationChecks,
   VerificationDisplayResult,
 } from '@/features/blockchain/types/blockchain';
 
 export interface IssuePublicVerificationResponse {
-  targetType: AnchorTargetType;
+  targetType: VerificationTargetType;
   verificationCode: string;
   verificationPath: string;
   issuedAt: string;

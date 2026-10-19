@@ -1,3 +1,5 @@
+import type { BlockchainVerificationMetadata } from '@/features/blockchain/types/blockchain';
+
 export interface SigningEvidence {
   id: string;
   signerId: string;
@@ -25,17 +27,24 @@ export interface FinalArtifact {
   evidence: SigningEvidence[];
 }
 
-export interface FinalArtifactVerification {
+export interface FinalArtifactVerification extends BlockchainVerificationMetadata {
   verified: boolean;
   finalArtifactId: string;
+  targetType: 'CONTRACT' | 'APPENDIX';
+  documentId: string;
   anchorBatchId: string;
   fileHash: string;
+  uploadedFileHash: string | null;
   merkleRoot: string;
   txHash: string;
+  chainBatchId: string | null;
+  chainTimestamp: string | null;
+  executor: string | null;
   checks: {
+    uploadedFileMatchesArtifact: boolean | null;
     fileHashMatchesAnchor: boolean;
     merkleProofValid: boolean;
     transactionConfirmed: boolean;
-    onChainRootMatches: boolean;
+    onChainRootMatches: boolean | null;
   };
 }

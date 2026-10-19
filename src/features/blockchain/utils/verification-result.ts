@@ -2,6 +2,7 @@ import type {
   AuthenticatedVerificationResponse,
   VerificationDisplayResult,
   VerificationResult,
+  VerificationTargetType,
 } from '../types/blockchain';
 
 export type VerificationCheckKey =
@@ -19,27 +20,70 @@ export interface VerificationCheckItem {
 }
 
 export interface VerificationPresentation {
+  tone?: 'warning';
   badgeLabel: string;
   alertTitle: string;
   alertDescription: string;
 }
 
+export function getVerificationTargetLabel(
+  target: VerificationTargetType,
+): string {
+  return {
+    CONTRACT_VERSION: 'Phiên bản hợp đồng',
+    APPENDIX: 'Phụ lục',
+    FINAL_ARTIFACT: 'PDF ký cuối',
+  }[target];
+}
+
 export function getVerificationPresentation(
   result: VerificationDisplayResult,
 ): VerificationPresentation {
+  const isFinalPdf = result.targetType === 'FINAL_ARTIFACT';
+  const referenceLabel = isFinalPdf ? 'PDF cuối đã lưu' : 'tài liệu gốc';
+  const unavailableEvidence =
+    result.blockchainStatus &&
+    {
+      TRANSACTION_NOT_FOUND:
+        'Không tìm thấy giao dịch đã lưu trên mạng blockchain đang được đối chiếu. Có thể lịch sử mạng local đã bị reset. Đây không phải kết luận hash của file sai.',
+      NETWORK_MISMATCH: `Bằng chứng cũ thuộc Chain ID ${result.chainId ?? 'không rõ'}, trong khi hệ thống đang dùng Chain ID ${result.configuredChainId ?? 'khác'}. Cần ghi nhận trên mạng mới; giao dịch cũ không tự chuyển mạng.`,
+      DEPLOYMENT_MISMATCH:
+        'Bản ghi này thuộc một lần triển khai smart contract khác. Chưa có bằng chứng phù hợp với cấu hình hiện tại.',
+      PENDING_CONFIRMATIONS:
+        'Giao dịch chưa đủ số block xác nhận yêu cầu. Hãy kiểm tra lại sau, không gửi lại giao dịch.',
+      VERIFIED: '',
+      TRANSACTION_REVERTED: '',
+      EVIDENCE_MISMATCH: '',
+    }[result.blockchainStatus];
+  if (
+    unavailableEvidence &&
+    result.checks.uploadedFileMatchesDocument !== false
+  ) {
+    return {
+      tone: 'warning',
+      badgeLabel:
+        result.blockchainStatus === 'NETWORK_MISMATCH'
+          ? 'Bằng chứng thuộc mạng khác'
+          : 'Chưa xác minh blockchain',
+      alertTitle:
+        result.checks.uploadedFileMatchesDocument === true
+          ? `File khớp ${referenceLabel}, nhưng chưa xác minh được blockchain`
+          : 'Chưa đủ bằng chứng blockchain để xác minh bản ghi',
+      alertDescription: unavailableEvidence,
+    };
+  }
   if (result.uploadedFileHash !== null) {
     if (result.verified) {
       return {
         badgeLabel: 'File đã xác minh',
         alertTitle: 'File tải lên đã được xác minh',
-        alertDescription:
-          'File tải lên khớp tài liệu gốc và tất cả kiểm tra blockchain đều đạt.',
+        alertDescription: `File tải lên khớp ${referenceLabel} và tất cả kiểm tra blockchain đều đạt.`,
       };
     }
     if (result.checks.uploadedFileMatchesDocument === false) {
       return {
         badgeLabel: 'File không khớp',
-        alertTitle: 'File tải lên không khớp tài liệu gốc',
+        alertTitle: `File tải lên không khớp ${referenceLabel}`,
         alertDescription:
           'SHA-256 của file này khác hash tài liệu đã lưu. Các mục Đạt về bản ghi gốc và giao dịch trên chain không xác nhận file bạn tải lên.',
       };
@@ -47,7 +91,9 @@ export function getVerificationPresentation(
     if (result.checks.uploadedFileMatchesDocument === true) {
       return {
         badgeLabel: 'Blockchain chưa đạt',
-        alertTitle: 'File khớp bản gốc, nhưng xác minh blockchain chưa đạt',
+        alertTitle: isFinalPdf
+          ? 'File khớp PDF cuối, nhưng xác minh blockchain chưa đạt'
+          : 'File khớp bản gốc, nhưng xác minh blockchain chưa đạt',
         alertDescription:
           'SHA-256 của file tải lên khớp tài liệu đã lưu, nhưng có kiểm tra về Merkle proof hoặc giao dịch không đạt.',
       };
@@ -63,13 +109,17 @@ export function getVerificationPresentation(
   return result.verified
     ? {
         badgeLabel: 'Bản ghi đã xác minh',
-        alertTitle: 'Bản ghi gốc đã được xác minh',
+        alertTitle: isFinalPdf
+          ? 'Bản ghi PDF cuối đã được xác minh'
+          : 'Bản ghi gốc đã được xác minh',
         alertDescription:
           'Hash đã lưu và bằng chứng trên blockchain khớp nhau. Chưa có file riêng nào được tải lên để đối chiếu.',
       }
     : {
         badgeLabel: 'Bản ghi chưa xác minh',
-        alertTitle: 'Bản ghi gốc chưa đạt xác minh',
+        alertTitle: isFinalPdf
+          ? 'Bản ghi PDF cuối chưa đạt xác minh'
+          : 'Bản ghi gốc chưa đạt xác minh',
         alertDescription:
           'Có kiểm tra dữ liệu lưu trữ hoặc blockchain không đạt. Chưa có file riêng nào được đối chiếu.',
       };
@@ -80,6 +130,10 @@ export function normalizeVerificationResult(
 ): VerificationResult {
   const commonResult = {
     verified: response.verified,
+    blockchainStatus: response.blockchainStatus,
+    chainId: response.chainId,
+    configuredChainId: response.configuredChainId,
+    contractAddress: response.contractAddress,
     contractId: response.contractId,
     anchorBatchId: response.anchorBatchId,
     fileHash: response.fileHash,
@@ -123,14 +177,18 @@ export function normalizeVerificationResult(
 export function getVerificationCheckItems(
   result: VerificationDisplayResult,
 ): VerificationCheckItem[] {
-  const documentLabel =
-    result.targetType === 'CONTRACT_VERSION' ? 'phiên bản hợp đồng' : 'phụ lục';
+  const documentLabel = getVerificationTargetLabel(
+    result.targetType,
+  ).toLowerCase();
+  const isFinalPdf = result.targetType === 'FINAL_ARTIFACT';
   const hasUploadedFile = result.uploadedFileHash !== null;
 
   return [
     {
       key: 'uploadedFileMatchesDocument',
-      label: 'File tải lên khớp tài liệu gốc',
+      label: isFinalPdf
+        ? 'File tải lên khớp PDF cuối'
+        : 'File tải lên khớp tài liệu gốc',
       description:
         result.checks.uploadedFileMatchesDocument === null
           ? 'Chưa tải file lên để đối chiếu.'
@@ -139,7 +197,9 @@ export function getVerificationCheckItems(
     },
     {
       key: 'fileHashMatchesAnchor',
-      label: 'Hash tài liệu gốc khớp anchor',
+      label: isFinalPdf
+        ? 'Hash PDF cuối khớp anchor'
+        : 'Hash tài liệu gốc khớp anchor',
       description: `SHA-256 đã lưu của ${documentLabel} khớp leaf hash trong bản ghi anchor.`,
       value: result.checks.fileHashMatchesAnchor,
     },
@@ -147,7 +207,9 @@ export function getVerificationCheckItems(
       key: 'merkleProofValid',
       label: hasUploadedFile
         ? 'File tải lên khớp Merkle proof'
-        : 'Merkle proof của bản ghi gốc hợp lệ',
+        : isFinalPdf
+          ? 'Merkle proof của PDF cuối hợp lệ'
+          : 'Merkle proof của bản ghi gốc hợp lệ',
       description: hasUploadedFile
         ? 'SHA-256 của file tải lên được kiểm tra bằng proof đã lưu với Merkle root.'
         : 'SHA-256 đã lưu được kiểm tra bằng Merkle proof với Merkle root.',
@@ -157,13 +219,27 @@ export function getVerificationCheckItems(
       key: 'transactionConfirmed',
       label: 'Giao dịch đã xác nhận',
       description:
-        'Transaction receipt hợp lệ và chứa sự kiện anchor tương ứng.',
-      value: result.checks.transactionConfirmed,
+        result.blockchainStatus === 'TRANSACTION_NOT_FOUND'
+          ? 'Không tìm thấy transaction receipt trên mạng này; chưa thể xác nhận bằng chứng blockchain.'
+          : result.blockchainStatus === 'NETWORK_MISMATCH'
+            ? 'Chưa đối chiếu giao dịch vì bằng chứng thuộc mạng khác với RPC đang cấu hình.'
+            : 'Transaction receipt hợp lệ và chứa sự kiện anchor tương ứng.',
+      value: [
+        'TRANSACTION_NOT_FOUND',
+        'NETWORK_MISMATCH',
+        'DEPLOYMENT_MISMATCH',
+        'PENDING_CONFIRMATIONS',
+      ].includes(result.blockchainStatus ?? '')
+        ? null
+        : result.checks.transactionConfirmed,
     },
     {
       key: 'onChainRootMatches',
       label: 'Merkle root trên chain khớp',
-      description: 'Root trong smart contract khớp root của bản ghi anchor.',
+      description:
+        result.checks.onChainRootMatches === null
+          ? 'Chưa đọc được bằng chứng trên chain để so sánh Merkle root; không kết luận root bị sai.'
+          : 'Root trong smart contract khớp root của bản ghi anchor.',
       value: result.checks.onChainRootMatches,
     },
   ];

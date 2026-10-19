@@ -269,7 +269,7 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
             onVerifyStored={() => verifyAppendix(appendix.id)}
           />
           <PublicVerificationPanel
-            documentLabel={`phụ lục ${appendix.code}`}
+            documentLabel={`file nguồn của phụ lục ${appendix.code}`}
             key={`public-${appendix.id}`}
             onIssue={() => issueAppendixVerification(appendix.id)}
           />
