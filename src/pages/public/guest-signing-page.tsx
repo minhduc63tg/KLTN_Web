@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
   requestGuestOtp,
   signAsGuest,
+  declineAsGuest,
   verifyGuestOtp,
 } from '@/features/guest-signing/api/guest-signing-api';
 import { GuestInvitationForm } from '@/features/guest-signing/components/guest-invitation-form';
@@ -100,6 +101,7 @@ export function GuestSigningPage() {
 
   const handleUseAnotherInvitation = () => {
     guestSigningStorage.clear();
+    guestSigningStorage.clear();
     setInvitationToken(null);
     setInvitationSeed('');
     setChallenge(null);
@@ -125,6 +127,25 @@ export function GuestSigningPage() {
   };
 
   const currentStep = result ? 4 : authorization ? 3 : challenge ? 2 : 1;
+  const handleDecline = async (reason: string) => {
+    if (!authorization) return;
+    const declined = await declineAsGuest(
+      authorization.signerId,
+      authorization.guestSigningToken,
+      reason,
+    );
+    guestSigningStorage.clear();
+    setAuthorization(null);
+    setChallenge(null);
+    setInvitationToken(null);
+    setResult(declined);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${window.location.pathname}${window.location.search}`,
+    );
+    toast.success('Đã ghi nhận từ chối. Yêu cầu ký đã kết thúc.');
+  };
 
   return (
     <div className="bg-muted/30 min-h-screen">
@@ -177,6 +198,7 @@ export function GuestSigningPage() {
         ) : authorization ? (
           <GuestSignatureForm
             authorization={authorization}
+            onDecline={handleDecline}
             onSign={handleSign}
             onRecoverSession={handleRecoverSession}
             onUseAnotherInvitation={handleUseAnotherInvitation}

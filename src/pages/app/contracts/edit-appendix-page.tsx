@@ -71,15 +71,23 @@ function EditAppendix({ contractId, appendixId }: EditAppendixProps) {
   }
   const changesDisabledReason = getAppendixChangesDisabledReason(
     contract.status,
+    contract.archivedAt,
   );
-  if (changesDisabledReason || appendix.status !== 'DRAFT') {
+  if (
+    changesDisabledReason ||
+    appendix.status !== 'DRAFT' ||
+    appendix.archivedAt ||
+    contract.archivedAt
+  ) {
     return (
       <div className="space-y-6">
         <PageHeader
           description={
-            appendix.status !== 'DRAFT'
-              ? 'Phụ lục đã bắt đầu ký hoặc đã hoàn tất nên nội dung không thể thay đổi.'
-              : changesDisabledReason
+            appendix.archivedAt
+              ? 'Phụ lục đang lưu trữ. Hãy khôi phục trước khi chỉnh sửa bản nháp.'
+              : appendix.status !== 'DRAFT'
+                ? 'Phụ lục đã bắt đầu ký hoặc đã hoàn tất nên nội dung không thể thay đổi.'
+                : changesDisabledReason
           }
           title="Không thể chỉnh sửa phụ lục"
         />

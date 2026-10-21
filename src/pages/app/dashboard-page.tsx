@@ -36,6 +36,7 @@ import { signerKeys } from '@/features/signers/api/signer-keys';
 const recentContractParams = {
   page: 1,
   limit: 5,
+  archive: 'all',
 } as const satisfies ContractListParams;
 
 const dashboardPartnerParams = {

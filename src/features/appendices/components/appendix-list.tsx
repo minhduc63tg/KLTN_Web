@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -52,7 +53,9 @@ export function AppendixList({
           <TableBody>
             {appendices.map((appendix) => {
               const canChange =
-                contractAllowsAppendixChanges && appendix.status === 'DRAFT';
+                contractAllowsAppendixChanges &&
+                appendix.status === 'DRAFT' &&
+                !appendix.archivedAt;
               return (
                 <TableRow key={appendix.id}>
                   <TableCell>
@@ -70,6 +73,11 @@ export function AppendixList({
                   </TableCell>
                   <TableCell>
                     <AppendixStatusBadge status={appendix.status} />
+                    {appendix.archivedAt ? (
+                      <Badge variant="secondary" className="ml-2">
+                        Đã lưu trữ
+                      </Badge>
+                    ) : null}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDateOnly(appendix.effectiveDate)}
@@ -135,7 +143,9 @@ export function AppendixList({
       <div className="grid gap-4 lg:hidden">
         {appendices.map((appendix) => {
           const canChange =
-            contractAllowsAppendixChanges && appendix.status === 'DRAFT';
+            contractAllowsAppendixChanges &&
+            appendix.status === 'DRAFT' &&
+            !appendix.archivedAt;
           return (
             <Card
               className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
@@ -152,6 +162,9 @@ export function AppendixList({
                         {appendix.code}
                       </span>
                       <AppendixStatusBadge status={appendix.status} />
+                      {appendix.archivedAt ? (
+                        <Badge variant="secondary">Đã lưu trữ</Badge>
+                      ) : null}
                     </div>
                     <CardTitle className="mt-2 truncate text-base">
                       {appendix.title}

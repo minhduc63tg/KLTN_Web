@@ -83,7 +83,7 @@ export function RegisteredSignDialog({
       <AlertDialogTrigger asChild>
         <Button size="sm" type="button">
           <FileSignature aria-hidden="true" />
-          Ký tài liệu
+          Xem và ký
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent className={'sm:max-w-4xl'}>

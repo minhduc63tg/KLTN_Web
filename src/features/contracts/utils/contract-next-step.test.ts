@@ -27,4 +27,9 @@ describe('contract next step presentation', () => {
     expect(getContractNextStep('SIGNED', 1).route).toBe('versions');
     expect(getContractNextStep('ARCHIVED', 1).route).toBe('versions');
   });
+  it('does not describe a request that expired while partially signed as fully signed', () => {
+    const step = getContractNextStep('EXPIRED', 1, 'frozen-version', true);
+    expect(step.title).toBe('Yêu cầu đã hết hạn khi chưa ký đủ');
+    expect(step.actionLabel).not.toContain('Xác minh');
+  });
 });

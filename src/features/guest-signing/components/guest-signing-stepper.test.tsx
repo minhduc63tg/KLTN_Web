@@ -10,7 +10,7 @@ describe('GuestSigningStepper', () => {
     );
 
     expect(markup.match(/aria-current="step"/g)).toHaveLength(1);
-    expect(markup).toContain('Ký');
-    expect(markup).toContain('Hoàn tất');
+    expect(markup).toContain('Xem và xử lý');
+    expect(markup).toContain('Kết quả');
   });
 });

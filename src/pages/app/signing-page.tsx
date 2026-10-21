@@ -16,6 +16,7 @@ import {
   listMySigningAssignments,
   getMySigningAssignmentSummary,
   signAsRegistered,
+  declineAsRegistered,
 } from '@/features/signers/api/signer-api';
 import { signerKeys } from '@/features/signers/api/signer-keys';
 import { SigningAssignmentList } from '@/features/signers/components/signing-assignment-list';
@@ -63,10 +64,12 @@ export function SigningPage() {
   const assignmentsQuery = useQuery({
     queryKey: signerKeys.mineList(listParams),
     queryFn: () => listMySigningAssignments(listParams),
+    refetchInterval: 30_000,
   });
   const summaryQuery = useQuery({
     queryKey: signerKeys.mineSummary(),
     queryFn: getMySigningAssignmentSummary,
+    refetchInterval: 30_000,
   });
   const signMutation = useMutation({
     mutationFn: ({ signer, values }: SignRequest) =>
@@ -129,6 +132,17 @@ export function SigningPage() {
     toast.success(`Đã ký ${document.label.toLowerCase()} thành công.`);
   };
 
+  const handleDecline = async (signer: SigningAssignment, reason: string) => {
+    await declineAsRegistered(signer.id, reason);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: signerKeys.all }),
+      queryClient.invalidateQueries({ queryKey: contractKeys.all }),
+      queryClient.invalidateQueries({ queryKey: appendixKeys.all }),
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] }),
+    ]);
+    toast.success('Đã ghi nhận từ chối. Yêu cầu ký này đã kết thúc.');
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -172,6 +186,7 @@ export function SigningPage() {
         <div className="space-y-4">
           <SigningAssignmentList
             assignments={assignments}
+            onDecline={handleDecline}
             onSign={handleSign}
           />
           <Pagination

@@ -45,6 +45,7 @@ function CreateAppendix({ contractId }: { contractId: string }) {
   const contract = contractQuery.data;
   const changesDisabledReason = getAppendixChangesDisabledReason(
     contract.status,
+    contract.archivedAt,
   );
   if (changesDisabledReason) {
     return (

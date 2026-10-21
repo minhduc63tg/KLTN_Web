@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { FormField } from '@/components/common/form-field';
+import { DeclineSigningDialog } from '@/features/signers/components/decline-signing-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ import type { GuestSigningAuthorization } from '../types/guest-signing';
 import { getGuestSigningErrorMessage } from '../utils/guest-signing-error-message';
 
 interface GuestSignatureFormProps {
+  onDecline: (reason: string) => Promise<void>;
   authorization: GuestSigningAuthorization;
   onSign: (values: SignDocumentFormValues) => Promise<void>;
   onUseAnotherInvitation: () => void;
@@ -49,6 +51,7 @@ interface GuestSignatureFormProps {
 
 export function GuestSignatureForm({
   authorization,
+  onDecline,
   onSign,
   onUseAnotherInvitation,
   onRecoverSession,
@@ -212,6 +215,13 @@ export function GuestSignatureForm({
             {form.formState.isSubmitting ? 'Đang ký…' : 'Kiểm tra và ký'}
           </Button>
         </form>
+        <div className="border-border flex justify-end border-t pt-4">
+          <DeclineSigningDialog
+            documentLabel={authorization.document.code}
+            onDecline={onDecline}
+            disabled={form.formState.isSubmitting || confirmOpen}
+          />
+        </div>
 
         <AlertDialog
           onOpenChange={(nextOpen) => {

@@ -12,6 +12,7 @@ import {
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { ErrorState } from '@/components/common/error-state';
+import { DocumentLifecyclePanel } from '@/features/document-lifecycle/components/document-lifecycle-panel';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
@@ -38,6 +39,7 @@ function ContractDetail({ contractId }: { contractId: string }) {
   const contractQuery = useQuery({
     queryKey: contractKeys.detail(contractId),
     queryFn: () => getContract(contractId),
+    refetchInterval: 30_000,
   });
 
   if (contractQuery.isPending) return <PageSkeleton variant="detail" />;
@@ -54,7 +56,7 @@ function ContractDetail({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  const isDraft = contract.status === 'DRAFT';
+  const isDraft = contract.status === 'DRAFT' && !contract.archivedAt;
 
   return (
     <div className="space-y-6">
@@ -101,13 +103,15 @@ function ContractDetail({ contractId }: { contractId: string }) {
         <ContractStatusBadge status={contract.status} />
         {!isDraft ? (
           <p className="text-muted-foreground text-sm">
-            Hợp đồng đã rời trạng thái bản nháp nên nội dung và phiên bản không
-            thể thay đổi.
+            {contract.archivedAt
+              ? 'Hồ sơ đang lưu trữ. Khôi phục hồ sơ để tiếp tục các thao tác được phép.'
+              : 'Hợp đồng đã rời trạng thái bản nháp nên nội dung và phiên bản không thể thay đổi.'}
           </p>
         ) : null}
       </div>
 
       <ContractWorkspaceNav contractId={contract.id} />
+      <DocumentLifecyclePanel document={contract} kind="contract" />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <Card>
@@ -127,7 +131,11 @@ function ContractDetail({ contractId }: { contractId: string }) {
               <MetadataItem
                 icon={CalendarDays}
                 label="Ngày hiệu lực"
-                value={formatDateOnly(contract.effectiveDate)}
+                value={
+                  contract.effectiveDate
+                    ? formatDateOnly(contract.effectiveDate)
+                    : 'Từ khi ký đủ (không đặt ngày riêng)'
+                }
               />
               <MetadataItem
                 icon={CalendarDays}
@@ -159,7 +167,9 @@ function ContractDetail({ contractId }: { contractId: string }) {
         </Card>
 
         <div className="space-y-6">
-          <ContractNextStepCard contract={contract} />
+          {!contract.archivedAt ? (
+            <ContractNextStepCard contract={contract} />
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>Thành phần hồ sơ</CardTitle>

@@ -8,6 +8,7 @@ export const contractStatuses = [
   'ACTIVE',
   'EXPIRED',
   'CANCELLED',
+  'REJECTED',
   'ARCHIVED',
 ] as const;
 
@@ -18,6 +19,10 @@ export const contractWorkflowStatuses = [
   'PENDING_SIGNATURE',
   'PARTIALLY_SIGNED',
   'SIGNED',
+  'ACTIVE',
+  'EXPIRED',
+  'CANCELLED',
+  'REJECTED',
 ] as const;
 
 export type ContractStatus = (typeof contractStatuses)[number];
@@ -31,6 +36,9 @@ export interface ContractPartner {
 }
 
 export interface Contract {
+  archivedAt?: string | null;
+  closedAt?: string | null;
+  closureReason?: string | null;
   id: string;
   code: string;
   title: string;
@@ -52,6 +60,7 @@ export interface Contract {
 }
 
 export interface ContractListParams {
+  archive?: 'working' | 'archived' | 'all';
   page: number;
   limit: number;
   status?: ContractStatus;

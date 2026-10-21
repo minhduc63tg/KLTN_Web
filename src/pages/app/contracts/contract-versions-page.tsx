@@ -50,7 +50,7 @@ function ContractVersions({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  const isDraft = contract.status === 'DRAFT';
+  const isDraft = contract.status === 'DRAFT' && !contract.archivedAt;
 
   return (
     <div className="space-y-6">

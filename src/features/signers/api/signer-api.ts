@@ -105,3 +105,14 @@ export async function signAsRegistered(
   );
   return data;
 }
+
+export async function declineAsRegistered(
+  signerId: string,
+  reason: string,
+): Promise<Signer> {
+  const { data } = await apiClient.post<Signer>(
+    `/signers/${signerId}/decline`,
+    { reason },
+  );
+  return data;
+}

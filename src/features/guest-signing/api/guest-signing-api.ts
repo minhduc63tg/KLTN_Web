@@ -58,3 +58,15 @@ export async function loadGuestSigningDocument(
   );
   return data;
 }
+
+export async function declineAsGuest(
+  signerId: string,
+  guestSigningToken: string,
+  reason: string,
+): Promise<GuestSigningResult> {
+  const { data } = await unauthenticatedApiClient.post<GuestSigningResult>(
+    `/guest-signing/signers/${signerId}/decline`,
+    { guestSigningToken, reason },
+  );
+  return data;
+}

@@ -18,6 +18,7 @@ export function ContractNextStepCard({ contract }: { contract: Contract }) {
     contract.status,
     contract.versionCount,
     contract.signingVersionId,
+    contract.status === 'EXPIRED' && Boolean(contract.closedAt),
   );
 
   return (

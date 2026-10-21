@@ -76,6 +76,11 @@ export function SignerList({
                       pendingLabel={canManage ? 'Đã cấu hình' : 'Đang chờ ký'}
                       status={signer.status}
                     />
+                    {signer.declineReason ? (
+                      <p className="max-w-72 text-xs break-words whitespace-pre-wrap">
+                        Lý do từ chối: {signer.declineReason}
+                      </p>
+                    ) : null}
                     {!signer.userId ? (
                       <div className="text-muted-foreground space-y-0.5 text-xs">
                         <p>
@@ -107,7 +112,10 @@ export function SignerList({
                 <TableCell>
                   <div className="flex flex-wrap justify-end gap-2">
                     {!signer.userId &&
-                    signer.status !== 'SIGNED' &&
+                    ['PENDING', 'OTP_VERIFIED', 'EXPIRED'].includes(
+                      signer.status,
+                    ) &&
+                    signer.invitationExpiresAt &&
                     signer.invitationDeliveryStatus !== 'NOT_SENT' ? (
                       <RenewInvitationDialog
                         isPending={pendingSignerId === signer.id}
@@ -191,8 +199,14 @@ export function SignerList({
                   Đã ký lúc {formatDateTime(signer.signedAt)}
                 </p>
               ) : null}
+              {signer.declineReason ? (
+                <p className="text-sm break-words whitespace-pre-wrap">
+                  Lý do từ chối: {signer.declineReason}
+                </p>
+              ) : null}
               {!signer.userId &&
-              signer.status !== 'SIGNED' &&
+              ['PENDING', 'OTP_VERIFIED', 'EXPIRED'].includes(signer.status) &&
+              signer.invitationExpiresAt &&
               signer.invitationDeliveryStatus !== 'NOT_SENT' ? (
                 <div className="border-border/70 flex flex-wrap justify-end gap-2 border-t pt-4">
                   <RenewInvitationDialog

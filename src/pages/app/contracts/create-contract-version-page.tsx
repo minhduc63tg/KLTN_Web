@@ -49,11 +49,15 @@ function CreateContractVersion({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  if (contract.status !== 'DRAFT') {
+  if (contract.status !== 'DRAFT' || contract.archivedAt) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Chỉ hợp đồng còn ở trạng thái bản nháp mới có thể nhận thêm phiên bản."
+          description={
+            contract.archivedAt
+              ? 'Hồ sơ đang lưu trữ. Hãy khôi phục trước khi thêm phiên bản cho bản nháp.'
+              : 'Chỉ hợp đồng còn ở trạng thái bản nháp mới có thể nhận thêm phiên bản.'
+          }
           title="Không thể tạo phiên bản"
         />
         <Button asChild variant="outline">

@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -68,6 +69,11 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                 </TableCell>
                 <TableCell>
                   <ContractStatusBadge status={contract.status} />
+                  {contract.archivedAt ? (
+                    <Badge variant="secondary" className="ml-2">
+                      Đã lưu trữ
+                    </Badge>
+                  ) : null}
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatDateOnly(contract.effectiveDate)}
@@ -86,7 +92,7 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                         Xem
                       </Link>
                     </Button>
-                    {contract.status === 'DRAFT' ? (
+                    {contract.status === 'DRAFT' && !contract.archivedAt ? (
                       <>
                         <Button
                           asChild
@@ -126,6 +132,9 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                       {contract.code}
                     </span>
                     <ContractStatusBadge status={contract.status} />
+                    {contract.archivedAt ? (
+                      <Badge variant="secondary">Đã lưu trữ</Badge>
+                    ) : null}
                   </div>
                   <CardTitle className="mt-2 text-base">
                     <Link
@@ -164,7 +173,7 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                     <ArrowRight aria-hidden="true" />
                   </Link>
                 </Button>
-                {contract.status === 'DRAFT' ? (
+                {contract.status === 'DRAFT' && !contract.archivedAt ? (
                   <>
                     <Button asChild size="sm" variant="outline">
                       <Link to={`/app/contracts/${contract.id}/edit`}>Sửa</Link>

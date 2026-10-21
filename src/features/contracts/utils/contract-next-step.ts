@@ -11,6 +11,7 @@ export function getContractNextStep(
   status: ContractStatus,
   versionCount: number,
   signingVersionId: string | null = null,
+  unsignedExpired = false,
 ): ContractNextStep {
   if (status === 'DRAFT' && versionCount === 0) {
     return {
@@ -56,6 +57,14 @@ export function getContractNextStep(
     signingVersionId &&
     (status === 'ACTIVE' || status === 'EXPIRED' || status === 'ARCHIVED')
   ) {
+    if (status === 'EXPIRED' && unsignedExpired)
+      return {
+        actionLabel: 'Xem tài liệu đã chốt',
+        title: 'Yêu cầu đã hết hạn khi chưa ký đủ',
+        description:
+          'Tài liệu và chữ ký đã có được giữ để tra cứu. Hồ sơ này chưa phải hợp đồng đã ký hoàn tất.',
+        route: `versions/${signingVersionId}`,
+      };
     return {
       actionLabel: 'Xác minh phiên bản ký',
       description:
@@ -65,11 +74,11 @@ export function getContractNextStep(
     };
   }
 
-  if (status === 'CANCELLED' && signingVersionId) {
+  if ((status === 'CANCELLED' || status === 'REJECTED') && signingVersionId) {
     return {
       actionLabel: 'Xem phiên bản ký',
       description:
-        'Hợp đồng đã huỷ không thể tạo anchor mới; phiên bản ký vẫn có thể được mở để tra cứu.',
+        'Yêu cầu ký đã kết thúc, không thể ghi nhận như hồ sơ đã ký đủ. Tài liệu và bằng chứng đã có vẫn được giữ để tra cứu.',
       route: `versions/${signingVersionId}`,
       title: 'Tra cứu phiên bản ký',
     };

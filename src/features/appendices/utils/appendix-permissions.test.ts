@@ -6,7 +6,7 @@ import {
 } from './appendix-permissions';
 
 describe('appendix permissions', () => {
-  it.each(['DRAFT', 'SIGNED', 'ACTIVE', 'EXPIRED'] as const)(
+  it.each(['DRAFT', 'SIGNED', 'ACTIVE'] as const)(
     'allows appendix drafts for %s contracts',
     (status) => {
       expect(canManageAppendicesForContract(status)).toBe(true);
@@ -18,6 +18,8 @@ describe('appendix permissions', () => {
     'PENDING_SIGNATURE',
     'PARTIALLY_SIGNED',
     'CANCELLED',
+    'EXPIRED',
+    'REJECTED',
     'ARCHIVED',
   ] as const)('blocks appendix changes for %s contracts', (status) => {
     expect(canManageAppendicesForContract(status)).toBe(false);

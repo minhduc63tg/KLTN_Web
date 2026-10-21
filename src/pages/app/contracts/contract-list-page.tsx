@@ -4,6 +4,8 @@ import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/common/empty-state';
+import { ArchiveScopeFilter } from '@/features/document-lifecycle/components/archive-scope-filter';
+import { readArchiveScope } from '@/features/document-lifecycle/lifecycle-ux';
 import { ErrorState } from '@/components/common/error-state';
 import {
   FilterToolbar,
@@ -45,16 +47,18 @@ export function ContractListPage() {
   const page = readPositivePage(searchParams.get('page'));
   const search = searchParams.get('search')?.trim() ?? '';
   const status = readStatus(searchParams.get('status'));
+  const archive = readArchiveScope(searchParams.get('archive'));
   const partnerId = searchParams.get('partnerId')?.trim() || undefined;
   const params = useMemo<ContractListParams>(
     () => ({
       page,
       limit: PAGE_SIZE,
+      archive,
       ...(search ? { search } : {}),
       ...(status ? { status } : {}),
       ...(partnerId ? { partnerId } : {}),
     }),
-    [page, partnerId, search, status],
+    [page, partnerId, search, status, archive],
   );
   const contractsQuery = useQuery({
     queryKey: contractKeys.list(params),
@@ -82,7 +86,9 @@ export function ContractListPage() {
     [setSearchParams],
   );
 
-  const hasFilters = Boolean(search || status || partnerId);
+  const hasFilters = Boolean(
+    search || status || partnerId || archive !== 'working',
+  );
   const activeFilters: ActiveFilter[] = [];
   if (search) {
     activeFilters.push({
@@ -173,6 +179,7 @@ export function ContractListPage() {
             </option>
           ))}
         </Select>
+        <ArchiveScopeFilter />
       </FilterToolbar>
 
       {contractsQuery.isPending ? <PageSkeleton /> : null}

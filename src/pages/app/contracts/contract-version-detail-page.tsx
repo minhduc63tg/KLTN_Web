@@ -96,7 +96,7 @@ function ContractVersionDetail({
       <PageHeader
         actions={
           <div className="flex flex-wrap gap-2">
-            {contract.status === 'DRAFT' ? (
+            {contract.status === 'DRAFT' && !contract.archivedAt ? (
               <Button asChild>
                 <Link to={`/app/contracts/${contract.id}/signers`}>
                   <UsersRound aria-hidden="true" />
@@ -171,7 +171,9 @@ function ContractVersionDetail({
         version={version}
       />
 
-      {isSigningVersion ? (
+      {isSigningVersion &&
+      !['CANCELLED', 'REJECTED'].includes(contract.status) &&
+      !(contract.status === 'EXPIRED' && contract.closedAt) ? (
         <>
           <DocumentTrustPanel
             anchorDisabledReason={getContractAnchorDisabledReason(

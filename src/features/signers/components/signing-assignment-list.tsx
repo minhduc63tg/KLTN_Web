@@ -29,10 +29,12 @@ import {
   getSignerDocumentReference,
 } from '../utils/signing-assignment';
 import { RegisteredSignDialog } from './registered-sign-dialog';
+import { DeclineSigningDialog } from './decline-signing-dialog';
 import { SignerStatusBadge } from './signer-status-badge';
 
 interface SigningAssignmentListProps {
   assignments: SigningAssignment[];
+  onDecline: (signer: SigningAssignment, reason: string) => Promise<void>;
   onSign: (
     signer: SigningAssignment,
     values: SignDocumentFormValues,
@@ -74,7 +76,9 @@ function SignedDocumentAction({ signer }: { signer: Signer }) {
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch {
-      toast.error('Không thể mở tài liệu đã ký.');
+      toast.error(
+        'Không thể mở tài liệu. Hãy tải lại hoặc liên hệ chủ sở hữu.',
+      );
     } finally {
       setLoading(false);
     }
@@ -100,6 +104,7 @@ function SignedDocumentAction({ signer }: { signer: Signer }) {
 export function SigningAssignmentList({
   assignments,
   onSign,
+  onDecline,
 }: SigningAssignmentListProps) {
   return (
     <>
@@ -166,7 +171,8 @@ export function SigningAssignmentList({
                         />
                       ) : (
                         <>
-                          {signer.status === 'SIGNED' ? (
+                          {(signer.canViewDocument ??
+                          signer.status === 'SIGNED') ? (
                             <SignedDocumentAction signer={signer} />
                           ) : null}
                           <SignatureAction signer={signer} />
@@ -177,6 +183,21 @@ export function SigningAssignmentList({
                       <p className="text-muted-foreground mt-2 text-right text-xs">
                         {signer.canSignReason}
                       </p>
+                    ) : null}
+                    {signer.closureReason ? (
+                      <p className="mt-2 text-sm break-words whitespace-pre-wrap">
+                        Lý do kết thúc: {signer.closureReason}
+                      </p>
+                    ) : null}
+                    {canSignAsRegistered(signer) ? (
+                      <div className="mt-2 flex justify-end">
+                        <DeclineSigningDialog
+                          documentLabel={
+                            signer.document?.code ?? document.label
+                          }
+                          onDecline={(reason) => onDecline(signer, reason)}
+                        />
+                      </div>
                     ) : null}
                   </TableCell>
                 </TableRow>
@@ -238,6 +259,17 @@ export function SigningAssignmentList({
                     {signer.canSignReason}
                   </p>
                 ) : null}
+                {signer.closureReason ? (
+                  <p className="text-sm break-words whitespace-pre-wrap">
+                    Lý do kết thúc: {signer.closureReason}
+                  </p>
+                ) : null}
+                {canSignAsRegistered(signer) ? (
+                  <DeclineSigningDialog
+                    documentLabel={signer.document?.code ?? document.label}
+                    onDecline={(reason) => onDecline(signer, reason)}
+                  />
+                ) : null}
                 <div className="bg-surface-subtle/70 space-y-3 rounded-xl p-3.5">
                   <div className="flex justify-between gap-4">
                     <span className="text-muted-foreground">Vai trò ký</span>
@@ -261,6 +293,7 @@ export function SigningAssignmentList({
                   ) : null}
                 </div>
                 {canSignAsRegistered(signer) ||
+                signer.canViewDocument ||
                 signer.status === 'SIGNED' ||
                 signer.signatureImageUrl ? (
                   <div className="border-border/70 flex justify-end border-t pt-4">
@@ -271,7 +304,8 @@ export function SigningAssignmentList({
                       />
                     ) : (
                       <div className="flex flex-wrap justify-end gap-2">
-                        {signer.status === 'SIGNED' ? (
+                        {(signer.canViewDocument ??
+                        signer.status === 'SIGNED') ? (
                           <SignedDocumentAction signer={signer} />
                         ) : null}
                         <SignatureAction signer={signer} />

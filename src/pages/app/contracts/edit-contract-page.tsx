@@ -55,11 +55,15 @@ function EditContract({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  if (contract.status !== 'DRAFT') {
+  if (contract.status !== 'DRAFT' || contract.archivedAt) {
     return (
       <div className="space-y-6">
         <PageHeader
-          description="Hợp đồng đã rời trạng thái bản nháp nên nội dung không thể thay đổi."
+          description={
+            contract.archivedAt
+              ? 'Hồ sơ đang lưu trữ. Hãy khôi phục trước khi chỉnh sửa bản nháp.'
+              : 'Hợp đồng đã rời trạng thái bản nháp nên nội dung không thể thay đổi.'
+          }
           title="Không thể chỉnh sửa hợp đồng"
         />
         <Button asChild variant="outline">

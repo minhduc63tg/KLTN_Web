@@ -352,7 +352,7 @@ export function ContractExtractionPanel({
     },
   });
   const result = mutation.data ?? stored;
-  const canExtract = contract.status === 'DRAFT';
+  const canExtract = contract.status === 'DRAFT' && !contract.archivedAt;
 
   return (
     <section aria-labelledby="ai-extraction-title" className="space-y-6">

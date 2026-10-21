@@ -1,6 +1,10 @@
 import { ApiError } from '@/lib/api/api-error';
 
 const errorMessages: Record<string, string> = {
+  DOCUMENT_ARCHIVED:
+    'Hồ sơ đang lưu trữ. Chủ sở hữu cần khôi phục trước khi thay đổi.',
+  DOCUMENT_EXPIRED:
+    'Đã qua ngày hết hạn của hợp đồng; không thể mở hoặc tiếp tục yêu cầu ký.',
   CONTRACT_NOT_FOUND:
     'Không tìm thấy hợp đồng hoặc bạn không có quyền truy cập.',
   CONTRACT_CODE_ALREADY_EXISTS: 'Mã hợp đồng này đã được sử dụng.',

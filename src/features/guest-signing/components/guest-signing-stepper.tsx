@@ -13,8 +13,8 @@ interface GuestSigningStepperProps {
 const steps = [
   { step: 1, label: 'Lời mời', icon: KeyRound },
   { step: 2, label: 'Xác minh', icon: ShieldCheck },
-  { step: 3, label: 'Ký', icon: FileSignature },
-  { step: 4, label: 'Hoàn tất', icon: FileCheck2 },
+  { step: 3, label: 'Xem và xử lý', icon: FileSignature },
+  { step: 4, label: 'Kết quả', icon: FileCheck2 },
 ] as const;
 
 export function GuestSigningStepper({ currentStep }: GuestSigningStepperProps) {

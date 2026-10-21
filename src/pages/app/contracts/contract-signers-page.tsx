@@ -3,6 +3,8 @@ import { ArrowLeft, LockKeyhole } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 
 import { ErrorState } from '@/components/common/error-state';
+import { signingDeadlineReason } from '@/features/document-lifecycle/lifecycle-ux';
+import { DocumentLifecyclePanel } from '@/features/document-lifecycle/components/document-lifecycle-panel';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,7 @@ function ContractSigners({ contractId }: { contractId: string }) {
   const contractQuery = useQuery({
     queryKey: contractKeys.detail(contractId),
     queryFn: () => getContract(contractId),
+    refetchInterval: 30_000,
   });
   const versionsQuery = useQuery({
     queryKey: contractVersionKeys.list(contractId),
@@ -49,7 +52,7 @@ function ContractSigners({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  const canManage = contract.status === 'DRAFT';
+  const canManage = contract.status === 'DRAFT' && !contract.archivedAt;
 
   const handleSigningStarted = async () => {
     await Promise.all([
@@ -95,6 +98,7 @@ function ContractSigners({ contractId }: { contractId: string }) {
         ) : null}
       </div>
       <ContractWorkspaceNav contractId={contract.id} />
+      <DocumentLifecyclePanel document={contract} kind="contract" />
       <SignerManagement
         canManage={canManage}
         documentId={contract.id}
@@ -103,9 +107,10 @@ function ContractSigners({ contractId }: { contractId: string }) {
         onSigningStarted={handleSigningStarted}
         signingVersions={versionsQuery.data}
         startBlockedReason={
-          versionsQuery.data.length === 0
+          signingDeadlineReason(contract.expiryDate) ??
+          (versionsQuery.data.length === 0
             ? 'Cần tạo ít nhất một phiên bản hợp đồng trước khi bắt đầu.'
-            : undefined
+            : undefined)
         }
       />
     </div>

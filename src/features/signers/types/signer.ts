@@ -6,6 +6,7 @@ export const signerStatuses = [
   'SIGNED',
   'DECLINED',
   'EXPIRED',
+  'CANCELLED',
 ] as const;
 
 export type SignerStatus = (typeof signerStatuses)[number];
@@ -13,6 +14,8 @@ export type InvitationDeliveryStatus =
   'NOT_REQUIRED' | 'NOT_SENT' | 'PENDING' | 'SENT' | 'FAILED';
 
 export interface Signer {
+  declinedAt?: string | null;
+  declineReason?: string | null;
   id: string;
   contractId: string;
   appendixId: string | null;
@@ -47,10 +50,19 @@ export interface SigningDocument {
 }
 
 export interface SigningAssignment extends Signer {
+  canViewDocument?: boolean;
+  documentStatus?: string | null;
+  closureReason?: string | null;
   document: SigningDocument | null;
   canSign: boolean;
   assignmentState:
-    'CONFIGURED' | 'OPEN' | 'SIGNED' | 'DECLINED' | 'EXPIRED' | 'UNAVAILABLE';
+    | 'CONFIGURED'
+    | 'OPEN'
+    | 'SIGNED'
+    | 'DECLINED'
+    | 'EXPIRED'
+    | 'CANCELLED'
+    | 'UNAVAILABLE';
   canSignReason: string | null;
 }
 

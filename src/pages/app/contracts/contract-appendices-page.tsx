@@ -4,6 +4,8 @@ import { useCallback, useMemo } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/common/empty-state';
+import { ArchiveScopeFilter } from '@/features/document-lifecycle/components/archive-scope-filter';
+import { readArchiveScope } from '@/features/document-lifecycle/lifecycle-ux';
 import { ErrorState } from '@/components/common/error-state';
 import {
   FilterToolbar,
@@ -50,18 +52,21 @@ function ContractAppendices({ contractId }: { contractId: string }) {
   const page = readPositivePage(searchParams.get('page'));
   const search = searchParams.get('search')?.trim() ?? '';
   const status = readStatus(searchParams.get('status'));
+  const archive = readArchiveScope(searchParams.get('archive'));
   const params = useMemo<AppendixListParams>(
     () => ({
       page,
       limit: PAGE_SIZE,
+      archive,
       ...(search ? { search } : {}),
       ...(status ? { status } : {}),
     }),
-    [page, search, status],
+    [page, search, status, archive],
   );
   const contractQuery = useQuery({
     queryKey: contractKeys.detail(contractId),
     queryFn: () => getContract(contractId),
+    refetchInterval: 30_000,
   });
   const appendicesQuery = useQuery({
     queryKey: appendixKeys.list(contractId, params),
@@ -98,11 +103,13 @@ function ContractAppendices({ contractId }: { contractId: string }) {
   }
 
   const contract = contractQuery.data;
-  const canManageAppendices = canManageAppendicesForContract(contract.status);
+  const canManageAppendices =
+    !contract.archivedAt && canManageAppendicesForContract(contract.status);
   const changesDisabledReason = getAppendixChangesDisabledReason(
     contract.status,
+    contract.archivedAt,
   );
-  const hasFilters = Boolean(search || status);
+  const hasFilters = Boolean(search || status || archive !== 'working');
   const activeFilters: ActiveFilter[] = [];
   if (search) {
     activeFilters.push({
@@ -182,6 +189,7 @@ function ContractAppendices({ contractId }: { contractId: string }) {
             </option>
           ))}
         </Select>
+        <ArchiveScopeFilter />
       </FilterToolbar>
       {appendicesQuery.isPending ? <PageSkeleton /> : null}
       {appendicesQuery.isError ? (

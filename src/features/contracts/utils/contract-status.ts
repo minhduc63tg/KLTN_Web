@@ -32,12 +32,16 @@ const presentationByStatus: Record<ContractStatus, ContractStatusPresentation> =
       className: 'border-warning/25 bg-warning-soft text-warning-foreground',
     },
     CANCELLED: {
-      label: 'Đã huỷ',
+      label: 'Đã hủy yêu cầu ký',
       className: 'border-destructive/20 bg-destructive/10 text-destructive',
     },
     ARCHIVED: {
       label: 'Lưu trữ',
       className: 'border-border bg-muted text-muted-foreground',
+    },
+    REJECTED: {
+      label: 'Bị từ chối ký',
+      className: 'border-destructive/20 bg-destructive/10 text-destructive',
     },
   };
 

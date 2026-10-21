@@ -1,6 +1,10 @@
 import { ApiError } from '@/lib/api/api-error';
 
 const errorMessages: Record<string, string> = {
+  DOCUMENT_ARCHIVED:
+    'Hồ sơ đang lưu trữ. Chủ sở hữu cần khôi phục trước khi thay đổi.',
+  DOCUMENT_EXPIRED:
+    'Đã qua ngày hết hạn của hợp đồng; không thể mở hoặc tiếp tục yêu cầu ký.',
   OTP_DELIVERY_NOT_CONFIGURED:
     'Hệ thống chưa cấu hình kênh gửi OTP. Vui lòng liên hệ người quản lý hợp đồng.',
   OTP_RESEND_TOO_SOON: 'Bạn vừa yêu cầu OTP. Vui lòng đợi trước khi gửi lại.',

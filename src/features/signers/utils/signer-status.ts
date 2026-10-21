@@ -26,6 +26,10 @@ const presentationByStatus: Record<SignerStatus, SignerStatusPresentation> = {
     label: 'Hết hạn',
     className: 'border-warning/25 bg-warning-soft text-warning-foreground',
   },
+  CANCELLED: {
+    label: 'Lượt ký đã kết thúc',
+    className: 'border-border bg-muted text-muted-foreground',
+  },
 };
 
 export function getSignerStatusPresentation(

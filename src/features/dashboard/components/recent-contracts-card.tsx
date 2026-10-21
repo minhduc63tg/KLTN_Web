@@ -2,6 +2,7 @@ import { ArrowRight, FileText, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Card,
   CardContent,
@@ -98,6 +99,9 @@ export function RecentContractsCard({
                       {contract.code}
                     </span>
                     <ContractStatusBadge status={contract.status} />
+                    {contract.archivedAt ? (
+                      <Badge variant="secondary">Đã lưu trữ</Badge>
+                    ) : null}
                   </div>
                   <p className="mt-1 truncate text-sm font-semibold">
                     {contract.title}

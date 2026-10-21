@@ -10,6 +10,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { CopyableValue } from '@/components/common/copyable-value';
 import { ErrorState } from '@/components/common/error-state';
+import { signingDeadlineReason } from '@/features/document-lifecycle/lifecycle-ux';
+import { DocumentLifecyclePanel } from '@/features/document-lifecycle/components/document-lifecycle-panel';
 import { PageSkeleton } from '@/components/common/loading-state';
 import { MetadataGrid, MetadataItem } from '@/components/common/metadata-grid';
 import { PageHeader } from '@/components/common/page-header';
@@ -61,10 +63,12 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
   const contractQuery = useQuery({
     queryKey: contractKeys.detail(contractId),
     queryFn: () => getContract(contractId),
+    refetchInterval: 30_000,
   });
   const appendixQuery = useQuery({
     queryKey: appendixKeys.detail(appendixId),
     queryFn: () => getAppendix(appendixId),
+    refetchInterval: 30_000,
   });
 
   if (contractQuery.isPending || appendixQuery.isPending)
@@ -96,9 +100,13 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
   );
   const changesDisabledReason = getAppendixChangesDisabledReason(
     contract.status,
+    contract.archivedAt,
   );
   const canChange =
-    contractAllowsAppendixChanges && appendix.status === 'DRAFT';
+    contractAllowsAppendixChanges &&
+    appendix.status === 'DRAFT' &&
+    !contract.archivedAt &&
+    !appendix.archivedAt;
   const canManageSigners = canChange;
 
   const handleSigningStarted = async () => {
@@ -166,6 +174,7 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         ) : null}
       </div>
       <ContractWorkspaceNav contractId={contract.id} />
+      <DocumentLifecyclePanel document={appendix} kind="appendix" />
 
       <Card className="border-primary/15 bg-primary/[0.035]">
         <CardHeader className="sm:flex-row sm:items-center sm:justify-between">
@@ -210,12 +219,21 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
             <MetadataItem
               icon={CalendarDays}
               label="Ngày hiệu lực"
-              value={formatDateOnly(appendix.effectiveDate)}
+              value={
+                appendix.effectiveDate
+                  ? formatDateOnly(appendix.effectiveDate)
+                  : 'Theo hợp đồng gốc; không sớm hơn khi ký đủ phụ lục'
+              }
             />
             <MetadataItem
               icon={CalendarDays}
               label="Ngày tạo"
               value={formatDate(appendix.createdAt)}
+            />
+            <MetadataItem
+              icon={CalendarDays}
+              label="Ngày hết hạn (theo hợp đồng gốc)"
+              value={formatDateOnly(appendix.expiryDate ?? contract.expiryDate)}
             />
           </MetadataGrid>
           <CopyableValue label="SHA-256 tài liệu" value={appendix.fileHash} />
@@ -241,6 +259,12 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         documentLabel="phụ lục"
         documentType="appendix"
         onSigningStarted={handleSigningStarted}
+        startBlockedReason={
+          signingDeadlineReason(contract.expiryDate) ??
+          (!['SIGNED', 'ACTIVE'].includes(contract.status)
+            ? 'Hợp đồng gốc phải ký đủ và chưa hết hạn trước khi mời ký phụ lục.'
+            : undefined)
+        }
       />
 
       {appendix.finalizationStatus !== 'NOT_STARTED' ? (
@@ -254,7 +278,8 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         />
       ) : null}
 
-      {shouldShowAppendixTrustPanel(appendix.status) ? (
+      {shouldShowAppendixTrustPanel(appendix.status) &&
+      !(appendix.status === 'EXPIRED' && appendix.closedAt) ? (
         <>
           <DocumentTrustPanel
             anchorDisabledReason={getAppendixAnchorDisabledReason(

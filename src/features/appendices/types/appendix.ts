@@ -8,12 +8,18 @@ export const appendixStatuses = [
   'ACTIVE',
   'EXPIRED',
   'CANCELLED',
+  'REJECTED',
   'ARCHIVED',
 ] as const;
 
 export type AppendixStatus = (typeof appendixStatuses)[number];
 
 export interface Appendix {
+  archivedAt?: string | null;
+  closedAt?: string | null;
+  closureReason?: string | null;
+  expiryDate?: string | null;
+  parentArchivedAt?: string | null;
   id: string;
   contractId: string;
   code: string;
@@ -31,6 +37,7 @@ export interface Appendix {
 }
 
 export interface AppendixListParams {
+  archive?: 'working' | 'archived' | 'all';
   page: number;
   limit: number;
   status?: AppendixStatus;
