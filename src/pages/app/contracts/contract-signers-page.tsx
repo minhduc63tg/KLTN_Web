@@ -101,6 +101,10 @@ function ContractSigners({ contractId }: { contractId: string }) {
       <DocumentLifecyclePanel document={contract} kind="contract" />
       <SignerManagement
         canManage={canManage}
+        canRemind={
+          !contract.archivedAt &&
+          ['PENDING_SIGNATURE', 'PARTIALLY_SIGNED'].includes(contract.status)
+        }
         documentId={contract.id}
         documentLabel="hợp đồng"
         documentType="contract"

@@ -16,6 +16,7 @@ import { PageSkeleton } from '@/components/common/loading-state';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/hooks/use-auth';
+import { ReminderPanel } from '@/features/notifications/components/reminder-panel';
 
 import {
   createDocumentSigner,
@@ -45,6 +46,7 @@ interface SignerManagementProps {
   documentId: string;
   documentLabel: string;
   canManage: boolean;
+  canRemind?: boolean;
   startBlockedReason?: string;
   signingVersions?: SigningVersionOption[];
   onSigningStarted: () => Promise<void>;
@@ -60,6 +62,7 @@ export function SignerManagement({
   documentId,
   documentLabel,
   canManage,
+  canRemind = false,
   startBlockedReason,
   signingVersions,
   onSigningStarted,
@@ -310,6 +313,9 @@ export function SignerManagement({
         </div>
       ) : null}
 
+      {canRemind ? (
+        <ReminderPanel kind={documentType} documentId={documentId} />
+      ) : null}
       {canManage ? <SignerForm onSubmit={handleCreate} /> : null}
 
       {signers.length === 0 ? (

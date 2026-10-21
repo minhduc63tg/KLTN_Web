@@ -1,5 +1,18 @@
 import { lazy } from 'react';
 
+export const NotificationsPage = lazy(async () => ({
+  default: (await import('@/pages/app/notifications-page')).NotificationsPage,
+}));
+
+export const ForgotPasswordPage = lazy(async () => ({
+  default: (await import('@/pages/public/forgot-password-page'))
+    .ForgotPasswordPage,
+}));
+export const ResetPasswordPage = lazy(async () => ({
+  default: (await import('@/pages/public/reset-password-page'))
+    .ResetPasswordPage,
+}));
+
 export const AppLayout = lazy(async () => ({
   default: (await import('@/components/layout/app-layout')).AppLayout,
 }));

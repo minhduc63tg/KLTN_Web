@@ -6,6 +6,7 @@ import { AppBreadcrumbs } from '@/components/layout/app-breadcrumbs';
 import { AppNavigation } from '@/components/layout/app-navigation';
 import { Brand } from '@/components/layout/brand';
 import { UserMenu } from '@/components/layout/user-menu';
+import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import {
@@ -92,7 +93,12 @@ export function AppLayout() {
             className="min-w-0 flex-1 border-l pl-3 lg:hidden"
             compact
           />
-          {user ? <UserMenu user={user} /> : null}
+          {user ? (
+            <>
+              <NotificationBell />
+              <UserMenu user={user} />
+            </>
+          ) : null}
         </header>
 
         <main

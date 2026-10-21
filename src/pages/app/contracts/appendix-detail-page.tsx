@@ -255,6 +255,9 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
 
       <SignerManagement
         canManage={canManageSigners}
+        canRemind={
+          !appendix.archivedAt && appendix.status === 'PENDING_SIGNATURE'
+        }
         documentId={appendix.id}
         documentLabel="phụ lục"
         documentType="appendix"

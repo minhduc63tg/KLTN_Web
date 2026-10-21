@@ -18,10 +18,13 @@ import {
   CreateContractVersionPage,
   CreatePartnerPage,
   DashboardPage,
+  NotificationsPage,
   EditContractPage,
   EditAppendixPage,
   EditPartnerPage,
   GuestSigningPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
   LoginPage,
   PartnerDetailPage,
   PartnerListPage,
@@ -38,6 +41,14 @@ import { NotFoundPage } from '@/pages/public/not-found-page';
 import { RouteErrorPage } from '@/pages/public/route-error-page';
 
 export const router = createBrowserRouter([
+  {
+    element: <AuthLayout />,
+    errorElement: <RouteErrorPage />,
+    children: [
+      { path: '/forgot-password', element: <ForgotPasswordPage /> },
+      { path: '/reset-password', element: <ResetPasswordPage /> },
+    ],
+  },
   {
     path: '/',
     element: <Navigate replace to="/app/dashboard" />,
@@ -59,6 +70,7 @@ export const router = createBrowserRouter([
             path: 'dashboard',
             element: <DashboardPage />,
           },
+          { path: 'notifications', element: <NotificationsPage /> },
           {
             path: 'profile',
             element: <ProfilePage />,

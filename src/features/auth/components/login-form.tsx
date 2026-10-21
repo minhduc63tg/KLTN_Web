@@ -146,6 +146,12 @@ export function LoginForm() {
               {...form.register('password')}
             />
           </FormField>
+          <Link
+            className="text-primary block text-right text-sm hover:underline"
+            to="/forgot-password"
+          >
+            Quên mật khẩu?
+          </Link>
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-4">

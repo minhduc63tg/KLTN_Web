@@ -1,5 +1,6 @@
 import {
   Building2,
+  Bell,
   FileSignature,
   FileText,
   LayoutDashboard,
@@ -37,6 +38,7 @@ const workspaceNavigation = [
     href: '/app/signing',
     icon: FileSignature,
   },
+  { label: 'Thông báo', href: '/app/notifications', icon: Bell },
   {
     label: 'Đối tác',
     href: '/app/partners',

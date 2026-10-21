@@ -13,6 +13,7 @@ export function getRouteBreadcrumbs(pathname: string): BreadcrumbItem[] {
 
   if (section === 'dashboard' || !section) return current('Tổng quan');
   if (section === 'profile') return current('Hồ sơ');
+  if (section === 'notifications') return current('Thông báo');
   if (section === 'signing') return current('Tài liệu cần ký');
 
   if (section === 'partners') {
