@@ -24,6 +24,7 @@ import {
   EditAppendixPage,
   EditPartnerPage,
   GuestSigningPage,
+  GuestDocumentsPage,
   ForgotPasswordPage,
   ResetPasswordPage,
   LoginPage,
@@ -195,6 +196,11 @@ export const router = createBrowserRouter([
   {
     path: '/guest-signing',
     element: <GuestSigningPage />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: '/guest-documents',
+    element: <GuestDocumentsPage />,
     errorElement: <RouteErrorPage />,
   },
   {

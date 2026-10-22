@@ -25,6 +25,7 @@ import {
 } from '../api/final-artifact-api';
 import { finalArtifactKeys } from '../api/final-artifact-keys';
 import { FinalArtifactVerificationPanel } from './final-artifact-verification-panel';
+import { GuestDocumentDeliveryButton } from '@/features/guest-documents/components/guest-document-delivery-button';
 
 interface FinalArtifactCardProps {
   documentId: string;
@@ -148,6 +149,10 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
                   Xem hoặc tải PDF cuối
                 </a>
               </Button>
+              <GuestDocumentDeliveryButton
+                key={artifact.id}
+                artifactId={artifact.id}
+              />
             </>
           ) : (
             <>

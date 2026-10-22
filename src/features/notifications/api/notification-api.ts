@@ -4,7 +4,12 @@ import { apiClient } from '@/lib/api/api-client';
 const deliverySchema = z.enum(['PENDING', 'SENT', 'FAILED', 'CANCELLED']);
 export const notificationSchema = z.object({
   id: z.string().uuid(),
-  type: z.enum(['SIGNING_REMINDER', 'SIGNING_COMPLETED', 'DOCUMENT_EXPIRED']),
+  type: z.enum([
+    'SIGNING_REMINDER',
+    'SIGNING_COMPLETED',
+    'DOCUMENT_EXPIRED',
+    'GUEST_DOCUMENT_READY',
+  ]),
   title: z.string(),
   body: z.string(),
   actionPath: z.string().nullable(),
