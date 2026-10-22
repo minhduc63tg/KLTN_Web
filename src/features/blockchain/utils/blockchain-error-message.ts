@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api/api-error';
+import { getAnchorOperationsMessage } from './anchor-operations-message';
 
 export type BlockchainErrorKind =
   | 'not-ready'
@@ -177,6 +178,24 @@ export function getBlockchainErrorPresentation(
 
   const mapped = error.code ? errorPresentations[error.code] : undefined;
   if (mapped) return mapped;
+  if (
+    error.code &&
+    [
+      'ANCHOR_BATCH_BUSY',
+      'ANCHOR_CHECK_NOT_ALLOWED',
+      'ANCHOR_REBROADCAST_NOT_ALLOWED',
+      'BLOCKCHAIN_WALLET_BUSY',
+      'BLOCKCHAIN_WALLET_HISTORY_CHANGED',
+      'BLOCKCHAIN_LOCAL_INSTANCE_UNAVAILABLE',
+      'BLOCKCHAIN_LOCAL_INSTANCE_CHANGED',
+      'ANCHOR_PREPARATION_FAILED',
+    ].includes(error.code)
+  ) {
+    return {
+      kind: 'conflict',
+      message: getAnchorOperationsMessage(error.code),
+    };
+  }
 
   if (error.status === 413) {
     return {

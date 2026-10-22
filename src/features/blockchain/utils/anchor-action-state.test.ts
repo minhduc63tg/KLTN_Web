@@ -8,6 +8,7 @@ import { getAnchorActionState } from './anchor-action-state';
 const anchor = {
   id: 'batch-id',
   status: 'CONFIRMED',
+  chainId: '31337',
   isCurrentDeployment: true,
 } as AnchorBatchResponse;
 const missing = {
@@ -16,6 +17,26 @@ const missing = {
 } as VerificationResult;
 
 describe('anchor action state', () => {
+  it('allows owner-reviewed recovery for repeatedly missing local reorgs, not public chains', () => {
+    const local = {
+      ...anchor,
+      status: 'SUBMITTED',
+      chainId: '31337',
+      reorgCount: 1,
+      missingChecks: 3,
+    } as AnchorBatchResponse;
+    expect(
+      getAnchorActionState(local, null, false).canRecoverMissingAnchor,
+    ).toBe(true);
+    expect(
+      getAnchorActionState({ ...local, chainId: '80002' }, null, false)
+        .canRecoverMissingAnchor,
+    ).toBe(false);
+    expect(
+      getAnchorActionState({ ...local, missingChecks: 1 }, null, false)
+        .canRecoverMissingAnchor,
+    ).toBe(false);
+  });
   it('allows anchoring on Amoy without deleting a confirmed local anchor', () => {
     expect(
       getAnchorActionState(

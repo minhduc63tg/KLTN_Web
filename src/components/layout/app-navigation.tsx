@@ -5,6 +5,7 @@ import {
   FileText,
   LayoutDashboard,
   UsersRound,
+  Network,
   type LucideIcon,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
@@ -47,6 +48,11 @@ const workspaceNavigation = [
 ] as const;
 
 const adminNavigation = [
+  {
+    label: 'Vận hành blockchain',
+    href: '/app/admin/blockchain',
+    icon: Network,
+  },
   {
     label: 'Người dùng',
     href: '/app/admin/users',

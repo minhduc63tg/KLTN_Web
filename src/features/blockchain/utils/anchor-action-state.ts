@@ -10,11 +10,19 @@ export function getAnchorActionState(
   policyDisabledReason?: string,
 ) {
   const isHistoricalDeployment = anchor?.isCurrentDeployment === false;
+  const localResetDetected =
+    anchor?.status === 'SUBMITTED' &&
+    anchor.chainId === '31337' &&
+    (anchor.reorgCount ?? 0) > 0 &&
+    (anchor.missingChecks ?? 0) >= 3;
   const canRecoverMissingAnchor =
-    anchor?.status === 'CONFIRMED' &&
     !isHistoricalDeployment &&
-    verification?.anchorBatchId === anchor.id &&
-    verification.blockchainStatus === 'TRANSACTION_NOT_FOUND';
+    (localResetDetected ||
+      (anchor?.status === 'CONFIRMED' &&
+        anchor.chainId === '31337' &&
+        !isHistoricalDeployment &&
+        verification?.anchorBatchId === anchor.id &&
+        verification.blockchainStatus === 'TRANSACTION_NOT_FOUND'));
   let disabledReason = policyDisabledReason;
   if (!disabledReason) {
     if (stateUnknown)

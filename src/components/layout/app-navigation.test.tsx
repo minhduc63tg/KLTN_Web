@@ -20,6 +20,7 @@ describe('AppNavigation', () => {
     expect(markup).toContain('href="/app/contracts"');
     expect(markup).not.toContain('href="/app/hashing"');
     expect(markup).not.toContain('href="/app/admin/users"');
+    expect(markup).not.toContain('href="/app/admin/blockchain"');
   });
 
   it('only exposes the administration group to an admin', () => {
@@ -27,6 +28,7 @@ describe('AppNavigation', () => {
 
     expect(markup).toContain('aria-label="Quản trị"');
     expect(markup).toContain('href="/app/admin/users"');
+    expect(markup).toContain('href="/app/admin/blockchain"');
   });
 
   it('keeps a nested section route active', () => {

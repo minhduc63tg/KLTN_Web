@@ -21,6 +21,7 @@ import {
 import { formatDateTime } from '@/lib/formatters/date';
 
 import type { AnchorBatchResponse } from '../types/blockchain';
+import { getAnchorOperationsMessage } from '../utils/anchor-operations-message';
 import {
   getAnchoringStrategyLabel,
   getAnchorStatusPresentation,
@@ -35,7 +36,10 @@ export function AnchorBatchResultCard({
 }) {
   const status = getAnchorStatusPresentation(result.status);
   const isHistorical = result.isCurrentDeployment === false;
-  const showWarning = isHistorical || evidenceMissing;
+  const showWarning =
+    isHistorical ||
+    evidenceMissing ||
+    Boolean(result.errorMessage && result.status !== 'FAILED');
   const StatusIcon = showWarning
     ? Clock3
     : result.status === 'CONFIRMED'
@@ -67,7 +71,7 @@ export function AnchorBatchResultCard({
                 {evidenceMissing
                   ? 'Database còn lưu xác nhận cũ, nhưng hiện không tìm thấy giao dịch trên chain. Cần phục hồi có kiểm soát; thông tin bên dưới là lịch sử đã lưu.'
                   : isHistorical
-                    ? 'Đây là lịch sử ghi nhận trên mạng hoặc lần triển khai cũ, không xác nhận tài liệu đã được ghi nhận trên mạng hiện tại.'
+                    ? 'Đây là bản ghi của mạng/lần chạy node khác hoặc lịch sử chưa có mã nhận diện. Không xác nhận tài liệu đã được ghi nhận trên node hiện tại.'
                     : status.description}
               </CardDescription>
             </div>
@@ -76,8 +80,10 @@ export function AnchorBatchResultCard({
             {evidenceMissing
               ? 'Không tìm thấy giao dịch đã lưu'
               : isHistorical
-                ? 'Bản ghi từ mạng/lần triển khai khác'
-                : status.label}
+                ? 'Lịch sử khác hoặc chưa xác định'
+                : showWarning && result.status === 'CONFIRMED'
+                  ? 'Cần kiểm tra lại'
+                  : status.label}
           </Badge>
         </div>
       </CardHeader>
@@ -134,9 +140,11 @@ export function AnchorBatchResultCard({
           />
         ) : null}
         {result.errorMessage ? (
-          <p className="text-destructive text-sm" role="alert">
+          <p className="text-muted-foreground text-sm" role="status">
             {result.failureCode ? `${result.failureCode}: ` : ''}
-            {result.errorMessage}
+            {result.failureCode?.startsWith('ANCHOR_')
+              ? getAnchorOperationsMessage(result.failureCode)
+              : result.errorMessage}
           </p>
         ) : null}
       </CardContent>

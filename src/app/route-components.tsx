@@ -1,5 +1,10 @@
 import { lazy } from 'react';
 
+export const BlockchainOperationsPage = lazy(async () => ({
+  default: (await import('@/pages/app/admin/blockchain-operations-page'))
+    .BlockchainOperationsPage,
+}));
+
 export const NotificationsPage = lazy(async () => ({
   default: (await import('@/pages/app/notifications-page')).NotificationsPage,
 }));

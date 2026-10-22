@@ -3,6 +3,7 @@ import { Navigate, createBrowserRouter } from 'react-router-dom';
 import {
   AdminUserDetailPage,
   AdminUserListPage,
+  BlockchainOperationsPage,
   AppLayout,
   AppendixDetailPage,
   AuthLayout,
@@ -153,6 +154,10 @@ export const router = createBrowserRouter([
               {
                 path: 'admin/users',
                 element: <AdminUserListPage />,
+              },
+              {
+                path: 'admin/blockchain',
+                element: <BlockchainOperationsPage />,
               },
               {
                 path: 'admin/users/:userId',

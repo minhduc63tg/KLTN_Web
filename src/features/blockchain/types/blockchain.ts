@@ -30,6 +30,7 @@ interface AnchorBatchBase {
   blockNumber: string | null;
   networkKey: string | null;
   chainId: string | null;
+  chainInstanceId?: string | null;
   contractAddress: string | null;
   deploymentId: string | null;
   executorAddress: string | null;
@@ -47,6 +48,19 @@ interface AnchorBatchBase {
   lastCheckedAt: string | null;
   nextCheckAt: string | null;
   confirmedAt: string | null;
+  transactionHistory?: Array<{
+    kind: string;
+    txHash?: string;
+    replacementTxHash?: string;
+    blockHash?: string;
+    at: string;
+  }>;
+  missingChecks?: number;
+  rebroadcastAttempts?: number;
+  lastBroadcastAttemptAt?: string | null;
+  monitorUntil?: string | null;
+  lastReorgAt?: string | null;
+  reorgCount?: number;
 }
 
 export type AnchorBatchResponse = AnchorBatchBase &

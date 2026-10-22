@@ -48,7 +48,7 @@ export function getVerificationPresentation(
         'Không tìm thấy giao dịch đã lưu trên mạng blockchain đang được đối chiếu. Có thể lịch sử mạng local đã bị reset. Đây không phải kết luận hash của file sai.',
       NETWORK_MISMATCH: `Bằng chứng cũ thuộc Chain ID ${result.chainId ?? 'không rõ'}, trong khi hệ thống đang dùng Chain ID ${result.configuredChainId ?? 'khác'}. Cần ghi nhận trên mạng mới; giao dịch cũ không tự chuyển mạng.`,
       DEPLOYMENT_MISMATCH:
-        'Bản ghi này thuộc một lần triển khai smart contract khác. Chưa có bằng chứng phù hợp với cấu hình hiện tại.',
+        'Bản ghi thuộc lần triển khai/lần chạy node khác hoặc chưa xác định được lần chạy Hardhat. Chưa có bằng chứng phù hợp với node hiện tại.',
       PENDING_CONFIRMATIONS:
         'Giao dịch chưa đủ số block xác nhận yêu cầu. Hãy kiểm tra lại sau, không gửi lại giao dịch.',
       VERIFIED: '',

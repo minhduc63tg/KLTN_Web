@@ -103,10 +103,18 @@ export function DocumentTrustPanel({
     enabled:
       anchorToPoll?.isCurrentDeployment !== false &&
       (anchorToPoll?.status === 'PENDING' ||
-        anchorToPoll?.status === 'SUBMITTED'),
+        anchorToPoll?.status === 'SUBMITTED' ||
+        (anchorToPoll?.status === 'CONFIRMED' &&
+          Boolean(anchorToPoll.monitorUntil))),
     refetchInterval: (query) => {
+      if (query.state.data?.isCurrentDeployment === false) return false;
       const status = query.state.data?.status ?? anchorToPoll?.status;
-      return status === 'PENDING' || status === 'SUBMITTED' ? 3_000 : false;
+      if (status === 'PENDING' || status === 'SUBMITTED') return 3_000;
+      const until =
+        query.state.data?.monitorUntil ?? anchorToPoll?.monitorUntil;
+      return status === 'CONFIRMED' && until && Date.parse(until) > Date.now()
+        ? 60_000
+        : false;
     },
   });
   const displayedAnchorResult =
@@ -132,7 +140,7 @@ export function DocumentTrustPanel({
     anchorDisabledReason,
   );
   const reanchorReason = isHistoricalDeployment
-    ? 'Bản ghi cũ thuộc mạng hoặc lần triển khai khác. Hệ thống sẽ tạo giao dịch trên mạng hiện tại, giữ lịch sử cũ và không yêu cầu ký lại. Thời điểm ghi nhận mới không thay thế bằng chứng thời gian cũ.'
+    ? 'Bản ghi cũ thuộc mạng/lần chạy node khác hoặc chưa xác định được lần chạy. Bạn đang yêu cầu tạo giao dịch mới trên node hiện tại, giữ nguyên file/chữ ký và lịch sử cũ. Thời điểm ghi nhận mới không khôi phục bằng chứng thời gian đã mất.'
     : canRecoverMissingAnchor
       ? 'Giao dịch cũ không còn tìm thấy. Sau khi kiểm tra lại RPC, hệ thống sẽ giữ lịch sử cũ, cho phép tạo giao dịch mới với thời điểm ghi nhận mới. Không khôi phục thời điểm của giao dịch đã mất.'
       : undefined;
