@@ -15,6 +15,7 @@ describe('final PDF verification panel', () => {
     expect(markup).toContain('Đối chiếu file PDF cuối');
     expect(markup).toContain('50 MiB');
     expect(markup).toContain('accept=".pdf,application/pdf"');
-    expect(markup).toContain('Phát hành mã QR');
+    expect(markup).toContain('Xác minh công khai bằng QR');
+    expect(markup).toContain('Đang tải trạng thái QR');
   });
 });

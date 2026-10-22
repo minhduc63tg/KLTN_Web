@@ -8,6 +8,18 @@ export interface QrErrorPresentation {
 }
 
 const errorPresentations: Record<string, QrErrorPresentation> = {
+  PUBLICATION_REVOKED: {
+    title: 'QR đã được thu hồi',
+    message:
+      'Không thể dùng lại mã đã thu hồi. Tải lại trạng thái rồi chọn phát hành mã mới nếu muốn chia sẻ trở lại.',
+    retryable: true,
+  },
+  PUBLICATION_STATE_CHANGED: {
+    title: 'Trạng thái QR đã thay đổi',
+    message:
+      'QR đã được thay đổi ở phiên khác. Đóng hộp thoại, kiểm tra trạng thái mới rồi thực hiện lại; thao tác vừa rồi chưa được áp dụng.',
+    retryable: true,
+  },
   PUBLICATION_TARGET_NOT_FOUND: {
     title: 'Chưa thể phát hành mã xác minh',
     message:
@@ -17,7 +29,7 @@ const errorPresentations: Record<string, QrErrorPresentation> = {
   PUBLIC_VERIFICATION_NOT_FOUND: {
     title: 'Liên kết xác minh không còn hiệu lực',
     message:
-      'Mã xác minh không tồn tại, đã bị thay thế hoặc đường dẫn không hợp lệ. Hãy yêu cầu chủ tài liệu cung cấp QR mới.',
+      'Mã xác minh không tồn tại, đã bị thay thế, đã thu hồi hoặc đường dẫn không hợp lệ. Hãy liên hệ chủ tài liệu. Điều này không có nghĩa file đã bị sửa.',
     retryable: false,
   },
   PUBLIC_VERIFICATION_ANCHOR_NOT_FOUND: {

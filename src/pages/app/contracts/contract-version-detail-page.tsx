@@ -41,7 +41,6 @@ import {
 } from '@/features/contracts/api/contract-keys';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
 import { getContractErrorMessage } from '@/features/contracts/utils/contract-error-message';
-import { issueContractVersionVerification } from '@/features/qr/api/qr-api';
 import { PublicVerificationPanel } from '@/features/qr/components/public-verification-panel';
 import { formatDate } from '@/lib/formatters/date';
 
@@ -190,7 +189,8 @@ function ContractVersionDetail({
           <PublicVerificationPanel
             documentLabel={`file nguồn của phiên bản ${version.versionNumber}`}
             key={`public-${version.id}`}
-            onIssue={() => issueContractVersionVerification(version.id)}
+            targetType="CONTRACT_VERSION"
+            targetId={version.id}
           />
         </>
       ) : null}

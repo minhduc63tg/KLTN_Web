@@ -6,24 +6,55 @@ import {
   issueAppendixVerification,
   issueContractVersionVerification,
   issueFinalArtifactVerification,
+  getQrPublication,
+  ensureQrPublication,
+  revokeQrPublication,
+  rotateQrPublication,
   publicVerificationRequestTimeoutMs,
   verifyPublicDocument,
   verifyPublicDocumentFile,
 } from './qr-api';
 
 vi.mock('@/lib/api/api-client', () => ({
-  apiClient: { post: vi.fn() },
+  apiClient: { get: vi.fn(), post: vi.fn() },
   unauthenticatedApiClient: { get: vi.fn(), post: vi.fn() },
 }));
 
 describe('QR API', () => {
   beforeEach(() => {
+    vi.mocked(apiClient.get).mockReset();
+    vi.mocked(apiClient.get).mockResolvedValue({ data: { status: 'ACTIVE' } });
     vi.mocked(apiClient.post).mockReset();
     vi.mocked(unauthenticatedApiClient.get).mockReset();
     vi.mocked(unauthenticatedApiClient.post).mockReset();
     vi.mocked(apiClient.post).mockResolvedValue({ data: {} });
     vi.mocked(unauthenticatedApiClient.get).mockResolvedValue({ data: {} });
     vi.mocked(unauthenticatedApiClient.post).mockResolvedValue({ data: {} });
+  });
+
+  it('reads the current QR through GET, without issuing or rotating it', async () => {
+    await getQrPublication('CONTRACT_VERSION', 'version-id');
+    expect(apiClient.get).toHaveBeenCalledWith(
+      '/qr/contract-version/version-id',
+    );
+    expect(apiClient.post).not.toHaveBeenCalled();
+  });
+
+  it('uses separate explicit rotation and revocation endpoints with revision guards', async () => {
+    await rotateQrPublication('APPENDIX', 'appendix-id', 2);
+    expect(apiClient.post).toHaveBeenLastCalledWith(
+      '/qr/appendix/appendix-id/rotate',
+      { expectedRevision: 2 },
+    );
+    await revokeQrPublication('FINAL_ARTIFACT', 'artifact-id', 3);
+    expect(apiClient.post).toHaveBeenLastCalledWith(
+      '/qr/final-artifact/artifact-id/revoke',
+      { expectedRevision: 3 },
+    );
+    await ensureQrPublication('FINAL_ARTIFACT', 'artifact-id');
+    expect(apiClient.post).toHaveBeenLastCalledWith(
+      '/qr/final-artifact/artifact-id',
+    );
   });
 
   it('issues codes with the authenticated target-specific endpoints', async () => {

@@ -9,6 +9,18 @@ export interface IssuePublicVerificationResponse {
   verificationCode: string;
   verificationPath: string;
   issuedAt: string;
+  revision: number;
+}
+
+export interface QrPublication {
+  targetType: VerificationTargetType;
+  status: 'NOT_ISSUED' | 'ACTIVE' | 'REVOKED';
+  revision: number | null;
+  issuedAt: string | null;
+  revokedAt: string | null;
+  verificationCode: string | null;
+  verificationPath: string | null;
+  legacyLinkActive: boolean;
 }
 
 export interface PublicVerificationResponse extends VerificationDisplayResult {

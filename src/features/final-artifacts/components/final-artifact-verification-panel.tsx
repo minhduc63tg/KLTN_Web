@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { VerificationResultCard } from '@/features/blockchain/components/verification-result-card';
 import { VerifyDocumentFileForm } from '@/features/blockchain/components/verify-document-file-form';
 import { getBlockchainErrorMessage } from '@/features/blockchain/utils/blockchain-error-message';
-import { issueFinalArtifactVerification } from '@/features/qr/api/qr-api';
 import { PublicVerificationPanel } from '@/features/qr/components/public-verification-panel';
 
 import {
@@ -85,7 +84,8 @@ export function FinalArtifactVerificationPanel({
       ) : null}
       <PublicVerificationPanel
         documentLabel="PDF ký cuối"
-        onIssue={() => issueFinalArtifactVerification(artifactId)}
+        targetType="FINAL_ARTIFACT"
+        targetId={artifactId}
       />
     </div>
   );

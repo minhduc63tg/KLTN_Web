@@ -47,7 +47,6 @@ import { getContract } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractWorkspaceNav } from '@/features/contracts/components/contract-workspace-nav';
 import { FinalArtifactCard } from '@/features/final-artifacts/components/final-artifact-card';
-import { issueAppendixVerification } from '@/features/qr/api/qr-api';
 import { PublicVerificationPanel } from '@/features/qr/components/public-verification-panel';
 import { SignerManagement } from '@/features/signers/components/signer-management';
 import { formatDate, formatDateOnly } from '@/lib/formatters/date';
@@ -299,7 +298,8 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
           <PublicVerificationPanel
             documentLabel={`file nguồn của phụ lục ${appendix.code}`}
             key={`public-${appendix.id}`}
-            onIssue={() => issueAppendixVerification(appendix.id)}
+            targetType="APPENDIX"
+            targetId={appendix.id}
           />
         </>
       ) : null}

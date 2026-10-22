@@ -38,6 +38,9 @@ export function PublicVerificationPage() {
     queryFn: () => verifyPublicDocument(code),
     enabled: Boolean(code),
     retry: false,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
   const fileVerificationMutation = useMutation({
     mutationFn: ({ requestCode, file }: { requestCode: string; file: File }) =>
