@@ -1,6 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { LoaderCircle, LogIn } from 'lucide-react';
+import {
+  ChevronRight,
+  FileSignature,
+  LoaderCircle,
+  LogIn,
+  ShieldCheck,
+} from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
@@ -25,6 +31,21 @@ import {
 import { getAuthErrorMessage } from '@/features/auth/utils/auth-error-message';
 import { registrationPendingStorage } from '@/features/auth/lib/registration-pending-storage';
 import { ApiError } from '@/lib/api/api-error';
+
+const guestLinks = [
+  {
+    to: '/guest-signing',
+    icon: FileSignature,
+    title: 'Tôi được mời ký tài liệu',
+    description: 'Dùng mã lời mời trong email và OTP.',
+  },
+  {
+    to: '/verify',
+    icon: ShieldCheck,
+    title: 'Xác minh một tài liệu',
+    description: 'Dán mã hoặc liên kết xác minh.',
+  },
+] as const;
 
 interface RedirectState {
   from?: {
@@ -94,17 +115,22 @@ export function LoginForm() {
 
   return (
     <Card>
-      <CardHeader>
-        <h1 className="text-2xl font-semibold tracking-[-0.025em]">
-          Đăng nhập
-        </h1>
-        <CardDescription>
-          Truy cập không gian hợp đồng và tiếp tục công việc của bạn.
-        </CardDescription>
+      <CardHeader className="gap-3">
+        <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 items-center justify-center rounded-xl ring-1">
+          <LogIn aria-hidden="true" className="size-5" />
+        </div>
+        <div className="space-y-1.5">
+          <h1 className="text-2xl font-semibold tracking-[-0.025em]">
+            Đăng nhập
+          </h1>
+          <CardDescription className="leading-6">
+            Truy cập không gian hợp đồng và tiếp tục công việc của bạn.
+          </CardDescription>
+        </div>
       </CardHeader>
       <CardContent>
         <form
-          className="space-y-5"
+          className="space-y-4"
           id="login-form"
           noValidate
           onSubmit={handleSubmit}
@@ -129,55 +155,99 @@ export function LoginForm() {
             />
           </FormField>
 
-          <FormField
-            error={form.formState.errors.password?.message}
-            id="login-password"
-            label="Mật khẩu"
-          >
-            <PasswordInput
-              aria-describedby={
-                form.formState.errors.password
-                  ? 'login-password-error'
-                  : undefined
-              }
-              aria-invalid={Boolean(form.formState.errors.password)}
-              autoComplete="current-password"
+          <div className="space-y-2">
+            <FormField
+              error={form.formState.errors.password?.message}
               id="login-password"
-              {...form.register('password')}
-            />
-          </FormField>
-          <Link
-            className="text-primary block text-right text-sm hover:underline"
-            to="/forgot-password"
+              label="Mật khẩu"
+            >
+              <PasswordInput
+                aria-describedby={
+                  form.formState.errors.password
+                    ? 'login-password-error'
+                    : undefined
+                }
+                aria-invalid={Boolean(form.formState.errors.password)}
+                autoComplete="current-password"
+                id="login-password"
+                {...form.register('password')}
+              />
+            </FormField>
+            <div className="text-right">
+              <Link
+                className="text-primary text-sm font-medium hover:underline"
+                to="/forgot-password"
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
+          </div>
+
+          <Button
+            className="w-full"
+            disabled={loginMutation.isPending}
+            size="lg"
+            type="submit"
           >
-            Quên mật khẩu?
-          </Link>
+            {loginMutation.isPending ? (
+              <LoaderCircle aria-hidden="true" className="animate-spin" />
+            ) : (
+              <LogIn aria-hidden="true" />
+            )}
+            {loginMutation.isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}
+          </Button>
         </form>
       </CardContent>
-      <CardFooter className="flex-col gap-4">
-        <Button
-          className="w-full"
-          disabled={loginMutation.isPending}
-          form="login-form"
-          size="lg"
-          type="submit"
-        >
-          {loginMutation.isPending ? (
-            <LoaderCircle aria-hidden="true" className="animate-spin" />
-          ) : (
-            <LogIn aria-hidden="true" />
-          )}
-          {loginMutation.isPending ? 'Đang đăng nhập…' : 'Đăng nhập'}
-        </Button>
+      <CardFooter className="flex-col gap-5">
         <p className="text-muted-foreground text-center text-sm">
           Chưa có tài khoản?{' '}
           <Link
-            className="text-primary font-medium hover:underline"
+            className="text-primary font-semibold hover:underline"
             to="/register"
           >
             Đăng ký
           </Link>
         </p>
+
+        <section
+          aria-labelledby="login-guest-title"
+          className="w-full space-y-3"
+        >
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="bg-border h-px flex-1" />
+            <h2
+              className="text-muted-foreground text-xs font-medium tracking-wide uppercase"
+              id="login-guest-title"
+            >
+              Không cần tài khoản
+            </h2>
+            <span aria-hidden="true" className="bg-border h-px flex-1" />
+          </div>
+          <ul className="bg-surface-subtle/70 border-border/70 divide-border/70 divide-y overflow-hidden rounded-xl border">
+            {guestLinks.map(({ to, icon: Icon, title, description }) => (
+              <li key={to}>
+                <Link
+                  className="hover:bg-accent focus-visible:ring-ring flex items-center gap-3 px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                  to={to}
+                >
+                  <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+                    <Icon aria-hidden="true" className="size-4" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{title}</span>
+                    <span className="text-muted-foreground block text-xs leading-5">
+                      {description}
+                    </span>
+                  </span>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="text-muted-foreground size-4 shrink-0"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </CardFooter>
     </Card>
   );

@@ -66,7 +66,7 @@ export function GuestInvitationForm({
           <FormApiError message={form.formState.errors.root?.message} />
           <FormField
             error={form.formState.errors.invitationToken?.message}
-            hint="Mã có từ 32 đến 256 ký tự và phân biệt chữ hoa, chữ thường."
+            hint="Có thể dán mã hoặc cả liên kết trong email. Mã có từ 32 đến 256 ký tự và phân biệt chữ hoa, chữ thường."
             id="guest-invitation-token"
             label="Mã lời mời"
           >
@@ -75,7 +75,7 @@ export function GuestInvitationForm({
               autoComplete="off"
               className="font-mono text-xs"
               id="guest-invitation-token"
-              maxLength={256}
+              maxLength={2048}
               placeholder="Dán mã từ lời mời"
               type="password"
               {...form.register('invitationToken')}

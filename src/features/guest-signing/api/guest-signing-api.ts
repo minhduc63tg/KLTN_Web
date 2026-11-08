@@ -9,6 +9,13 @@ import type {
   VerifyGuestOtpPayload,
 } from '../types/guest-signing';
 
+/**
+ * The last signer's request also generates the final PDF before the backend answers, so
+ * signing needs far more than the 15 s default used for ordinary calls.
+ */
+export const guestSignTimeoutMs = 60_000;
+export const guestRequestTimeoutMs = 30_000;
+
 export async function requestGuestOtp(
   payload: RequestGuestOtpPayload,
 ): Promise<OtpChallenge> {
@@ -41,6 +48,7 @@ export async function signAsGuest(
   const { data } = await unauthenticatedApiClient.post<GuestSigningResult>(
     `/guest-signing/signers/${signerId}/sign`,
     formData,
+    { timeout: guestSignTimeoutMs },
   );
   return data;
 }
@@ -54,6 +62,7 @@ export async function loadGuestSigningDocument(
     {
       headers: { Authorization: `Bearer ${guestSigningToken}` },
       responseType: 'blob',
+      timeout: guestRequestTimeoutMs,
     },
   );
   return data;
@@ -67,6 +76,7 @@ export async function declineAsGuest(
   const { data } = await unauthenticatedApiClient.post<GuestSigningResult>(
     `/guest-signing/signers/${signerId}/decline`,
     { guestSigningToken, reason },
+    { timeout: guestRequestTimeoutMs },
   );
   return data;
 }

@@ -1,5 +1,5 @@
 import { ShieldCheck } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -15,6 +15,7 @@ import {
 import { GuestInvitationForm } from '@/features/guest-signing/components/guest-invitation-form';
 import { GuestOtpForm } from '@/features/guest-signing/components/guest-otp-form';
 import { GuestSignatureForm } from '@/features/guest-signing/components/guest-signature-form';
+import { GuestSigningClosed } from '@/features/guest-signing/components/guest-signing-closed';
 import { GuestSigningSuccess } from '@/features/guest-signing/components/guest-signing-success';
 import { GuestSigningStepper } from '@/features/guest-signing/components/guest-signing-stepper';
 import { guestSigningStorage } from '@/features/guest-signing/lib/guest-signing-storage';
@@ -25,14 +26,38 @@ import type {
   GuestSigningResult,
   OtpChallenge,
 } from '@/features/guest-signing/types/guest-signing';
+import { recoverGuestSession } from '@/features/guest-signing/utils/guest-session-recovery';
+import {
+  getGuestSigningErrorMessage,
+  isGuestSigningClosedError,
+} from '@/features/guest-signing/utils/guest-signing-error-message';
 import { readGuestInvitationFromHash } from '@/features/guest-signing/utils/invitation-link';
 import type { SignDocumentFormValues } from '@/features/signers/schemas/sign-document-schema';
+import type { SigningDocument } from '@/features/signers/types/signer';
+import { useDocumentTitle } from '@/lib/use-document-title';
 
 function readIncomingInvitation(): string {
   return typeof window === 'undefined'
     ? ''
     : readGuestInvitationFromHash(window.location.hash);
 }
+
+function removeUrlHash(): void {
+  if (typeof window === 'undefined') return;
+  const cleanUrl = `${window.location.pathname}${window.location.search}`;
+  window.history.replaceState(window.history.state, '', cleanUrl);
+}
+
+function withRequestedAt(challenge: OtpChallenge): OtpChallenge {
+  return { ...challenge, requestedAt: Date.now() };
+}
+
+const stepTitles = [
+  'Xác nhận lời mời ký',
+  'Nhập mã OTP',
+  'Xem và ký tài liệu',
+  'Kết quả ký',
+] as const;
 
 export function GuestSigningPage() {
   const [invitationSeed, setInvitationSeed] = useState(readIncomingInvitation);
@@ -45,11 +70,45 @@ export function GuestSigningPage() {
       invitationSeed ? null : guestSigningStorage.read(),
     );
   const [result, setResult] = useState<GuestSigningResult | null>(null);
+  const [resultDocument, setResultDocument] = useState<SigningDocument | null>(
+    null,
+  );
+  const [closedNotice, setClosedNotice] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const hasMountedRef = useRef(false);
 
+  // The invitation token is a secret: keep it in memory only and scrub it from the address bar
+  // and history as soon as it was read. A stale stored session must not outlive a new invitation.
   useEffect(() => {
-    if (!readIncomingInvitation() || authorization) return;
+    if (!readIncomingInvitation()) return;
     guestSigningStorage.clear();
-  }, [authorization]);
+    removeUrlHash();
+  }, []);
+
+  const currentStep =
+    result || closedNotice ? 4 : authorization ? 3 : challenge ? 2 : 1;
+  useDocumentTitle(`${stepTitles[currentStep - 1]} · ContractHub`);
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [currentStep]);
+
+  const closeSession = (error: unknown) => {
+    guestSigningStorage.clear();
+    setAuthorization(null);
+    setChallenge(null);
+    setInvitationToken(null);
+    setClosedNotice(
+      getGuestSigningErrorMessage(
+        error,
+        'Yêu cầu ký này không còn có thể tiếp tục.',
+      ),
+    );
+    removeUrlHash();
+  };
 
   const handleRequestOtp = async (values: GuestInvitationFormValues) => {
     const nextChallenge = await requestGuestOtp({
@@ -57,14 +116,14 @@ export function GuestSigningPage() {
     });
     setInvitationToken(values.invitationToken);
     setInvitationSeed('');
-    setChallenge(nextChallenge);
+    setChallenge(withRequestedAt(nextChallenge));
     toast.success('OTP đã được tạo. Vui lòng kiểm tra kênh nhận mã.');
   };
 
   const handleResendOtp = async () => {
     if (!invitationToken) return;
     const nextChallenge = await requestGuestOtp({ invitationToken });
-    setChallenge(nextChallenge);
+    setChallenge(withRequestedAt(nextChallenge));
     toast.success('Đã tạo OTP mới. OTP trước đó không còn hiệu lực.');
   };
 
@@ -83,67 +142,79 @@ export function GuestSigningPage() {
 
   const handleSign = async (values: SignDocumentFormValues) => {
     if (!authorization) return;
-    const signed = await signAsGuest(authorization.signerId, {
-      guestSigningToken: authorization.guestSigningToken,
-      signature: values.signature,
-      consent: true,
-    });
+    let signed: GuestSigningResult;
+    try {
+      signed = await signAsGuest(authorization.signerId, {
+        guestSigningToken: authorization.guestSigningToken,
+        signature: values.signature,
+        consent: true,
+      });
+    } catch (error) {
+      if (isGuestSigningClosedError(error)) {
+        closeSession(error);
+        return;
+      }
+      throw error;
+    }
 
     guestSigningStorage.clear();
+    setResultDocument(authorization.document);
     setAuthorization(null);
     setResult(signed);
-    if (typeof window !== 'undefined') {
-      const cleanUrl = `${window.location.pathname}${window.location.search}`;
-      window.history.replaceState(window.history.state, '', cleanUrl);
-    }
+    removeUrlHash();
     toast.success('Đã ký tài liệu thành công.');
   };
 
   const handleUseAnotherInvitation = () => {
-    guestSigningStorage.clear();
     guestSigningStorage.clear();
     setInvitationToken(null);
     setInvitationSeed('');
     setChallenge(null);
     setAuthorization(null);
     setResult(null);
-    if (typeof window !== 'undefined') {
-      const cleanUrl = `${window.location.pathname}${window.location.search}`;
-      window.history.replaceState(window.history.state, '', cleanUrl);
-    }
+    setResultDocument(null);
+    setClosedNotice(null);
+    removeUrlHash();
   };
 
   const handleRecoverSession = async () => {
-    if (!invitationToken) {
-      setAuthorization(null);
-      toast.error('Không còn liên kết phục hồi. Hãy mở lại email mời ký.');
+    const recovery = await recoverGuestSession(invitationToken, (token) =>
+      requestGuestOtp({ invitationToken: token }),
+    );
+    if (!recovery.ok) {
+      toast.error(recovery.message);
       return;
     }
+    // Only now is it safe to drop the old session: the new OTP was actually issued.
     guestSigningStorage.clear();
     setAuthorization(null);
-    const nextChallenge = await requestGuestOtp({ invitationToken });
-    setChallenge(nextChallenge);
+    setChallenge(withRequestedAt(recovery.challenge));
     toast.success('Đã gửi OTP mới để khôi phục phiên ký.');
   };
 
-  const currentStep = result ? 4 : authorization ? 3 : challenge ? 2 : 1;
   const handleDecline = async (reason: string) => {
     if (!authorization) return;
-    const declined = await declineAsGuest(
-      authorization.signerId,
-      authorization.guestSigningToken,
-      reason,
-    );
+    let declined: GuestSigningResult;
+    try {
+      declined = await declineAsGuest(
+        authorization.signerId,
+        authorization.guestSigningToken,
+        reason,
+      );
+    } catch (error) {
+      if (isGuestSigningClosedError(error)) {
+        closeSession(error);
+        return;
+      }
+      throw error;
+    }
     guestSigningStorage.clear();
+    setResultDocument(authorization.document);
     setAuthorization(null);
     setChallenge(null);
     setInvitationToken(null);
     setResult(declined);
-    window.history.replaceState(
-      window.history.state,
-      '',
-      `${window.location.pathname}${window.location.search}`,
-    );
+    removeUrlHash();
     toast.success('Đã ghi nhận từ chối. Yêu cầu ký đã kết thúc.');
   };
 
@@ -179,7 +250,11 @@ export function GuestSigningPage() {
           <p className="text-primary text-sm font-semibold tracking-[0.12em] uppercase">
             Ký với lời mời
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <h1
+            className="mt-2 text-2xl font-semibold tracking-tight outline-none sm:text-3xl"
+            ref={headingRef}
+            tabIndex={-1}
+          >
             Ký tài liệu bằng lời mời
           </h1>
           <p className="text-muted-foreground mt-3 text-sm leading-6">
@@ -190,8 +265,14 @@ export function GuestSigningPage() {
 
         <GuestSigningStepper currentStep={currentStep} />
 
-        {result ? (
+        {closedNotice ? (
+          <GuestSigningClosed
+            message={closedNotice}
+            onStartAnother={handleUseAnotherInvitation}
+          />
+        ) : result ? (
           <GuestSigningSuccess
+            document={resultDocument}
             onStartAnother={handleUseAnotherInvitation}
             result={result}
           />
@@ -199,6 +280,7 @@ export function GuestSigningPage() {
           <GuestSignatureForm
             authorization={authorization}
             onDecline={handleDecline}
+            onSessionClosed={closeSession}
             onSign={handleSign}
             onRecoverSession={handleRecoverSession}
             onUseAnotherInvitation={handleUseAnotherInvitation}

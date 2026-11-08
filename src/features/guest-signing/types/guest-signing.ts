@@ -12,6 +12,8 @@ export interface VerifyGuestOtpPayload extends RequestGuestOtpPayload {
 export interface OtpChallenge {
   expiresAt: string;
   developmentOtp?: string;
+  /** Set by the client when the OTP was requested; used for the resend cooldown. */
+  requestedAt?: number;
 }
 
 export interface GuestSigningAuthorization {

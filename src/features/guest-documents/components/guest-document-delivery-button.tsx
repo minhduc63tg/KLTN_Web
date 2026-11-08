@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { queueGuestFinalDocumentEmail } from '../api/guest-document-api';
-import { receiptErrorMessage } from '../utils/guest-document-ux';
+import { ownerDeliveryErrorMessage } from '../utils/guest-document-ux';
 
 export function GuestDocumentDeliveryButton({
   artifactId,
@@ -57,7 +57,7 @@ export function GuestDocumentDeliveryButton({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <OperationError
-            message={send.error ? receiptErrorMessage(send.error) : null}
+            message={send.error ? ownerDeliveryErrorMessage(send.error) : null}
           />
           <AlertDialogFooter>
             <AlertDialogCancel disabled={send.isPending}>Hủy</AlertDialogCancel>

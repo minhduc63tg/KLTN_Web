@@ -1,5 +1,6 @@
 import { ExternalLink, FileCheck2, FileX2, RotateCcw } from 'lucide-react';
 
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -10,15 +11,20 @@ import {
 } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/formatters/date';
 
+import type { SigningDocument } from '@/features/signers/types/signer';
+
 import type { GuestSigningResult } from '../types/guest-signing';
 
 interface GuestSigningSuccessProps {
   result: GuestSigningResult;
+  /** The document the guest just acted on, kept so the code and title can be shown. */
+  document?: SigningDocument | null;
   onStartAnother: () => void;
 }
 
 export function GuestSigningSuccess({
   result,
+  document = null,
   onStartAnother,
 }: GuestSigningSuccessProps) {
   const documentId = result.appendixId ?? result.contractId;
@@ -57,7 +63,13 @@ export function GuestSigningSuccess({
           <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
             <dt className="text-muted-foreground">Mã tài liệu</dt>
             <dd>
-              <code className="text-xs break-all">{documentId}</code>
+              {document ? (
+                <span className="font-medium">
+                  {document.code} · {document.title}
+                </span>
+              ) : (
+                <code className="text-xs break-all">{documentId}</code>
+              )}
             </dd>
           </div>
           <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
@@ -75,6 +87,17 @@ export function GuestSigningSuccess({
             </dd>
           </div>
         </dl>
+        {!declined ? (
+          <Alert>
+            <AlertTitle>Bước tiếp theo</AlertTitle>
+            <AlertDescription className="leading-6">
+              Khi tất cả người ký hoàn tất, hệ thống sẽ tạo bản PDF ký cuối. Bạn
+              sẽ nhận email có liên kết để nhận bản này (xác thực bằng OTP gửi
+              tới chính email này). Việc tạo PDF có thể mất vài phút; nếu chưa
+              thấy email, hãy kiểm tra thư rác hoặc hỏi chủ hợp đồng.
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {declined && result.declineReason ? (
           <p className="bg-muted rounded-lg p-4 text-sm break-words whitespace-pre-wrap">
             Lý do: {result.declineReason}

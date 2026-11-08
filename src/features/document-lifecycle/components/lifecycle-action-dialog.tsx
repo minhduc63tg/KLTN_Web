@@ -30,6 +30,8 @@ interface Props {
   destructive?: boolean;
   disabled?: boolean;
   onConfirm: (reason?: string) => Promise<void>;
+  /** Maps a failed confirmation to user-facing text; defaults to the owner-oriented mapper. */
+  getErrorMessage?: (error: unknown) => string;
 }
 export function LifecycleActionDialog({
   label,
@@ -39,6 +41,7 @@ export function LifecycleActionDialog({
   destructive = false,
   disabled = false,
   onConfirm,
+  getErrorMessage = getLifecycleError,
 }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -53,7 +56,7 @@ export function LifecycleActionDialog({
       setOpen(false);
       form.reset();
     } catch (error) {
-      form.setError('root', { message: getLifecycleError(error) });
+      form.setError('root', { message: getErrorMessage(error) });
     }
   });
   return (

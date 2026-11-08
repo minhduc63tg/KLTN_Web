@@ -6,7 +6,7 @@ export function OperationError({ message }: { message: string | null }) {
   if (!message) return null;
 
   return (
-    <Alert className="border-destructive/30 bg-destructive/5">
+    <Alert className="border-destructive/30 bg-destructive/5" role="alert">
       <div className="flex items-start gap-2.5">
         <CircleAlert
           aria-hidden="true"

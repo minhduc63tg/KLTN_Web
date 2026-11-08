@@ -11,6 +11,8 @@ describe('getGuestSigningErrorMessage', () => {
       code: 'OTP_DELIVERY_NOT_CONFIGURED',
     });
 
-    expect(getGuestSigningErrorMessage(error, 'fallback')).toContain('chưa cấu hình');
+    expect(getGuestSigningErrorMessage(error, 'fallback')).toContain(
+      'chưa cấu hình',
+    );
   });
 });

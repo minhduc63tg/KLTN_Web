@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
+import { ApiError } from '@/lib/api/api-error';
 import { formatDateTime } from '@/lib/formatters/date';
 
 import {
@@ -27,6 +28,7 @@ import { getGuestSigningErrorMessage } from '../utils/guest-signing-error-messag
 import {
   formatOtpRemainingTime,
   getOtpRemainingSeconds,
+  getResendCooldownSeconds,
   normalizeOtpInput,
 } from '../utils/otp-expiry';
 
@@ -44,6 +46,7 @@ export function GuestOtpForm({
   onVerify,
 }: GuestOtpFormProps) {
   const [isResending, setIsResending] = useState(false);
+  const [attemptsExhausted, setAttemptsExhausted] = useState(false);
   const [now, setNow] = useState(() => Date.parse(challenge.expiresAt) - 1);
   const form = useForm<GuestOtpFormValues>({
     resolver: zodResolver(guestOtpSchema),
@@ -51,6 +54,8 @@ export function GuestOtpForm({
   });
   const remainingSeconds = getOtpRemainingSeconds(challenge.expiresAt, now);
   const isExpired = remainingSeconds === 0;
+  const cooldownSeconds = getResendCooldownSeconds(challenge.requestedAt, now);
+  const verifyLocked = isExpired || attemptsExhausted;
 
   useEffect(() => {
     const initialUpdate = window.setTimeout(() => setNow(Date.now()), 0);
@@ -67,6 +72,10 @@ export function GuestOtpForm({
       await onVerify(values);
       form.reset({ otp: '' });
     } catch (error) {
+      if (error instanceof ApiError && error.code === 'OTP_ATTEMPTS_EXCEEDED') {
+        setAttemptsExhausted(true);
+        form.reset({ otp: '' });
+      }
       form.setError('root', {
         message: getGuestSigningErrorMessage(
           error,
@@ -81,6 +90,7 @@ export function GuestOtpForm({
     setIsResending(true);
     try {
       await onResend();
+      setAttemptsExhausted(false);
       form.reset({ otp: '' });
     } catch (error) {
       form.setError('root', {
@@ -110,18 +120,20 @@ export function GuestOtpForm({
       </CardHeader>
       <CardContent className="space-y-5">
         <div
-          aria-live={isExpired ? 'polite' : undefined}
+          aria-live="polite"
           className={
             isExpired
               ? 'bg-destructive/10 text-destructive flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium'
               : 'bg-info-soft text-info-foreground flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium'
           }
-          role={isExpired ? 'status' : undefined}
+          role="status"
         >
           <ClockAlert aria-hidden="true" className="size-4" />
-          {isExpired
-            ? 'Mã OTP đã hết hạn. Hãy gửi lại để nhận mã mới.'
-            : `Mã còn hiệu lực ${formatOtpRemainingTime(remainingSeconds)}`}
+          {attemptsExhausted
+            ? 'Bạn đã nhập sai quá số lần cho phép. Hãy gửi lại OTP để nhận mã mới.'
+            : isExpired
+              ? 'Mã OTP đã hết hạn. Hãy gửi lại để nhận mã mới.'
+              : `Mã còn hiệu lực ${formatOtpRemainingTime(remainingSeconds)}`}
         </div>
 
         {challenge.developmentOtp ? (
@@ -152,7 +164,7 @@ export function GuestOtpForm({
               autoComplete="one-time-code"
               autoFocus
               className="text-center font-mono text-xl tracking-[0.45em]"
-              disabled={isBusy || isExpired}
+              disabled={isBusy || verifyLocked}
               enterKeyHint="done"
               id="guest-otp"
               inputMode="numeric"
@@ -168,7 +180,7 @@ export function GuestOtpForm({
           </FormField>
           <Button
             className="w-full"
-            disabled={isBusy || isExpired}
+            disabled={isBusy || verifyLocked}
             type="submit"
           >
             {form.formState.isSubmitting ? (
@@ -190,7 +202,7 @@ export function GuestOtpForm({
             Dùng lời mời khác
           </Button>
           <Button
-            disabled={isBusy}
+            disabled={isBusy || cooldownSeconds > 0}
             onClick={() => void handleResend()}
             type="button"
             variant="outline"
@@ -200,7 +212,11 @@ export function GuestOtpForm({
             ) : (
               <RotateCcw aria-hidden="true" />
             )}
-            {isResending ? 'Đang gửi lại…' : 'Gửi lại OTP'}
+            {isResending
+              ? 'Đang gửi lại…'
+              : cooldownSeconds > 0
+                ? `Gửi lại OTP (${cooldownSeconds}s)`
+                : 'Gửi lại OTP'}
           </Button>
         </div>
       </CardContent>

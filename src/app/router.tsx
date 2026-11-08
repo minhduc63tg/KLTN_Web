@@ -31,6 +31,7 @@ import {
   PartnerDetailPage,
   PartnerListPage,
   ProfilePage,
+  PublicVerificationLookupPage,
   PublicVerificationPage,
   RegisterPage,
   SigningPage,
@@ -201,6 +202,11 @@ export const router = createBrowserRouter([
   {
     path: '/guest-documents',
     element: <GuestDocumentsPage />,
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: '/verify',
+    element: <PublicVerificationLookupPage />,
     errorElement: <RouteErrorPage />,
   },
   {

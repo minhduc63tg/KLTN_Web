@@ -12,7 +12,7 @@ export function FormApiError({ message }: FormApiErrorProps) {
   }
 
   return (
-    <Alert className="border-destructive/30 bg-destructive/5">
+    <Alert className="border-destructive/30 bg-destructive/5" role="alert">
       <div className="flex items-start gap-2.5">
         <CircleAlert
           aria-hidden="true"

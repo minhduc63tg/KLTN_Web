@@ -44,6 +44,7 @@ describe('lifecycle API contracts', () => {
     expect(unauthenticatedApiClient.post).toHaveBeenCalledWith(
       '/guest-signing/signers/s/decline',
       { guestSigningToken: 'scoped-token', reason: 'Changed plans' },
+      { timeout: expect.any(Number) },
     );
     expect(apiClient.post).not.toHaveBeenCalled();
   });

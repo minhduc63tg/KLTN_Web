@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { z } from 'zod';
 import { Brand } from '@/components/layout/brand';
 import { CopyableValue } from '@/components/common/copyable-value';
@@ -46,6 +46,7 @@ import {
 } from '@/features/guest-documents/utils/guest-document-ux';
 import { ApiError } from '@/lib/api/api-error';
 import { formatDateTime } from '@/lib/formatters/date';
+import { useDocumentTitle } from '@/lib/use-document-title';
 
 const otpSchema = z.object({
   otp: z.string().regex(/^\d{6}$/, 'Nhập đúng 6 chữ số OTP.'),
@@ -352,6 +353,7 @@ function ReceiptWorkspace({ deliveryId }: { deliveryId: string }) {
 export function GuestDocumentsPage() {
   const location = useLocation();
   const deliveryId = readReceiptId(location.hash);
+  useDocumentTitle('Nhận bản PDF ký cuối · ContractHub');
   return (
     <div className="bg-muted/30 min-h-screen">
       <header className="bg-background border-b">
@@ -368,10 +370,42 @@ export function GuestDocumentsPage() {
         {deliveryId ? (
           <ReceiptWorkspace key={deliveryId} deliveryId={deliveryId} />
         ) : (
-          <ErrorState
-            title="Thiếu liên kết nhận bản cuối"
-            message="Hãy mở đúng liên kết trong email “PDF ký cuối đã sẵn sàng”. Không dùng lại link mời ký hoặc QR xác minh công khai ở đây."
-          />
+          <div className="space-y-4">
+            <ErrorState
+              title="Thiếu liên kết nhận bản cuối"
+              message="Hãy mở đúng liên kết trong email “PDF ký cuối đã sẵn sàng”. Không dùng lại link mời ký hoặc QR xác minh công khai ở đây."
+            />
+            <Alert>
+              <AlertTitle>Cách lấy lại liên kết</AlertTitle>
+              <AlertDescription className="space-y-2 leading-6">
+                <ol className="list-decimal space-y-1 pl-5">
+                  <li>
+                    Mở lại email có tiêu đề “PDF ký cuối đã sẵn sàng” (kiểm tra
+                    cả thư rác) và bấm nút trong email thay vì sao chép liên kết
+                    thủ công, vì phần sau dấu # dễ bị cắt mất.
+                  </li>
+                  <li>
+                    Nếu chưa nhận được email, PDF có thể chưa được tạo xong vì
+                    còn người ký khác chưa hoàn tất. Hãy chờ vài phút.
+                  </li>
+                  <li>
+                    Nếu không còn email, nhờ chủ hợp đồng bấm “Gửi bản cuối cho
+                    khách” để gửi lại. Bạn không cần ký lại tài liệu.
+                  </li>
+                </ol>
+                <p>
+                  Chỉ muốn kiểm tra một tài liệu?{' '}
+                  <Link
+                    className="text-primary font-medium hover:underline"
+                    to="/verify"
+                  >
+                    Tra cứu bằng mã xác minh
+                  </Link>
+                  .
+                </p>
+              </AlertDescription>
+            </Alert>
+          </div>
         )}
       </main>
     </div>

@@ -22,6 +22,7 @@ import {
   getQrErrorMessage,
   getQrErrorPresentation,
 } from '@/features/qr/utils/qr-error-message';
+import { useDocumentTitle } from '@/lib/use-document-title';
 
 interface FileVerificationState {
   code: string;
@@ -30,6 +31,7 @@ interface FileVerificationState {
 
 export function PublicVerificationPage() {
   const { code = '' } = useParams<{ code: string }>();
+  useDocumentTitle('Xác minh tài liệu · ContractHub');
   const [fileVerification, setFileVerification] =
     useState<FileVerificationState | null>(null);
 

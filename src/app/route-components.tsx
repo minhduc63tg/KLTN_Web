@@ -155,6 +155,11 @@ export const GuestDocumentsPage = lazy(async () => ({
     .GuestDocumentsPage,
 }));
 
+export const PublicVerificationLookupPage = lazy(async () => ({
+  default: (await import('@/pages/public/public-verification-lookup-page'))
+    .PublicVerificationLookupPage,
+}));
+
 export const PublicVerificationPage = lazy(async () => ({
   default: (await import('@/pages/public/public-verification-page'))
     .PublicVerificationPage,

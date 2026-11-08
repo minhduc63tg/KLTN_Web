@@ -39,7 +39,13 @@ import { signatureImageAccept } from '@/lib/validation/signature-image';
 
 import { loadGuestSigningDocument } from '../api/guest-signing-api';
 import type { GuestSigningAuthorization } from '../types/guest-signing';
-import { getGuestSigningErrorMessage } from '../utils/guest-signing-error-message';
+import {
+  getGuestSigningErrorMessage,
+  guestSigningUnknownOutcomeMessage,
+  isGuestSigningClosedError,
+  isGuestSigningOutcomeUnknown,
+  isGuestSigningSessionError,
+} from '../utils/guest-signing-error-message';
 
 interface GuestSignatureFormProps {
   onDecline: (reason: string) => Promise<void>;
@@ -47,6 +53,8 @@ interface GuestSignatureFormProps {
   onSign: (values: SignDocumentFormValues) => Promise<void>;
   onUseAnotherInvitation: () => void;
   onRecoverSession: () => Promise<void>;
+  /** Called when the backend reports the signing request can no longer be continued. */
+  onSessionClosed: (error: unknown) => void;
 }
 
 export function GuestSignatureForm({
@@ -55,9 +63,12 @@ export function GuestSignatureForm({
   onSign,
   onUseAnotherInvitation,
   onRecoverSession,
+  onSessionClosed,
 }: GuestSignatureFormProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [documentReady, setDocumentReady] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
+  const [isRecovering, setIsRecovering] = useState(false);
   const form = useForm<SignDocumentFormValues>({
     resolver: zodResolver(signDocumentSchema),
     defaultValues: { signature: undefined, consent: false },
@@ -67,7 +78,6 @@ export function GuestSignatureForm({
     name: 'signature',
   });
   const isAppendix = authorization.appendixId !== null;
-  const documentId = authorization.appendixId ?? authorization.contractId;
   const loadDocument = useCallback(
     () =>
       loadGuestSigningDocument(
@@ -75,6 +85,42 @@ export function GuestSignatureForm({
         authorization.guestSigningToken,
       ),
     [authorization.guestSigningToken, authorization.signerId],
+  );
+
+  const getDocumentErrorMessage = useCallback(
+    (error: unknown) =>
+      getGuestSigningErrorMessage(
+        error,
+        'Không thể mở tài liệu. Bạn chưa thể ký.',
+      ),
+    [],
+  );
+  const canRetryDocument = useCallback(
+    (error: unknown) =>
+      !isGuestSigningSessionError(error) && !isGuestSigningClosedError(error),
+    [],
+  );
+  const handleDocumentError = useCallback(
+    (error: unknown) => {
+      if (isGuestSigningClosedError(error)) onSessionClosed(error);
+    },
+    [onSessionClosed],
+  );
+  const handleRecover = async () => {
+    setIsRecovering(true);
+    try {
+      await onRecoverSession();
+    } finally {
+      setIsRecovering(false);
+    }
+  };
+  const declineErrorMessage = useCallback(
+    (error: unknown) =>
+      getGuestSigningErrorMessage(
+        error,
+        'Không thể ghi nhận từ chối. Vui lòng thử lại.',
+      ),
+    [],
   );
 
   const handleSubmit = form.handleSubmit(() => {
@@ -89,10 +135,12 @@ export function GuestSignatureForm({
       setConfirmOpen(false);
     } catch (error) {
       form.setError('root', {
-        message: getGuestSigningErrorMessage(
-          error,
-          'Không thể hoàn tất ký tài liệu. Vui lòng thử lại.',
-        ),
+        message: isGuestSigningOutcomeUnknown(error)
+          ? guestSigningUnknownOutcomeMessage
+          : getGuestSigningErrorMessage(
+              error,
+              'Không thể hoàn tất ký tài liệu. Vui lòng thử lại.',
+            ),
       });
     }
   });
@@ -117,22 +165,28 @@ export function GuestSignatureForm({
       <CardContent className="space-y-5">
         <div className="bg-surface-subtle/70 border-border/60 space-y-2 rounded-xl border p-4 text-sm">
           <p>
-            <span className="text-muted-foreground">Mã tài liệu: </span>
-            <code className="text-xs break-all">{documentId}</code>
+            <span className="text-muted-foreground">Tài liệu: </span>
+            <span className="font-medium">
+              {authorization.document.code} · {authorization.document.title}
+            </span>
           </p>
           {isAppendix ? (
             <p>
-              <span className="text-muted-foreground">Mã hợp đồng: </span>
-              <code className="text-xs break-all">
-                {authorization.contractId}
-              </code>
+              <span className="text-muted-foreground">Thuộc hợp đồng: </span>
+              <span className="font-medium">
+                {authorization.document.contractCode} ·{' '}
+                {authorization.document.contractTitle}
+              </span>
             </p>
           ) : null}
         </div>
 
         <SigningDocumentViewer
+          canRetry={canRetryDocument}
           document={authorization.document}
+          getErrorMessage={getDocumentErrorMessage}
           loadFile={loadDocument}
+          onError={handleDocumentError}
           onReadyChange={setDocumentReady}
         />
 
@@ -140,8 +194,9 @@ export function GuestSignatureForm({
           <AlertTitle>Chỉ xác nhận khi bạn nhận đúng tài liệu</AlertTitle>
           <AlertDescription>
             Phiên này chỉ có quyền ký {authorization.document.code} ·{' '}
-            {authorization.document.title}. Hãy đọc nội dung file và đối chiếu
-            SHA-256 trước khi tiếp tục.
+            {authorization.document.title}. Hãy đọc nội dung file trước khi tiếp
+            tục. Mã SHA-256 của tài liệu được chốt hiển thị ở trên để bạn lưu
+            lại nếu cần.
           </AlertDescription>
         </Alert>
 
@@ -162,6 +217,7 @@ export function GuestSignatureForm({
                   aria-invalid={Boolean(form.formState.errors.signature)}
                   disabled={!documentReady || form.formState.isSubmitting}
                   id="guest-signature-file"
+                  key={fileInputKey}
                   name={field.name}
                   onBlur={field.onBlur}
                   onChange={(event) => field.onChange(event.target.files?.[0])}
@@ -174,7 +230,10 @@ export function GuestSignatureForm({
           {selectedSignature instanceof File ? (
             <SignatureImagePreview
               file={selectedSignature}
-              onRemove={() => form.resetField('signature')}
+              onRemove={() => {
+                form.resetField('signature');
+                setFileInputKey((value) => value + 1);
+              }}
             />
           ) : null}
 
@@ -192,8 +251,9 @@ export function GuestSignatureForm({
                 {...form.register('consent')}
               />
               <span>
-                Tôi đồng ý gắn chữ ký này với đúng tài liệu của phiên OTP và ghi
-                nhận bằng chứng xác thực kỹ thuật.
+                Tôi đồng ý gắn chữ ký này với đúng tài liệu của phiên OTP. Hệ
+                thống sẽ ghi nhận bằng chứng kỹ thuật gồm mã SHA-256, thời điểm
+                ký, địa chỉ IP và thông tin thiết bị của bạn.
               </span>
             </label>
           </FormField>
@@ -219,6 +279,7 @@ export function GuestSignatureForm({
           <DeclineSigningDialog
             documentLabel={authorization.document.code}
             onDecline={onDecline}
+            getErrorMessage={declineErrorMessage}
             disabled={form.formState.isSubmitting || confirmOpen}
           />
         </div>
@@ -246,8 +307,10 @@ export function GuestSignatureForm({
                 </dd>
               </div>
               <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
-                <dt className="text-muted-foreground">Mã tài liệu</dt>
-                <dd className="font-mono text-xs break-all">{documentId}</dd>
+                <dt className="text-muted-foreground">Tài liệu</dt>
+                <dd className="break-words">
+                  {authorization.document.code} · {authorization.document.title}
+                </dd>
               </div>
               <div className="grid gap-1 sm:grid-cols-[8rem_1fr]">
                 <dt className="text-muted-foreground">Ảnh chữ ký</dt>
@@ -308,10 +371,14 @@ export function GuestSignatureForm({
         </AlertDialog>
         <Button
           className="w-full"
-          onClick={() => void onRecoverSession()}
+          disabled={isRecovering || form.formState.isSubmitting}
+          onClick={() => void handleRecover()}
           type="button"
           variant="outline"
         >
+          {isRecovering ? (
+            <LoaderCircle aria-hidden="true" className="animate-spin" />
+          ) : null}
           Phiên sắp hết hạn? Xác minh lại OTP
         </Button>
       </CardContent>
