@@ -10,6 +10,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import { CopyableValue } from '@/components/common/copyable-value';
 import { ErrorState } from '@/components/common/error-state';
+import { AiChatPanel } from '@/features/ai-chat/components/ai-chat-panel';
 import { signingDeadlineReason } from '@/features/document-lifecycle/lifecycle-ux';
 import { DocumentLifecyclePanel } from '@/features/document-lifecycle/components/document-lifecycle-panel';
 import { PageSkeleton } from '@/components/common/loading-state';
@@ -251,6 +252,16 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
           </div>
         </CardContent>
       </Card>
+
+      <AiChatPanel
+        documentLabel={`phụ lục ${appendix.code}`}
+        documentRef={{
+          contractId: contract.id,
+          documentType: 'APPENDIX',
+          documentId: appendix.id,
+        }}
+        key={`ai-chat-${appendix.id}`}
+      />
 
       <SignerManagement
         canManage={canManageSigners}

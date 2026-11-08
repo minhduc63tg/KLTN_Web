@@ -20,6 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/formatters/date';
+import { SigningAssignmentAiChat } from '@/features/ai-chat/components/signing-assignment-ai-chat';
 import { loadRegisteredSigningDocument } from '../api/signer-api';
 
 import type { SignDocumentFormValues } from '../schemas/sign-document-schema';
@@ -163,7 +164,11 @@ export function SigningAssignmentList({
                       : 'Chưa ký'}
                   </TableCell>
                   <TableCell>
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
+                      <SigningAssignmentAiChat
+                        document={signer.document}
+                        documentLabel={signer.document?.code ?? document.label}
+                      />
                       {canSignAsRegistered(signer) ? (
                         <RegisteredSignDialog
                           onSign={(values) => onSign(signer, values)}
@@ -264,6 +269,10 @@ export function SigningAssignmentList({
                     Lý do kết thúc: {signer.closureReason}
                   </p>
                 ) : null}
+                <SigningAssignmentAiChat
+                  document={signer.document}
+                  documentLabel={signer.document?.code ?? document.label}
+                />
                 {canSignAsRegistered(signer) ? (
                   <DeclineSigningDialog
                     documentLabel={signer.document?.code ?? document.label}

@@ -4,7 +4,7 @@ const messages: Record<string, string> = {
   AI_NOT_CONFIGURED:
     'Backend chưa cấu hình Gemini API. Hãy kiểm tra GEMINI_API_KEY rồi khởi động lại server.',
   CONTRACT_NOT_EDITABLE:
-    'AI chỉ được chạy khi hợp đồng còn ở trạng thái bản nháp.',
+    'Không thể chạy AI cho hợp đồng này (đã lưu trữ hoặc không còn chỉnh sửa được).',
   CONTRACT_VERSION_NOT_FOUND:
     'Không tìm thấy phiên bản hợp đồng hoặc bạn không có quyền truy cập.',
   AI_SOURCE_FILE_UNMANAGED:

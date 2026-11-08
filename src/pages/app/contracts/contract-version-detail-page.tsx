@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { AiChatPanel } from '@/features/ai-chat/components/ai-chat-panel';
 import { ContractExtractionPanel } from '@/features/ai/components/contract-extraction-panel';
 import {
   anchorContract,
@@ -168,6 +169,16 @@ function ContractVersionDetail({
         contract={contract}
         key={`ai-${version.id}`}
         version={version}
+      />
+
+      <AiChatPanel
+        documentLabel={`phiên bản ${version.versionNumber}`}
+        documentRef={{
+          contractId: contract.id,
+          documentType: 'CONTRACT_VERSION',
+          documentId: version.id,
+        }}
+        key={`ai-chat-${version.id}`}
       />
 
       {isSigningVersion &&

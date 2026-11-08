@@ -352,7 +352,7 @@ export function ContractExtractionPanel({
     },
   });
   const result = mutation.data ?? stored;
-  const canExtract = contract.status === 'DRAFT' && !contract.archivedAt;
+  const canExtract = !contract.archivedAt;
 
   return (
     <section aria-labelledby="ai-extraction-title" className="space-y-6">
@@ -456,10 +456,10 @@ export function ContractExtractionPanel({
           ) : null}
           {!canExtract ? (
             <Alert>
-              <AlertTitle>Hợp đồng không còn là bản nháp</AlertTitle>
+              <AlertTitle>Hợp đồng đã được lưu trữ</AlertTitle>
               <AlertDescription>
-                Backend chỉ cho phép tạo hoặc làm mới kết quả AI trước khi bắt
-                đầu quy trình ký. Kết quả đã lưu vẫn được hiển thị bên dưới.
+                Không thể tạo hoặc làm mới kết quả AI cho hợp đồng đã lưu trữ.
+                Kết quả đã lưu vẫn được hiển thị bên dưới.
               </AlertDescription>
             </Alert>
           ) : null}
