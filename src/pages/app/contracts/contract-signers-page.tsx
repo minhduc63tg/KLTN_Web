@@ -110,6 +110,7 @@ function ContractSigners({ contractId }: { contractId: string }) {
         documentType="contract"
         onSigningStarted={handleSigningStarted}
         signingVersions={versionsQuery.data}
+        suggestedPartner={contract.partner}
         startBlockedReason={
           signingDeadlineReason(contract.expiryDate) ??
           (versionsQuery.data.length === 0

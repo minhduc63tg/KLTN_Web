@@ -35,6 +35,10 @@ import type {
   SigningVersionOption,
 } from '../types/signer';
 import { getSignerErrorMessage } from '../utils/signer-error-message';
+import {
+  buildPartnerSignerSuggestion,
+  ownerSignerRole,
+} from '../utils/signer-suggestions';
 import { toCreateSignerPayload } from '../utils/signer-mappers';
 import { InvitationTokenDialog } from './invitation-token-dialog';
 import { SignerForm } from './signer-form';
@@ -50,6 +54,8 @@ interface SignerManagementProps {
   startBlockedReason?: string;
   signingVersions?: SigningVersionOption[];
   onSigningStarted: () => Promise<void>;
+  /** The contract's partner, offered as a one-click suggestion when adding signers. */
+  suggestedPartner?: { name: string; email: string | null } | null;
 }
 
 interface VisibleInvitation {
@@ -66,6 +72,7 @@ export function SignerManagement({
   startBlockedReason,
   signingVersions,
   onSigningStarted,
+  suggestedPartner = null,
 }: SignerManagementProps) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -132,7 +139,7 @@ export function SignerManagement({
       await handleCreate({
         fullName: user.fullName,
         email: user.email,
-        signerRole: 'Người tạo tài liệu',
+        signerRole: ownerSignerRole,
       });
     } catch (error) {
       toast.error(
@@ -316,7 +323,15 @@ export function SignerManagement({
       {canRemind ? (
         <ReminderPanel kind={documentType} documentId={documentId} />
       ) : null}
-      {canManage ? <SignerForm onSubmit={handleCreate} /> : null}
+      {canManage ? (
+        <SignerForm
+          onSubmit={handleCreate}
+          suggestion={buildPartnerSignerSuggestion(
+            suggestedPartner,
+            signers.map((signer) => signer.email),
+          )}
+        />
+      ) : null}
 
       {signers.length === 0 ? (
         <EmptyState

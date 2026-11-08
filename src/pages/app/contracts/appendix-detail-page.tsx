@@ -270,6 +270,7 @@ function AppendixDetail({ contractId, appendixId }: AppendixDetailProps) {
         }
         documentId={appendix.id}
         documentLabel="phụ lục"
+        suggestedPartner={contract.partner}
         documentType="appendix"
         onSigningStarted={handleSigningStarted}
         startBlockedReason={
