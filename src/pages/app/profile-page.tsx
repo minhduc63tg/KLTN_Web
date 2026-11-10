@@ -14,6 +14,7 @@ import { ChangePasswordForm } from '@/features/auth/components/change-password-f
 import { SessionActions } from '@/features/auth/components/session-actions';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { getAccountRoleLabel } from '@/features/admin-users/utils/account-role';
+import { AvatarManager } from '@/features/users/components/avatar-manager';
 import { ProfileForm } from '@/features/users/components/profile-form';
 import { formatDate } from '@/lib/formatters/date';
 
@@ -34,12 +35,15 @@ export function ProfilePage() {
       />
 
       <Card>
-        <CardHeader className="sm:flex sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle>{user.fullName}</CardTitle>
-            <CardDescription>
-              Thành viên từ {formatDate(user.createdAt)}
-            </CardDescription>
+        <CardHeader className="gap-5 sm:flex sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-4">
+            <AvatarManager user={user} />
+            <div>
+              <CardTitle>{user.fullName}</CardTitle>
+              <CardDescription>
+                Thành viên từ {formatDate(user.createdAt)}
+              </CardDescription>
+            </div>
           </div>
           <Badge className="mt-3 sm:mt-0" variant="secondary">
             <ShieldCheck aria-hidden="true" />

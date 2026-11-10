@@ -5,6 +5,7 @@ import { Link, Outlet } from 'react-router-dom';
 import { AppBreadcrumbs } from '@/components/layout/app-breadcrumbs';
 import { AppNavigation } from '@/components/layout/app-navigation';
 import { Brand } from '@/components/layout/brand';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { UserMenu } from '@/components/layout/user-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { Button } from '@/components/ui/button';
@@ -42,9 +43,13 @@ export function AppLayout() {
             className="bg-sidebar-accent/60 hover:bg-sidebar-accent flex items-center gap-3 rounded-xl p-3 transition-colors"
             to="/app/profile"
           >
-            <span className="bg-primary flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white">
-              {user?.fullName?.trim().charAt(0).toUpperCase() || 'U'}
-            </span>
+            <UserAvatar
+              className="size-9 text-xs"
+              user={{
+                fullName: user?.fullName ?? '',
+                avatarUrl: user?.avatarUrl,
+              }}
+            />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">{user?.fullName}</p>
               <p className="text-sidebar-muted truncate text-xs">

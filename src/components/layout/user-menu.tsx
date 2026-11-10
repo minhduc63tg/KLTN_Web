@@ -1,6 +1,7 @@
 import { ChevronDown, ShieldCheck, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -13,15 +14,6 @@ import {
 import { LogoutButton } from '@/features/auth/components/logout-button';
 import type { CurrentUser } from '@/features/auth/types/auth';
 
-function getInitials(fullName: string): string {
-  const names = fullName.trim().split(/\s+/).filter(Boolean);
-  if (names.length === 0) return 'U';
-  const firstName = names.at(0) ?? 'U';
-  const lastName = names.at(-1) ?? firstName;
-  if (names.length === 1) return firstName.charAt(0).toUpperCase();
-  return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
-}
-
 export function UserMenu({ user }: { user: CurrentUser }) {
   return (
     <DropdownMenu>
@@ -31,9 +23,7 @@ export function UserMenu({ user }: { user: CurrentUser }) {
           className="h-11 max-w-64 gap-2 rounded-xl px-2 sm:pr-3"
           variant="ghost"
         >
-          <span className="bg-primary text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-lg text-[0.6875rem] font-bold">
-            {getInitials(user.fullName)}
-          </span>
+          <UserAvatar className="size-8 text-[0.6875rem]" user={user} />
           <span className="hidden min-w-0 text-left sm:block">
             <span className="block truncate text-sm font-semibold">
               {user.fullName}
