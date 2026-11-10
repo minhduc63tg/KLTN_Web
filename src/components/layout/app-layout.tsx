@@ -1,9 +1,19 @@
+import { useQuery } from '@tanstack/react-query';
 import { Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 
 import { AppBreadcrumbs } from '@/components/layout/app-breadcrumbs';
-import { AppNavigation } from '@/components/layout/app-navigation';
+import {
+  AppNavigation,
+  type NavigationCount,
+} from '@/components/layout/app-navigation';
+import {
+  listNotifications,
+  notificationKeys,
+} from '@/features/notifications/api/notification-api';
+import { getMySigningAssignmentSummary } from '@/features/signers/api/signer-api';
+import { signerKeys } from '@/features/signers/api/signer-keys';
 import { Brand } from '@/components/layout/brand';
 import { UserAvatar } from '@/components/common/user-avatar';
 import { UserMenu } from '@/components/layout/user-menu';
@@ -22,6 +32,33 @@ import {
 export function AppLayout() {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const { user } = useAuth();
+  // Same query keys as the dashboard / notification bell, so the cache is shared.
+  const signingSummaryQuery = useQuery({
+    queryKey: signerKeys.mineSummary(),
+    queryFn: getMySigningAssignmentSummary,
+    enabled: Boolean(user),
+    refetchInterval: 30_000,
+  });
+  const notificationsQuery = useQuery({
+    queryKey: notificationKeys.list(user?.id ?? '', 1, 1),
+    queryFn: () => listNotifications(1, 1),
+    enabled: Boolean(user),
+    refetchInterval: 30_000,
+  });
+  const pendingSignatures = signingSummaryQuery.data?.pending ?? 0;
+  const unreadNotifications = notificationsQuery.data?.unreadCount ?? 0;
+  const navigationCounts: Partial<Record<string, NavigationCount>> = {
+    '/app/signing': {
+      value: pendingSignatures,
+      tone: 'warning',
+      label: `${pendingSignatures} lượt ký đang chờ`,
+    },
+    '/app/notifications': {
+      value: unreadNotifications,
+      tone: 'primary',
+      label: `${unreadNotifications} thông báo chưa đọc`,
+    },
+  };
 
   return (
     <div className="bg-background min-h-screen">
@@ -36,7 +73,11 @@ export function AppLayout() {
           <Brand className="[&_span_span:last-child]:text-sidebar-muted" />
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto py-5">
-          <AppNavigation isAdmin={user?.role === 'ADMIN'} tone="dark" />
+          <AppNavigation
+            counts={navigationCounts}
+            isAdmin={user?.role === 'ADMIN'}
+            tone="dark"
+          />
         </div>
         <div className="border-sidebar-border border-t p-4">
           <Link
@@ -84,6 +125,7 @@ export function AppLayout() {
                 </SheetDescription>
               </SheetHeader>
               <AppNavigation
+                counts={navigationCounts}
                 isAdmin={user?.role === 'ADMIN'}
                 onNavigate={() => setNavigationOpen(false)}
               />

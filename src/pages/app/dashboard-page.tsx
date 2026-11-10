@@ -1,13 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  BellRing,
   Building2,
+  CircleCheck,
   FilePlus2,
   FileSignature,
   FileText,
+  Moon,
   ShieldCheck,
-  UserPlus,
+  Sun,
+  Sunrise,
+  Sunset,
   UsersRound,
+  type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -25,6 +31,14 @@ import { useAuth } from '@/features/auth/hooks/use-auth';
 import { listContracts } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import type { ContractListParams } from '@/features/contracts/types/contract';
+import {
+  formatDashboardDate,
+  getDashboardGreeting,
+  getDayPeriod,
+  type DayPeriod,
+} from '@/features/dashboard/utils/dashboard-greeting';
+import { toneIconBoxClass, type StatusTone } from '@/lib/status-tone';
+import { cn } from '@/lib/utils';
 import { DashboardStatCard } from '@/features/dashboard/components/dashboard-stat-card';
 import { RecentContractsCard } from '@/features/dashboard/components/recent-contracts-card';
 import { listPartners } from '@/features/partners/api/partner-api';
@@ -44,20 +58,48 @@ const dashboardPartnerParams = {
   limit: 1,
 } as const satisfies PartnerListParams;
 
-const quickActions = [
+const dayPeriodIcons: Record<
+  DayPeriod,
+  { icon: LucideIcon; className: string }
+> = {
+  morning: { icon: Sunrise, className: 'text-warning' },
+  noon: { icon: Sun, className: 'text-warning' },
+  afternoon: { icon: Sunset, className: 'text-orange' },
+  evening: { icon: Moon, className: 'text-ai' },
+};
+
+interface QuickAction {
+  title: string;
+  description: string;
+  href: string;
+  icon: LucideIcon;
+  tone: StatusTone;
+}
+
+const quickActions: QuickAction[] = [
   {
     title: 'Tạo hợp đồng',
     description: 'Bắt đầu một bản nháp mới.',
     href: '/app/contracts/new',
     icon: FilePlus2,
+    tone: 'primary',
   },
   {
     title: 'Thêm đối tác',
     description: 'Lưu thông tin bên liên quan.',
     href: '/app/partners/new',
-    icon: UserPlus,
+    icon: Building2,
+    tone: 'info',
   },
-] as const;
+];
+
+const adminQuickAction: QuickAction = {
+  title: 'Quản lý người dùng',
+  description: 'Xem tài khoản và cập nhật vai trò.',
+  href: '/app/admin/users',
+  icon: UsersRound,
+  tone: 'ai',
+};
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -76,28 +118,50 @@ export function DashboardPage() {
 
   const signingSummary = signingSummaryQuery.data;
   const hasPendingSignatures = (signingSummary?.pending ?? 0) > 0;
+  const now = new Date();
+  const period = dayPeriodIcons[getDayPeriod(now)];
+  const PeriodIcon = period.icon;
+  const actions =
+    user?.role === 'ADMIN' ? [...quickActions, adminQuickAction] : quickActions;
 
   return (
     <div className="space-y-7 lg:space-y-8">
       <PageHeader
         description="Theo dõi công việc đang diễn ra và bắt đầu nhanh các thao tác thường dùng."
-        eyebrow="Không gian làm việc"
-        title={`Xin chào${user?.fullName ? `, ${user.fullName}` : ''}`}
+        eyebrow={
+          <span className="inline-flex items-center gap-2">
+            <PeriodIcon
+              aria-hidden="true"
+              className={cn('size-4', period.className)}
+            />
+            <span className="capitalize">{formatDashboardDate(now)}</span>
+          </span>
+        }
+        title={`${getDashboardGreeting(now)}${user?.fullName ? `, ${user.fullName}` : ''}`}
       />
 
       <section
         aria-labelledby="dashboard-focus-title"
-        className="from-primary relative overflow-hidden rounded-2xl bg-gradient-to-br to-blue-700 px-5 py-6 text-white shadow-[0_18px_50px_rgba(37,99,235,0.2)] sm:px-7 sm:py-8"
+        className="from-primary relative overflow-hidden rounded-2xl bg-gradient-to-br to-blue-700 px-5 py-5 text-white shadow-[0_18px_50px_rgba(37,99,235,0.2)] sm:px-7 sm:py-6"
       >
         <div
           aria-hidden="true"
-          className="absolute -top-20 -right-12 size-56 rounded-full bg-white/10 blur-2xl"
+          className={cn(
+            'absolute -top-20 -right-12 size-56 rounded-full blur-2xl',
+            hasPendingSignatures ? 'bg-warning/35' : 'bg-white/10',
+          )}
         />
         <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl">
-            <Badge className="border-white/15 bg-white/10 text-white">
+            <Badge
+              className={
+                hasPendingSignatures
+                  ? 'bg-warning-soft text-warning-foreground border-transparent'
+                  : 'border-white/15 bg-white/10 text-white'
+              }
+            >
               {hasPendingSignatures ? (
-                <FileSignature aria-hidden="true" />
+                <BellRing aria-hidden="true" />
               ) : (
                 <ShieldCheck aria-hidden="true" />
               )}
@@ -166,28 +230,42 @@ export function DashboardPage() {
           />
           <DashboardStatCard
             description="Lượt ký đang chờ đúng tài khoản của bạn xử lý."
+            highlight={hasPendingSignatures}
             href="/app/signing"
-            icon={FileSignature}
+            icon={
+              signingSummaryQuery.isSuccess && !hasPendingSignatures
+                ? CircleCheck
+                : FileSignature
+            }
             isError={signingSummaryQuery.isError}
             isPending={signingSummaryQuery.isPending}
             label="Đang chờ bạn ký"
             linkLabel="Xem việc cần làm"
             onRetry={() => void signingSummaryQuery.refetch()}
-            tone="warning"
+            tone={
+              signingSummaryQuery.isSuccess && !hasPendingSignatures
+                ? 'success'
+                : 'warning'
+            }
             value={signingSummary?.pending}
           />
         </div>
       </section>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(19rem,0.7fr)]">
-        <RecentContractsCard
-          contracts={contractsQuery.data?.data}
-          isError={contractsQuery.isError}
-          isPending={contractsQuery.isPending}
-          onRetry={() => void contractsQuery.refetch()}
-        />
+        <div className="min-w-0 space-y-4">
+          <RecentContractsCard
+            contracts={contractsQuery.data?.data}
+            isError={contractsQuery.isError}
+            isPending={contractsQuery.isPending}
+            onRetry={() => void contractsQuery.refetch()}
+          />
+        </div>
 
-        <aside aria-label="Thao tác nhanh">
+        <aside
+          aria-label="Việc cần làm và thao tác nhanh"
+          className="space-y-4"
+        >
           <Card>
             <CardHeader>
               <CardTitle>Thao tác nhanh</CardTitle>
@@ -196,7 +274,7 @@ export function DashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-              {quickActions.map((action) => {
+              {actions.map((action) => {
                 const Icon = action.icon;
                 return (
                   <Link
@@ -204,7 +282,12 @@ export function DashboardPage() {
                     key={action.href}
                     to={action.href}
                   >
-                    <span className="bg-secondary text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+                    <span
+                      className={cn(
+                        'flex size-10 shrink-0 items-center justify-center rounded-xl ring-1',
+                        toneIconBoxClass[action.tone],
+                      )}
+                    >
                       <Icon aria-hidden="true" className="size-4.5" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -222,28 +305,6 @@ export function DashboardPage() {
                   </Link>
                 );
               })}
-              {user?.role === 'ADMIN' ? (
-                <Link
-                  className="hover:bg-accent/55 group flex items-center gap-3 rounded-xl border border-transparent p-3 transition-colors"
-                  to="/app/admin/users"
-                >
-                  <span className="bg-info-soft text-info-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
-                    <UsersRound aria-hidden="true" className="size-4.5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">
-                      Quản lý người dùng
-                    </span>
-                    <span className="text-muted-foreground mt-0.5 block text-xs">
-                      Xem tài khoản và cập nhật vai trò.
-                    </span>
-                  </span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="text-muted-foreground group-hover:text-primary size-4 shrink-0 transition-colors"
-                  />
-                </Link>
-              ) : null}
             </CardContent>
           </Card>
         </aside>

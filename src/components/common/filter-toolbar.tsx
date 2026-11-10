@@ -1,4 +1,4 @@
-import { RotateCcw, X } from 'lucide-react';
+import { ListChecks, RotateCcw, X, type LucideIcon } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,8 @@ interface FilterToolbarProps extends PropsWithChildren {
   isFetching?: boolean;
   onClearAll?: () => void;
   resultLabel?: string;
+  /** Icon shown in the result-count chip. */
+  resultIcon?: LucideIcon;
 }
 
 export function FilterToolbar({
@@ -27,13 +29,14 @@ export function FilterToolbar({
   isFetching = false,
   onClearAll,
   resultLabel,
+  resultIcon: ResultIcon = ListChecks,
 }: FilterToolbarProps) {
   const hasFooter = activeFilters.length > 0 || resultLabel || isFetching;
 
   return (
     <section
       aria-label={ariaLabel}
-      className="bg-card border-border/80 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(15,23,42,0.025)]"
+      className="border-border/80 from-card to-primary/[0.035] rounded-2xl border bg-gradient-to-br p-4 shadow-[0_1px_2px_rgba(15,23,42,0.025)]"
     >
       <div className={cn('grid gap-3', controlsClassName)}>{children}</div>
       {hasFooter ? (
@@ -42,7 +45,7 @@ export function FilterToolbar({
             {activeFilters.map((filter) => (
               <Button
                 aria-label={`Xoá bộ lọc ${filter.label}`}
-                className="h-8 max-w-full gap-1.5 rounded-full px-3 text-xs font-medium"
+                className="border-primary/20 bg-primary/[0.07] text-primary hover:bg-primary/[0.12] hover:text-primary h-8 max-w-full gap-1.5 rounded-full border px-3 text-xs font-medium"
                 key={filter.key}
                 onClick={filter.onRemove}
                 size="sm"
@@ -78,8 +81,9 @@ export function FilterToolbar({
             ) : resultLabel ? (
               <span
                 aria-live="polite"
-                className="text-muted-foreground text-xs"
+                className="border-primary/15 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold"
               >
+                <ResultIcon aria-hidden="true" className="size-3.5" />
                 {resultLabel}
               </span>
             ) : null}

@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -24,6 +25,8 @@ import { getLifecycleError } from '../lifecycle-error';
 
 interface Props {
   label: string;
+  /** Optional icon shown in the trigger button. */
+  icon?: LucideIcon;
   title: string;
   description: string;
   needsReason?: boolean;
@@ -35,6 +38,7 @@ interface Props {
 }
 export function LifecycleActionDialog({
   label,
+  icon: Icon,
   title,
   description,
   needsReason = false,
@@ -69,7 +73,18 @@ export function LifecycleActionDialog({
       }}
     >
       <AlertDialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline" disabled={disabled}>
+        <Button
+          className={
+            destructive
+              ? 'text-destructive hover:text-destructive hover:border-destructive/30'
+              : undefined
+          }
+          disabled={disabled}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {Icon ? <Icon aria-hidden="true" /> : null}
           {label}
         </Button>
       </AlertDialogTrigger>

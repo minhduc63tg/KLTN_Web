@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell } from 'lucide-react';
+import { ArrowUpRight, Bell, Check, CheckCheck, Clock } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/empty-state';
@@ -17,10 +17,13 @@ import {
   notificationKeys,
 } from '@/features/notifications/api/notification-api';
 import {
-  emailStatusLabel,
+  emailStatusVisual,
   notificationActionPath,
+  notificationTypeVisual,
 } from '@/features/notifications/utils/notification-ux';
 import { formatDateTime } from '@/lib/formatters/date';
+import { toneIconBoxClass, toneTextClass } from '@/lib/status-tone';
+import { cn } from '@/lib/utils';
 
 export function NotificationsPage() {
   const { user } = useAuth();
@@ -67,14 +70,30 @@ export function NotificationsPage() {
             disabled={!query.data.unreadCount || read.isPending}
             onClick={() => read.mutate(undefined)}
           >
+            <CheckCheck aria-hidden="true" />
             Đánh dấu tất cả đã đọc
           </Button>
         }
       />
-      <p aria-live="polite" className="text-muted-foreground text-sm">
-        {query.data.unreadCount} thông báo chưa đọc. Hoàn tất ký không đồng
-        nghĩa đã ghi nhận blockchain.
-      </p>
+      <div
+        aria-live="polite"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm"
+      >
+        <Badge
+          variant={query.data.unreadCount ? 'default' : 'secondary'}
+          className={
+            query.data.unreadCount
+              ? 'bg-primary/10 text-primary border-primary/20'
+              : undefined
+          }
+        >
+          <Bell aria-hidden="true" />
+          {query.data.unreadCount} thông báo chưa đọc
+        </Badge>
+        <span className="text-muted-foreground">
+          Hoàn tất ký không đồng nghĩa đã ghi nhận blockchain.
+        </span>
+      </div>
       {!query.data.items.length ? (
         <EmptyState
           icon={Bell}
@@ -85,47 +104,108 @@ export function NotificationsPage() {
         <div className="space-y-3">
           {query.data.items.map((item) => {
             const path = notificationActionPath(item.actionPath);
+            const unread = !item.readAt;
+            const type = notificationTypeVisual(item.type);
+            const TypeIcon = type.icon;
+            const email = emailStatusVisual(item.status);
+            const EmailIcon = email.icon;
             return (
               <article
                 key={item.id}
-                className="bg-card space-y-3 rounded-xl border p-4 sm:p-5"
+                className={cn(
+                  'flex gap-4 rounded-xl border p-4 transition-colors sm:p-5',
+                  unread
+                    ? 'bg-card border-primary/20 shadow-[inset_3px_0_0_var(--color-primary)]'
+                    : 'bg-surface-subtle/60',
+                )}
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h2 className="font-semibold">{item.title}</h2>
-                  <Badge variant={item.readAt ? 'secondary' : 'default'}>
-                    {item.readAt ? 'Đã đọc' : 'Chưa đọc'}
-                  </Badge>
-                </div>
-                <p className="text-sm leading-6 whitespace-pre-wrap">
-                  {item.body}
-                </p>
-                <p className="text-muted-foreground text-xs">
-                  {formatDateTime(item.createdAt)} ·{' '}
-                  {emailStatusLabel(item.status)}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {path ? (
-                    <Button asChild size="sm" variant="outline">
-                      <Link
-                        to={path}
-                        onClick={() => {
-                          if (!item.readAt) read.mutate(item.id);
-                        }}
-                      >
-                        Mở tài liệu / lượt ký
-                      </Link>
-                    </Button>
-                  ) : null}
-                  {!item.readAt ? (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={read.isPending}
-                      onClick={() => read.mutate(item.id)}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-10 shrink-0 items-center justify-center rounded-xl ring-1',
+                    toneIconBoxClass[type.tone],
+                    !unread && 'opacity-75',
+                  )}
+                  title={type.label}
+                >
+                  <TypeIcon className="size-5" />
+                </span>
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h2
+                      className={cn(
+                        unread
+                          ? 'font-semibold'
+                          : 'text-muted-foreground font-medium',
+                      )}
                     >
-                      Đánh dấu đã đọc
-                    </Button>
-                  ) : null}
+                      <span className="sr-only">{type.label}: </span>
+                      {item.title}
+                    </h2>
+                    {unread ? (
+                      <Badge>
+                        <span
+                          aria-hidden="true"
+                          className="size-1.5 rounded-full bg-current"
+                        />
+                        Chưa đọc
+                      </Badge>
+                    ) : (
+                      <Badge variant="secondary">
+                        <Check aria-hidden="true" />
+                        Đã đọc
+                      </Badge>
+                    )}
+                  </div>
+                  <p
+                    className={cn(
+                      'text-sm leading-6 whitespace-pre-wrap',
+                      !unread && 'text-muted-foreground',
+                    )}
+                  >
+                    {item.body}
+                  </p>
+                  <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock aria-hidden="true" className="size-3.5" />
+                      {formatDateTime(item.createdAt)}
+                    </span>
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1.5',
+                        toneTextClass[email.tone],
+                      )}
+                    >
+                      <EmailIcon aria-hidden="true" className="size-3.5" />
+                      {email.label}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {path ? (
+                      <Button asChild size="sm" variant="outline">
+                        <Link
+                          to={path}
+                          onClick={() => {
+                            if (unread) read.mutate(item.id);
+                          }}
+                        >
+                          Mở tài liệu / lượt ký
+                          <ArrowUpRight aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    ) : null}
+                    {unread ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={read.isPending}
+                        onClick={() => read.mutate(item.id)}
+                      >
+                        <Check aria-hidden="true" />
+                        Đánh dấu đã đọc
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
               </article>
             );

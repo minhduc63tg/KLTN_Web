@@ -10,7 +10,15 @@ import {
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
+import { toneBadgeClass, type StatusTone } from '@/lib/status-tone';
 import { cn } from '@/lib/utils';
+
+export interface NavigationCount {
+  value: number;
+  tone: StatusTone;
+  /** Accessible description, e.g. "3 lượt ký đang chờ". */
+  label: string;
+}
 
 interface NavigationItem {
   label: string;
@@ -61,12 +69,15 @@ const adminNavigation = [
 ] as const;
 
 interface AppNavigationProps {
+  /** Optional per-route badges keyed by `href`; zero counts are hidden. */
+  counts?: Partial<Record<string, NavigationCount>>;
   onNavigate?: () => void;
   isAdmin: boolean;
   tone?: 'light' | 'dark';
 }
 
 export function AppNavigation({
+  counts,
   isAdmin,
   onNavigate,
   tone = 'light',
@@ -97,6 +108,7 @@ export function AppNavigation({
           <div className="space-y-1">
             {group.items.map((item) => {
               const Icon = item.icon;
+              const count = counts?.[item.href];
 
               return (
                 <NavLink
@@ -118,7 +130,21 @@ export function AppNavigation({
                   to={item.href}
                 >
                   <Icon aria-hidden="true" className="size-[1.125rem]" />
-                  {item.label}
+                  <span className="flex-1">{item.label}</span>
+                  {count && count.value > 0 ? (
+                    <span
+                      className={cn(
+                        'min-w-5 rounded-full border px-1.5 py-0.5 text-center text-[0.6875rem] leading-none font-semibold tabular-nums',
+                        toneBadgeClass[count.tone],
+                      )}
+                      title={count.label}
+                    >
+                      <span aria-hidden="true">
+                        {count.value > 99 ? '99+' : count.value}
+                      </span>
+                      <span className="sr-only">{count.label}</span>
+                    </span>
+                  ) : null}
                 </NavLink>
               );
             })}

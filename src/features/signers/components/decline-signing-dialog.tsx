@@ -1,3 +1,5 @@
+import { CircleX } from 'lucide-react';
+
 import { LifecycleActionDialog } from '@/features/document-lifecycle/components/lifecycle-action-dialog';
 export function DeclineSigningDialog({
   documentLabel,
@@ -12,6 +14,7 @@ export function DeclineSigningDialog({
 }) {
   return (
     <LifecycleActionDialog
+      icon={CircleX}
       label="Từ chối ký"
       title={`Từ chối ký ${documentLabel}?`}
       needsReason

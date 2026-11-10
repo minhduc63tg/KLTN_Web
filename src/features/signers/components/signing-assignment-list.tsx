@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { ExternalLink, FileCheck2, FileText, LoaderCircle } from 'lucide-react';
+import {
+  ExternalLink,
+  FileText,
+  Fingerprint,
+  LoaderCircle,
+  Lock,
+  Paperclip,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
@@ -20,6 +27,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDateTime } from '@/lib/formatters/date';
+import { toneIconBoxClass } from '@/lib/status-tone';
+import { cn } from '@/lib/utils';
 import { SigningAssignmentAiChat } from '@/features/ai-chat/components/signing-assignment-ai-chat';
 import { loadRegisteredSigningDocument } from '../api/signer-api';
 
@@ -32,6 +41,10 @@ import {
 import { RegisteredSignDialog } from './registered-sign-dialog';
 import { DeclineSigningDialog } from './decline-signing-dialog';
 import { SignerStatusBadge } from './signer-status-badge';
+import {
+  getSignerStatusPresentation,
+  type PendingSignerKind,
+} from '../utils/signer-status';
 
 interface SigningAssignmentListProps {
   assignments: SigningAssignment[];
@@ -47,6 +60,58 @@ function pendingLabel(signer: SigningAssignment): string | undefined {
   if (signer.assignmentState === 'CONFIGURED') return 'Đã được cấu hình';
   if (signer.assignmentState === 'OPEN') return 'Đang chờ bạn ký';
   return 'Chưa thể ký';
+}
+
+function pendingKind(signer: SigningAssignment): PendingSignerKind | undefined {
+  if (signer.status !== 'PENDING') return undefined;
+  return signer.assignmentState === 'OPEN' ? 'action' : 'locked';
+}
+
+function DocumentTypeIcon({
+  signer,
+  className,
+}: {
+  signer: SigningAssignment;
+  className: string;
+}) {
+  const isAppendix = getSignerDocumentReference(signer).type === 'appendix';
+  const Icon = isAppendix ? Paperclip : FileText;
+  const { tone } = getSignerStatusPresentation(signer.status, {
+    kind: pendingKind(signer),
+  });
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-xl ring-1',
+        toneIconBoxClass[tone],
+        className,
+      )}
+      title={isAppendix ? 'Phụ lục' : 'Hợp đồng'}
+    >
+      <Icon className="size-4" />
+    </div>
+  );
+}
+
+function CannotSignReason({
+  reason,
+  className,
+}: {
+  reason: string;
+  className?: string;
+}) {
+  return (
+    <p
+      className={cn(
+        'text-muted-foreground flex items-start gap-1.5 text-xs',
+        className,
+      )}
+    >
+      <Lock aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+      <span>{reason}</span>
+    </p>
+  );
 }
 
 function SignatureAction({ signer }: { signer: Signer }) {
@@ -126,31 +191,49 @@ export function SigningAssignmentList({
               const document = getSignerDocumentReference(signer);
 
               return (
-                <TableRow key={signer.id}>
+                <TableRow
+                  className={cn(
+                    canSignAsRegistered(signer) &&
+                      'bg-primary/[0.04] shadow-[inset_3px_0_0_var(--color-primary)]',
+                  )}
+                  key={signer.id}
+                >
                   <TableCell>
-                    <p className="text-primary font-mono text-xs font-semibold">
-                      {signer.document?.code ?? document.label}
-                    </p>
-                    <p className="mt-1 max-w-72 truncate font-medium">
-                      {signer.document?.title ?? document.label}
-                    </p>
-                    {signer.document ? (
-                      <p className="text-muted-foreground mt-1 max-w-72 truncate text-xs">
-                        {signer.document.type === 'CONTRACT'
-                          ? `Phiên bản ${signer.document.versionNumber ?? '—'}`
-                          : `Thuộc ${signer.document.contractCode} · ${signer.document.contractTitle}`}
-                        {' · '}
-                        <span className="font-mono">
-                          {signer.document.fileHash.slice(0, 12)}…
-                        </span>
-                      </p>
-                    ) : null}
+                    <div className="flex items-start gap-3">
+                      <DocumentTypeIcon className="size-9" signer={signer} />
+                      <div className="min-w-0">
+                        <p className="text-primary font-mono text-xs font-semibold">
+                          {signer.document?.code ?? document.label}
+                        </p>
+                        <p className="mt-1 max-w-72 truncate font-medium">
+                          {signer.document?.title ?? document.label}
+                        </p>
+                        {signer.document ? (
+                          <p className="text-muted-foreground mt-1 flex max-w-72 items-center gap-1 text-xs">
+                            <span className="truncate">
+                              {signer.document.type === 'CONTRACT'
+                                ? `Phiên bản ${signer.document.versionNumber ?? '—'}`
+                                : `Thuộc ${signer.document.contractCode} · ${signer.document.contractTitle}`}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <Fingerprint
+                              aria-label="Hash tài liệu"
+                              className="size-3.5 shrink-0"
+                            />
+                            <span className="font-mono">
+                              {signer.document.fileHash.slice(0, 12)}…
+                            </span>
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {signer.signerRole ?? 'Chưa chỉ định'}
                   </TableCell>
                   <TableCell>
                     <SignerStatusBadge
+                      pendingKind={pendingKind(signer)}
                       pendingLabel={pendingLabel(signer)}
                       status={signer.status}
                     />
@@ -185,9 +268,10 @@ export function SigningAssignmentList({
                       )}
                     </div>
                     {!signer.canSign && signer.canSignReason ? (
-                      <p className="text-muted-foreground mt-2 text-right text-xs">
-                        {signer.canSignReason}
-                      </p>
+                      <CannotSignReason
+                        className="mt-2 justify-end text-right"
+                        reason={signer.canSignReason}
+                      />
                     ) : null}
                     {signer.closureReason ? (
                       <p className="mt-2 text-sm break-words whitespace-pre-wrap">
@@ -215,25 +299,26 @@ export function SigningAssignmentList({
       <div className="grid gap-4 lg:hidden">
         {assignments.map((signer) => {
           const document = getSignerDocumentReference(signer);
-          const DocumentIcon =
-            document.type === 'appendix' ? FileCheck2 : FileText;
 
           return (
             <Card
-              className="hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]"
+              className={cn(
+                'hover:border-primary/20 overflow-hidden transition-[border-color,box-shadow] hover:shadow-[0_8px_30px_rgba(15,23,42,0.06)]',
+                canSignAsRegistered(signer) &&
+                  'border-primary/35 shadow-[inset_3px_0_0_var(--color-primary)]',
+              )}
               key={signer.id}
             >
               <CardHeader>
                 <div className="flex items-start gap-3">
-                  <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
-                    <DocumentIcon aria-hidden="true" className="size-5" />
-                  </div>
+                  <DocumentTypeIcon className="size-11" signer={signer} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <CardTitle className="text-base">
                         {signer.document?.code ?? document.label}
                       </CardTitle>
                       <SignerStatusBadge
+                        pendingKind={pendingKind(signer)}
                         pendingLabel={pendingLabel(signer)}
                         status={signer.status}
                       />
@@ -255,14 +340,13 @@ export function SigningAssignmentList({
                   </p>
                 ) : null}
                 {signer.document ? (
-                  <p className="text-muted-foreground font-mono text-xs">
+                  <p className="text-muted-foreground flex items-center gap-1.5 font-mono text-xs">
+                    <Fingerprint aria-hidden="true" className="size-3.5" />
                     SHA-256: {signer.document.fileHash.slice(0, 18)}…
                   </p>
                 ) : null}
                 {!signer.canSign && signer.canSignReason ? (
-                  <p className="text-muted-foreground text-xs">
-                    {signer.canSignReason}
-                  </p>
+                  <CannotSignReason reason={signer.canSignReason} />
                 ) : null}
                 {signer.closureReason ? (
                   <p className="text-sm break-words whitespace-pre-wrap">

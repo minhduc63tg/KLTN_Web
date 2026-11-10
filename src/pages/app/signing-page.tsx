@@ -22,6 +22,8 @@ import { signerKeys } from '@/features/signers/api/signer-keys';
 import { SigningAssignmentList } from '@/features/signers/components/signing-assignment-list';
 import type { SignDocumentFormValues } from '@/features/signers/schemas/sign-document-schema';
 import type { SigningAssignment } from '@/features/signers/types/signer';
+import { toneIconBoxClass, type StatusTone } from '@/lib/status-tone';
+import { cn } from '@/lib/utils';
 import { getSignerErrorMessage } from '@/features/signers/utils/signer-error-message';
 import {
   getSignerDocumentReference,
@@ -37,21 +39,46 @@ interface SummaryCardProps {
   label: string;
   value: number;
   icon: typeof Files;
+  tone: StatusTone;
+  highlight?: boolean;
 }
 
-function SummaryCard({ label, value, icon: Icon }: SummaryCardProps) {
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone,
+  highlight = false,
+}: SummaryCardProps) {
   return (
-    <Card className="border-border/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.025)]">
+    <Card
+      className={cn(
+        'border-border/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03),0_8px_24px_rgba(15,23,42,0.025)]',
+        highlight && 'border-warning/45 bg-warning-soft/30',
+      )}
+    >
       <CardHeader className="flex-row items-center justify-between gap-3 pb-2">
         <CardTitle className="text-muted-foreground text-sm font-medium">
           {label}
         </CardTitle>
-        <span className="bg-primary/10 text-primary ring-primary/10 flex size-9 items-center justify-center rounded-xl ring-1">
+        <span
+          className={cn(
+            'flex size-9 items-center justify-center rounded-xl ring-1',
+            toneIconBoxClass[tone],
+          )}
+        >
           <Icon aria-hidden="true" className="size-4" />
         </span>
       </CardHeader>
       <CardContent>
-        <p className="text-3xl font-semibold tracking-tight">{value}</p>
+        <p
+          className={cn(
+            'text-3xl font-semibold tracking-tight',
+            highlight && 'text-warning-foreground',
+          )}
+        >
+          {value}
+        </p>
       </CardContent>
     </Card>
   );
@@ -170,10 +197,22 @@ export function SigningPage() {
         <SummaryCard
           icon={Files}
           label="Tổng lượt ký"
+          tone="primary"
           value={summaryQuery.data?.total ?? assignmentsQuery.data.total}
         />
-        <SummaryCard icon={Clock3} label="Đang chờ ký" value={pendingCount} />
-        <SummaryCard icon={FileCheck2} label="Đã ký" value={signedCount} />
+        <SummaryCard
+          highlight={pendingCount > 0}
+          icon={Clock3}
+          label="Đang chờ ký"
+          tone="warning"
+          value={pendingCount}
+        />
+        <SummaryCard
+          icon={FileCheck2}
+          label="Đã ký"
+          tone="success"
+          value={signedCount}
+        />
       </div>
 
       {assignments.length === 0 ? (

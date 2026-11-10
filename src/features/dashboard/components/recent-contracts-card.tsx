@@ -12,8 +12,11 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ContractStatusBadge } from '@/features/contracts/components/contract-status-badge';
+import { getContractStatusPresentation } from '@/features/contracts/utils/contract-status';
 import type { Contract } from '@/features/contracts/types/contract';
 import { formatDate } from '@/lib/formatters/date';
+import { toneIconBoxClass } from '@/lib/status-tone';
+import { cn } from '@/lib/utils';
 
 interface RecentContractsCardProps {
   contracts?: Contract[];
@@ -84,39 +87,48 @@ export function RecentContractsCard({
         ) : null}
         {!isPending && !isError && contracts && contracts.length > 0 ? (
           <div className="divide-border/70 divide-y">
-            {contracts.map((contract) => (
-              <Link
-                className="hover:bg-accent/45 -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors sm:gap-4"
-                key={contract.id}
-                to={`/app/contracts/${contract.id}`}
-              >
-                <div className="bg-primary/9 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
-                  <FileText aria-hidden="true" className="size-4.5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-primary font-mono text-[0.6875rem] font-bold tracking-wide">
-                      {contract.code}
-                    </span>
-                    <ContractStatusBadge status={contract.status} />
-                    {contract.archivedAt ? (
-                      <Badge variant="secondary">Đã lưu trữ</Badge>
-                    ) : null}
+            {contracts.map((contract) => {
+              const status = getContractStatusPresentation(contract.status);
+              const StatusIcon = status.icon;
+              return (
+                <Link
+                  className="hover:bg-accent/45 -mx-2 flex items-center gap-3 rounded-xl px-2 py-3 transition-colors sm:gap-4"
+                  key={contract.id}
+                  to={`/app/contracts/${contract.id}`}
+                >
+                  <div
+                    className={cn(
+                      'flex size-10 shrink-0 items-center justify-center rounded-xl ring-1',
+                      toneIconBoxClass[status.tone],
+                    )}
+                  >
+                    <StatusIcon aria-hidden="true" className="size-4.5" />
                   </div>
-                  <p className="mt-1 truncate text-sm font-semibold">
-                    {contract.title}
-                  </p>
-                  <p className="text-muted-foreground mt-0.5 truncate text-xs">
-                    {contract.partner?.name ?? 'Chưa chọn đối tác'} · Cập nhật{' '}
-                    {formatDate(contract.updatedAt)}
-                  </p>
-                </div>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="text-muted-foreground size-4 shrink-0"
-                />
-              </Link>
-            ))}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-primary font-mono text-[0.6875rem] font-bold tracking-wide">
+                        {contract.code}
+                      </span>
+                      <ContractStatusBadge status={contract.status} />
+                      {contract.archivedAt ? (
+                        <Badge variant="secondary">Đã lưu trữ</Badge>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 truncate text-sm font-semibold">
+                      {contract.title}
+                    </p>
+                    <p className="text-muted-foreground mt-0.5 truncate text-xs">
+                      {contract.partner?.name ?? 'Chưa chọn đối tác'} · Cập nhật{' '}
+                      {formatDate(contract.updatedAt)}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="text-muted-foreground size-4 shrink-0"
+                  />
+                </Link>
+              );
+            })}
           </div>
         ) : null}
         <Button

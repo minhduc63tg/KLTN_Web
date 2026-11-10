@@ -1,7 +1,15 @@
-import { Building2, Eye, Mail, MapPin, Pencil, Phone } from 'lucide-react';
+import {
+  Eye,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
+import { EntityAvatar } from '@/components/common/entity-avatar';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -19,12 +27,45 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDate } from '@/lib/formatters/date';
+import { cn } from '@/lib/utils';
 
 import type { Partner } from '../types/partner';
 import { DeletePartnerDialog } from './delete-partner-dialog';
 
 interface PartnerListProps {
   partners: Partner[];
+}
+
+/** A contact line with its icon; missing values are visibly de-emphasised. */
+function ContactLine({
+  icon: Icon,
+  value,
+  missingLabel,
+  breakAll = false,
+  truncate = false,
+}: {
+  icon: LucideIcon;
+  value: string | null;
+  missingLabel: string;
+  breakAll?: boolean;
+  truncate?: boolean;
+}) {
+  return (
+    <p
+      className={cn(
+        'flex min-w-0 items-start gap-2',
+        value ? 'text-muted-foreground' : 'text-muted-foreground/70 italic',
+      )}
+    >
+      <Icon
+        aria-hidden="true"
+        className={cn('mt-0.5 size-4 shrink-0', !value && 'opacity-50')}
+      />
+      <span className={cn(breakAll && 'break-all', truncate && 'truncate')}>
+        {value ?? missingLabel}
+      </span>
+    </p>
+  );
 }
 
 export function PartnerList({ partners }: PartnerListProps) {
@@ -46,20 +87,37 @@ export function PartnerList({ partners }: PartnerListProps) {
               <TableRow key={partner.id}>
                 <TableCell>
                   <Link
-                    className="text-foreground hover:text-primary font-medium hover:underline"
+                    className="text-foreground hover:text-primary flex items-center gap-3 font-medium"
                     to={`/app/partners/${partner.id}`}
                   >
-                    {partner.name}
+                    <EntityAvatar
+                      className="size-9 text-xs"
+                      name={partner.name}
+                    />
+                    <span className="hover:underline">{partner.name}</span>
                   </Link>
                 </TableCell>
                 <TableCell>
-                  <div className="text-muted-foreground space-y-1">
-                    <p>{partner.email ?? 'Chưa có email'}</p>
-                    <p>{partner.phone ?? 'Chưa có số điện thoại'}</p>
+                  <div className="space-y-1">
+                    <ContactLine
+                      icon={Mail}
+                      missingLabel="Chưa có email"
+                      value={partner.email}
+                    />
+                    <ContactLine
+                      icon={Phone}
+                      missingLabel="Chưa có số điện thoại"
+                      value={partner.phone}
+                    />
                   </div>
                 </TableCell>
-                <TableCell className="text-muted-foreground max-w-64 truncate">
-                  {partner.address ?? 'Chưa có địa chỉ'}
+                <TableCell className="max-w-64">
+                  <ContactLine
+                    icon={MapPin}
+                    missingLabel="Chưa có địa chỉ"
+                    truncate
+                    value={partner.address}
+                  />
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatDate(partner.updatedAt)}
@@ -99,9 +157,10 @@ export function PartnerList({ partners }: PartnerListProps) {
           >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
-                  <Building2 aria-hidden="true" className="size-5" />
-                </div>
+                <EntityAvatar
+                  className="size-11 rounded-xl text-sm"
+                  name={partner.name}
+                />
                 <div className="min-w-0">
                   <CardTitle className="truncate text-base">
                     {partner.name}
@@ -113,27 +172,23 @@ export function PartnerList({ partners }: PartnerListProps) {
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="bg-surface-subtle/70 text-muted-foreground space-y-2 rounded-xl p-3.5 text-sm">
-                <p className="flex items-start gap-2">
-                  <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                  <span className="break-all">
-                    {partner.email ?? 'Chưa có email'}
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <Phone
-                    aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0"
-                  />
-                  <span>{partner.phone ?? 'Chưa có số điện thoại'}</span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <MapPin
-                    aria-hidden="true"
-                    className="mt-0.5 size-4 shrink-0"
-                  />
-                  <span>{partner.address ?? 'Chưa có địa chỉ'}</span>
-                </p>
+              <div className="bg-surface-subtle/70 space-y-2 rounded-xl p-3.5 text-sm">
+                <ContactLine
+                  breakAll
+                  icon={Mail}
+                  missingLabel="Chưa có email"
+                  value={partner.email}
+                />
+                <ContactLine
+                  icon={Phone}
+                  missingLabel="Chưa có số điện thoại"
+                  value={partner.phone}
+                />
+                <ContactLine
+                  icon={MapPin}
+                  missingLabel="Chưa có địa chỉ"
+                  value={partner.address}
+                />
               </div>
               <div className="border-border/70 flex items-center justify-end gap-2 border-t pt-4">
                 <Button asChild className="mr-auto" size="sm">

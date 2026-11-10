@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 interface SearchInputProps {
   initialValue?: string;
@@ -10,6 +11,8 @@ interface SearchInputProps {
   onSearch: (value: string) => void;
   delay?: number;
   maxLength?: number;
+  /** Overrides the default `sm:max-w-sm` width cap of the wrapper. */
+  className?: string;
 }
 
 export function SearchInput({
@@ -18,6 +21,7 @@ export function SearchInput({
   onSearch,
   delay = 350,
   maxLength,
+  className,
 }: SearchInputProps) {
   const [value, setValue] = useState(initialValue);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -51,7 +55,7 @@ export function SearchInput({
   };
 
   return (
-    <div className="group relative w-full sm:max-w-sm">
+    <div className={cn('group relative w-full sm:max-w-sm', className)}>
       <Search
         aria-hidden="true"
         className="text-muted-foreground group-focus-within:text-primary absolute top-1/2 left-3.5 size-4 -translate-y-1/2 transition-colors"

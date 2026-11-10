@@ -1,4 +1,4 @@
-import { Bot } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -29,8 +29,12 @@ export function SigningAssignmentAiChat({
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button size="sm" variant="outline">
-          <Bot aria-hidden="true" />
+        <Button
+          className="border-ai/25 text-ai-foreground hover:border-ai/40 hover:bg-ai-soft hover:text-ai-foreground"
+          size="sm"
+          variant="outline"
+        >
+          <Sparkles aria-hidden="true" />
           Hỏi AI
         </Button>
       </SheetTrigger>

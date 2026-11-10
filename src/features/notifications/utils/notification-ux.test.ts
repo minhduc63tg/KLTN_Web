@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { ReminderItem } from '../api/notification-api';
 import {
   emailStatusLabel,
+  emailStatusVisual,
   notificationActionPath,
+  notificationTypeVisual,
   reminderDisabledReason,
 } from './notification-ux';
 const item: ReminderItem = {
@@ -56,5 +58,24 @@ describe('Notification UX', () => {
     '/app/contracts/c5ba98bd-0ab4-4658-af11-83dad186251b/appendices/7a6d4551-94a7-4434-9c92-c169726399a7',
   ])('permits known safe workflow destination %s', (path) => {
     expect(notificationActionPath(path)).toBe(path);
+  });
+});
+
+describe('Notification visuals', () => {
+  it('gives every notification type its own icon and tone', () => {
+    const types = [
+      'SIGNING_REMINDER',
+      'SIGNING_COMPLETED',
+      'DOCUMENT_EXPIRED',
+      'GUEST_DOCUMENT_READY',
+    ] as const;
+    const visuals = types.map(notificationTypeVisual);
+    expect(new Set(visuals.map((v) => v.icon)).size).toBe(types.length);
+    expect(new Set(visuals.map((v) => v.tone)).size).toBe(types.length);
+  });
+
+  it('marks failed email delivery as destructive', () => {
+    expect(emailStatusVisual('FAILED').tone).toBe('destructive');
+    expect(emailStatusVisual('SENT').label).toBe(emailStatusLabel('SENT'));
   });
 });

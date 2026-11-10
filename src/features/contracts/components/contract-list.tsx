@@ -1,14 +1,16 @@
 import {
+  Archive,
   ArrowRight,
+  CalendarClock,
   CalendarDays,
+  CalendarX2,
   Eye,
-  FileText,
   Pencil,
-  UsersRound,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { DataTableSurface } from '@/components/common/data-table-surface';
+import { EntityAvatar } from '@/components/common/entity-avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -27,10 +29,79 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { formatDate, formatDateOnly } from '@/lib/formatters/date';
+import { toneIconBoxClass, toneTextClass } from '@/lib/status-tone';
+import { cn } from '@/lib/utils';
 
 import type { Contract } from '../types/contract';
+import {
+  expiryStateTone,
+  getContractExpiryState,
+} from '../utils/contract-expiry';
+import { getContractStatusPresentation } from '../utils/contract-status';
 import { ContractStatusBadge } from './contract-status-badge';
 import { DeleteContractDialog } from './delete-contract-dialog';
+
+function ContractStatusIcon({
+  contract,
+  className,
+}: {
+  contract: Contract;
+  className: string;
+}) {
+  const presentation = getContractStatusPresentation(contract.status);
+  const Icon = presentation.icon;
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-xl ring-1',
+        toneIconBoxClass[presentation.tone],
+        className,
+      )}
+    >
+      <Icon className="size-4" />
+    </div>
+  );
+}
+
+function ExpiryDate({ contract }: { contract: Contract }) {
+  const state = getContractExpiryState(contract.expiryDate, contract.status);
+  const label = formatDateOnly(contract.expiryDate);
+  if (!state) {
+    return <span className="text-muted-foreground">{label}</span>;
+  }
+  const Icon = state === 'expired' ? CalendarX2 : CalendarClock;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 font-medium',
+        toneTextClass[expiryStateTone[state]],
+      )}
+      title={state === 'expired' ? 'Đã quá hạn' : 'Sắp hết hạn trong 30 ngày'}
+    >
+      <Icon aria-hidden="true" className="size-4" />
+      {label}
+      <span className="sr-only">
+        {state === 'expired' ? ' (đã quá hạn)' : ' (sắp hết hạn)'}
+      </span>
+    </span>
+  );
+}
+
+function PartnerName({ contract }: { contract: Contract }) {
+  if (!contract.partner) {
+    return <span className="text-muted-foreground italic">Chưa chọn</span>;
+  }
+  return (
+    <span className="flex min-w-0 items-center gap-2">
+      <EntityAvatar
+        className="size-7 text-[0.625rem]"
+        name={contract.partner.name}
+      />
+      <span className="truncate">{contract.partner.name}</span>
+    </span>
+  );
+}
 
 export function ContractList({ contracts }: { contracts: Contract[] }) {
   return (
@@ -53,24 +124,31 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
               <TableRow key={contract.id}>
                 <TableCell>
                   <Link
-                    className="text-foreground hover:text-primary block max-w-72 rounded-sm"
+                    className="text-foreground hover:text-primary flex max-w-80 items-center gap-3 rounded-sm"
                     to={`/app/contracts/${contract.id}`}
                   >
-                    <span className="text-primary block font-mono text-xs font-bold tracking-wide">
-                      {contract.code}
-                    </span>
-                    <span className="mt-1.5 block truncate font-semibold">
-                      {contract.title}
+                    <ContractStatusIcon
+                      className="size-9"
+                      contract={contract}
+                    />
+                    <span className="min-w-0">
+                      <span className="text-primary block font-mono text-xs font-bold tracking-wide">
+                        {contract.code}
+                      </span>
+                      <span className="mt-1.5 block truncate font-semibold">
+                        {contract.title}
+                      </span>
                     </span>
                   </Link>
                 </TableCell>
-                <TableCell className="text-muted-foreground max-w-48 truncate">
-                  {contract.partner?.name ?? 'Chưa chọn'}
+                <TableCell className="max-w-56">
+                  <PartnerName contract={contract} />
                 </TableCell>
                 <TableCell>
                   <ContractStatusBadge status={contract.status} />
                   {contract.archivedAt ? (
                     <Badge variant="secondary" className="ml-2">
+                      <Archive aria-hidden="true" />
                       Đã lưu trữ
                     </Badge>
                   ) : null}
@@ -78,8 +156,8 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                 <TableCell className="text-muted-foreground">
                   {formatDateOnly(contract.effectiveDate)}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
-                  {formatDateOnly(contract.expiryDate)}
+                <TableCell className="whitespace-nowrap">
+                  <ExpiryDate contract={contract} />
                 </TableCell>
                 <TableCell className="text-muted-foreground">
                   {formatDate(contract.updatedAt)}
@@ -123,9 +201,7 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
           >
             <CardHeader>
               <div className="flex items-start gap-3">
-                <div className="bg-primary/10 text-primary ring-primary/10 flex size-11 shrink-0 items-center justify-center rounded-xl ring-1">
-                  <FileText aria-hidden="true" className="size-5" />
-                </div>
+                <ContractStatusIcon className="size-11" contract={contract} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-primary font-mono text-xs font-bold tracking-wide">
@@ -133,7 +209,10 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
                     </span>
                     <ContractStatusBadge status={contract.status} />
                     {contract.archivedAt ? (
-                      <Badge variant="secondary">Đã lưu trữ</Badge>
+                      <Badge variant="secondary">
+                        <Archive aria-hidden="true" />
+                        Đã lưu trữ
+                      </Badge>
                     ) : null}
                   </div>
                   <CardTitle className="mt-2 text-base">
@@ -152,18 +231,13 @@ export function ContractList({ contracts }: { contracts: Contract[] }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="bg-surface-subtle/70 text-muted-foreground grid gap-3 rounded-xl p-3.5 text-sm sm:grid-cols-2">
-                <p className="flex min-w-0 items-center gap-2">
-                  <UsersRound aria-hidden="true" className="size-4" />
-                  <span className="truncate">
-                    {contract.partner?.name ?? 'Chưa chọn đối tác'}
-                  </span>
-                </p>
-                <p className="flex items-center gap-2 sm:justify-end">
+                <div className="min-w-0">
+                  <PartnerName contract={contract} />
+                </div>
+                <p className="flex flex-wrap items-center gap-2 sm:justify-end">
                   <CalendarDays aria-hidden="true" className="size-4" />
-                  <span>
-                    {formatDateOnly(contract.effectiveDate)} –{' '}
-                    {formatDateOnly(contract.expiryDate)}
-                  </span>
+                  <span>{formatDateOnly(contract.effectiveDate)} –</span>
+                  <ExpiryDate contract={contract} />
                 </p>
               </div>
               <div className="border-border/70 flex flex-wrap items-center justify-end gap-2 border-t pt-4">

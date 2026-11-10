@@ -38,6 +38,12 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --color-info-foreground: var(--info-foreground);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-orange-foreground: var(--orange-foreground);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-foreground: var(--ai-foreground);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -91,6 +97,12 @@
   --info: oklch(0.56 0.142 238.7);
   --info-soft: oklch(0.956 0.032 237.8);
   --info-foreground: oklch(0.39 0.112 242.7);
+  --orange: oklch(0.65 0.17 50);
+  --orange-soft: oklch(0.962 0.035 55);
+  --orange-foreground: oklch(0.45 0.13 45);
+  --ai: oklch(0.55 0.2 290);
+  --ai-soft: oklch(0.96 0.03 295);
+  --ai-foreground: oklch(0.42 0.17 290);
 }
 
 @layer base {

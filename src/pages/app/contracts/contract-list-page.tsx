@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { FileText, Plus } from 'lucide-react';
+import { Building2, FileText, ListFilter, Plus } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 
@@ -16,7 +16,7 @@ import { PageHeader } from '@/components/common/page-header';
 import { Pagination } from '@/components/common/pagination';
 import { SearchInput } from '@/components/common/search-input';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
+import { IconSelect } from '@/components/common/icon-select';
 import { listContracts } from '@/features/contracts/api/contract-api';
 import { contractKeys } from '@/features/contracts/api/contract-keys';
 import { ContractList } from '@/features/contracts/components/contract-list';
@@ -29,6 +29,7 @@ import { getContractErrorMessage } from '@/features/contracts/utils/contract-err
 import { getContractStatusPresentation } from '@/features/contracts/utils/contract-status';
 import { listPartners } from '@/features/partners/api/partner-api';
 import { partnerKeys } from '@/features/partners/api/partner-keys';
+import { toneTextClass } from '@/lib/status-tone';
 import {
   readPositivePage,
   updateListFilter,
@@ -134,9 +135,10 @@ export function ContractListPage() {
       <FilterToolbar
         activeFilters={activeFilters}
         ariaLabel="Bộ lọc hợp đồng"
-        controlsClassName="md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_14rem_16rem]"
+        controlsClassName="md:grid-cols-2 xl:grid-cols-[minmax(16rem,1fr)_12.5rem_14rem_13.5rem]"
         isFetching={contractsQuery.isFetching && !contractsQuery.isPending}
         onClearAll={() => setSearchParams({}, { replace: true })}
+        resultIcon={FileText}
         resultLabel={
           contractsQuery.data
             ? `${contractsQuery.data.total} hợp đồng`
@@ -147,11 +149,21 @@ export function ContractListPage() {
           initialValue={search}
           key={search}
           maxLength={500}
+          className="sm:max-w-none"
           onSearch={(value) => updateFilter('search', value)}
           placeholder="Tìm theo mã hoặc tên hợp đồng…"
         />
-        <Select
+        <IconSelect
+          active={Boolean(status)}
           aria-label="Lọc theo trạng thái"
+          icon={
+            status ? getContractStatusPresentation(status).icon : ListFilter
+          }
+          iconClassName={
+            status
+              ? toneTextClass[getContractStatusPresentation(status).tone]
+              : 'text-warning'
+          }
           onChange={(event) => updateFilter('status', event.target.value)}
           value={status ?? ''}
         >
@@ -161,9 +173,12 @@ export function ContractListPage() {
               {getContractStatusPresentation(value).label}
             </option>
           ))}
-        </Select>
-        <Select
+        </IconSelect>
+        <IconSelect
+          active={Boolean(partnerId)}
           aria-label="Lọc theo đối tác"
+          icon={Building2}
+          iconClassName="text-info"
           disabled={partnersQuery.isPending || partnersQuery.isError}
           onChange={(event) => updateFilter('partnerId', event.target.value)}
           value={partnerId ?? ''}
@@ -178,7 +193,7 @@ export function ContractListPage() {
               {partner.name}
             </option>
           ))}
-        </Select>
+        </IconSelect>
         <ArchiveScopeFilter />
       </FilterToolbar>
 
