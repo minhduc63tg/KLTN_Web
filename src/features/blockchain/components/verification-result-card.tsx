@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils';
 
 import type { VerificationDisplayResult } from '../types/blockchain';
 import { formatChainTimestamp } from '../utils/blockchain-timestamp';
+import { PdfSignatureResults } from './pdf-signature-results';
 import {
   getVerificationCheckItems,
   getVerificationPresentation,
@@ -41,15 +42,15 @@ export function VerificationResultCard({
   const hasUploadedFile = result.uploadedFileHash !== null;
   const recordLabel =
     result.targetType === 'FINAL_ARTIFACT' ? 'Bản ghi PDF cuối' : 'Bản ghi gốc';
-  const uploadedFileChecks = checks.filter(
-    (check) =>
-      check.key === 'uploadedFileMatchesDocument' ||
-      (hasUploadedFile && check.key === 'merkleProofValid'),
+  const isUploadedFileCheck = (key: string) =>
+    key === 'uploadedFileMatchesDocument' ||
+    key === 'pdfSignaturesValid' ||
+    (hasUploadedFile && key === 'merkleProofValid');
+  const uploadedFileChecks = checks.filter((check) =>
+    isUploadedFileCheck(check.key),
   );
   const storedRecordChecks = checks.filter(
-    (check) =>
-      check.key !== 'uploadedFileMatchesDocument' &&
-      (!hasUploadedFile || check.key !== 'merkleProofValid'),
+    (check) => !isUploadedFileCheck(check.key),
   );
   const ResultIcon = result.verified
     ? ShieldCheck
@@ -134,6 +135,10 @@ export function VerificationResultCard({
             ))}
           </div>
         </section>
+
+        {hasUploadedFile && result.pdfSignatures ? (
+          <PdfSignatureResults report={result.pdfSignatures} />
+        ) : null}
 
         <section aria-label={`Bằng chứng của ${recordLabel.toLowerCase()}`}>
           <h3 className="text-sm font-semibold">{recordLabel} và blockchain</h3>

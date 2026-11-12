@@ -24,6 +24,8 @@ import {
   type FinalArtifactTarget,
 } from '../api/final-artifact-api';
 import { finalArtifactKeys } from '../api/final-artifact-keys';
+import { PADES_FORMAT_VERSION } from '../types/final-artifact';
+import { DemoRootCertificateHelp } from '@/features/blockchain/components/demo-root-certificate-help';
 import { FinalArtifactVerificationPanel } from './final-artifact-verification-panel';
 import { GuestDocumentDeliveryButton } from '@/features/guest-documents/components/guest-document-delivery-button';
 
@@ -51,6 +53,7 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
     artifactQuery.error.status === 404
       ? undefined
       : artifactQuery.data;
+  const isPades = artifact?.formatVersion === PADES_FORMAT_VERSION;
   const generation = useMutation({
     mutationFn: () => generateFinalArtifact(props.targetType, props.documentId),
     onSuccess: (data) => {
@@ -77,25 +80,42 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
               <FileCheck2 aria-hidden="true" className="size-5" />
             </span>
             <div>
-              <CardTitle>Gói PDF bằng chứng ký</CardTitle>
+              <CardTitle>
+                {isPades ? 'PDF đã ký số' : 'Gói PDF bằng chứng ký'}
+              </CardTitle>
               <CardDescription>
-                Tài liệu nguồn cùng hồ sơ bằng chứng ký của{' '}
-                {props.documentLabel}.
+                {isPades
+                  ? `PDF của ${props.documentLabel} mang chữ ký số của từng người ký.`
+                  : `Tài liệu nguồn cùng hồ sơ bằng chứng ký của ${props.documentLabel}.`}
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert className="border-info/30 bg-info-soft/30">
-            <AlertTitle>Phạm vi của chữ ký điện tử</AlertTitle>
-            <AlertDescription>
-              Hệ thống ghi nhận ảnh chữ ký, danh tính/phương thức xác thực, thời
-              điểm và hash ở các trang bằng chứng riêng; không chèn chữ ký vào
-              một tọa độ trên tài liệu và không tạo chữ ký số PAdES bằng chứng
-              thư số. File nguồn nguyên byte cũng được đính kèm trong PDF để đối
-              chiếu hash.
-            </AlertDescription>
-          </Alert>
+          {isPades ? (
+            <Alert className="border-info/30 bg-info-soft/30">
+              <AlertTitle>Chữ ký số dùng chứng thư do CA nội bộ cấp</AlertTitle>
+              <AlertDescription>
+                Mỗi người ký thêm một chữ ký số PAdES (kèm dấu thời gian) vào ô
+                ký trên trang người ký của mình ngay khi ký. Chữ ký sau được nối
+                tiếp nên chữ ký trước vẫn hợp lệ, và mọi chỉnh sửa sau khi ký
+                đều bị phát hiện. Chứng thư do CA nội bộ của hệ thống cấp, không
+                phải tổ chức chứng thực được cấp phép. File nguồn nguyên byte
+                được đính kèm trong PDF để đối chiếu hash.
+              </AlertDescription>
+            </Alert>
+          ) : artifact ? (
+            <Alert className="border-info/30 bg-info-soft/30">
+              <AlertTitle>Phạm vi của chữ ký điện tử</AlertTitle>
+              <AlertDescription>
+                Hệ thống ghi nhận ảnh chữ ký, danh tính/phương thức xác thực,
+                thời điểm và hash ở các trang bằng chứng riêng; không chèn chữ
+                ký vào một tọa độ trên tài liệu và không tạo chữ ký số PAdES
+                bằng chứng thư số. File nguồn nguyên byte cũng được đính kèm
+                trong PDF để đối chiếu hash.
+              </AlertDescription>
+            </Alert>
+          ) : null}
           {artifact ? (
             <>
               <Alert>
@@ -118,7 +138,9 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
                 value={artifact.evidenceHash}
               />
               <div className="space-y-2">
-                <p className="text-sm font-medium">Bằng chứng người ký</p>
+                <p className="text-sm font-medium">
+                  {isPades ? 'Người ký và chứng thư số' : 'Bằng chứng người ký'}
+                </p>
                 <div className="divide-border overflow-hidden rounded-xl border">
                   {artifact.evidence.map((evidence) => (
                     <div
@@ -139,6 +161,17 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
                           ? 'Khách xác thực OTP'
                           : 'Tài khoản đăng nhập'}
                       </p>
+                      {evidence.certificateSerial ? (
+                        <p className="text-muted-foreground text-xs break-all">
+                          Chứng thư số: {evidence.certificateSerial}
+                          {evidence.padesLevel
+                            ? ` · PAdES ${evidence.padesLevel}`
+                            : ''}
+                          {evidence.timestampAt
+                            ? ` · Dấu thời gian ${formatDateTime(evidence.timestampAt)}`
+                            : ''}
+                        </p>
+                      ) : null}
                     </div>
                   ))}
                 </div>
@@ -153,6 +186,7 @@ export function FinalArtifactCard(props: FinalArtifactCardProps) {
                 key={artifact.id}
                 artifactId={artifact.id}
               />
+              {isPades ? <DemoRootCertificateHelp /> : null}
             </>
           ) : (
             <>

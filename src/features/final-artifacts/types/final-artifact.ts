@@ -1,4 +1,10 @@
-import type { BlockchainVerificationMetadata } from '@/features/blockchain/types/blockchain';
+import type {
+  BlockchainVerificationMetadata,
+  PdfSignatureVerification,
+} from '@/features/blockchain/types/blockchain';
+
+/** Final PDF carrying one PAdES signature per signer (certificates issued by the internal demo CA). */
+export const PADES_FORMAT_VERSION = 'PADES_V1';
 
 export interface SigningEvidence {
   id: string;
@@ -11,6 +17,10 @@ export interface SigningEvidence {
   signedAt: string;
   sourceDocumentHash: string;
   signatureImageHash: string;
+  /** PADES documents only. */
+  certificateSerial?: string | null;
+  padesLevel?: string | null;
+  timestampAt?: string | null;
 }
 
 export interface FinalArtifact {
@@ -46,5 +56,7 @@ export interface FinalArtifactVerification extends BlockchainVerificationMetadat
     merkleProofValid: boolean;
     transactionConfirmed: boolean;
     onChainRootMatches: boolean | null;
+    pdfSignaturesValid?: boolean | null;
   };
+  pdfSignatures?: PdfSignatureVerification | null;
 }

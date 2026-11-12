@@ -148,6 +148,35 @@ export interface VerificationChecks {
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
   onChainRootMatches: boolean | null;
+  /**
+   * Uploaded final PDF only: every PAdES signature is valid and nothing follows the last one.
+   * Null when the file carries no certificate-based signature; absent for other targets.
+   */
+  pdfSignaturesValid?: boolean | null;
+}
+
+/** One PAdES signature found in an uploaded PDF. */
+export interface PdfSignatureCheck {
+  fieldName: string | null;
+  signerName: string | null;
+  certificateSubject: string | null;
+  certificateSerial: string | null;
+  claimedSigningTime: string | null;
+  timestampTime: string | null;
+  timestampValid: boolean | null;
+  integrityValid: boolean;
+  chainTrusted: boolean;
+  coversWholeDocument: boolean;
+  error: string | null;
+}
+
+export interface PdfSignatureVerification {
+  parsable: boolean;
+  signatureCount: number;
+  allSignaturesValid: boolean;
+  modifiedAfterLastSignature: boolean;
+  signatures: PdfSignatureCheck[];
+  error: string | null;
 }
 
 export interface VerificationDisplayResult extends BlockchainVerificationMetadata {
@@ -161,6 +190,7 @@ export interface VerificationDisplayResult extends BlockchainVerificationMetadat
   chainTimestamp: string | null;
   executor: string | null;
   checks: VerificationChecks;
+  pdfSignatures?: PdfSignatureVerification | null;
 }
 
 export interface VerificationResult extends VerificationDisplayResult {

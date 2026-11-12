@@ -9,6 +9,7 @@ import { Brand } from '@/components/layout/brand';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { DemoRootCertificateHelp } from '@/features/blockchain/components/demo-root-certificate-help';
 import { VerificationResultCard } from '@/features/blockchain/components/verification-result-card';
 import { VerifyDocumentFileForm } from '@/features/blockchain/components/verify-document-file-form';
 import {
@@ -95,11 +96,15 @@ export function PublicVerificationPage() {
           <Alert>
             <AlertTitle>Liên kết xác minh dành cho PDF ký cuối</AlertTitle>
             <AlertDescription>
-              Chọn đúng file PDF kết quả có các trang bằng chứng chữ ký đã nhận
-              từ hệ thống. File nguồn trước khi ký là một tài liệu khác và sẽ
-              không khớp mã này.
+              Chọn đúng file PDF kết quả đã nhận từ hệ thống (PDF đã ký số hoặc
+              PDF có các trang bằng chứng chữ ký). File nguồn trước khi ký là
+              một tài liệu khác và sẽ không khớp mã này. Với PDF đã ký số, hệ
+              thống còn kiểm tra từng chữ ký số trong file.
             </AlertDescription>
           </Alert>
+        ) : null}
+        {verificationResult.targetType === 'FINAL_ARTIFACT' ? (
+          <DemoRootCertificateHelp />
         ) : null}
         <VerificationResultCard result={verificationResult} />
         <VerifyDocumentFileForm

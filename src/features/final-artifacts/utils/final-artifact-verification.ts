@@ -25,6 +25,9 @@ export function normalizeFinalArtifactVerification(
       merkleProofValid: response.checks.merkleProofValid,
       transactionConfirmed: response.checks.transactionConfirmed,
       onChainRootMatches: response.checks.onChainRootMatches,
+      // Kept undefined for responses without signature checking: the item is then hidden.
+      pdfSignaturesValid: response.checks.pdfSignaturesValid,
     },
+    pdfSignatures: response.pdfSignatures ?? null,
   };
 }

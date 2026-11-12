@@ -10,7 +10,8 @@ export type VerificationCheckKey =
   | 'fileHashMatchesAnchor'
   | 'merkleProofValid'
   | 'transactionConfirmed'
-  | 'onChainRootMatches';
+  | 'onChainRootMatches'
+  | 'pdfSignaturesValid';
 
 export interface VerificationCheckItem {
   key: VerificationCheckKey;
@@ -73,11 +74,25 @@ export function getVerificationPresentation(
     };
   }
   if (result.uploadedFileHash !== null) {
+    if (
+      result.checks.uploadedFileMatchesDocument === true &&
+      result.checks.pdfSignaturesValid === false
+    ) {
+      return {
+        badgeLabel: 'Chữ ký số không đạt',
+        alertTitle: `File khớp ${referenceLabel}, nhưng chữ ký số trong PDF không đạt`,
+        alertDescription:
+          'Hash của file khớp bản đã lưu, nhưng có chữ ký số không hợp lệ, không được tin cậy hoặc bị theo sau bởi thay đổi. Xem chi tiết từng chữ ký bên dưới (ví dụ chứng thư gốc của CA nội bộ đã được tạo lại).',
+      };
+    }
     if (result.verified) {
       return {
         badgeLabel: 'File đã xác minh',
         alertTitle: 'File tải lên đã được xác minh',
-        alertDescription: `File tải lên khớp ${referenceLabel} và tất cả kiểm tra blockchain đều đạt.`,
+        alertDescription:
+          result.checks.pdfSignaturesValid === true
+            ? `File tải lên khớp ${referenceLabel}, mọi chữ ký số trong PDF đều hợp lệ và tất cả kiểm tra blockchain đều đạt.`
+            : `File tải lên khớp ${referenceLabel} và tất cả kiểm tra blockchain đều đạt.`,
       };
     }
     if (result.checks.uploadedFileMatchesDocument === false) {
@@ -85,7 +100,9 @@ export function getVerificationPresentation(
         badgeLabel: 'File không khớp',
         alertTitle: `File tải lên không khớp ${referenceLabel}`,
         alertDescription:
-          'SHA-256 của file này khác hash tài liệu đã lưu. Các mục Đạt về bản ghi gốc và giao dịch trên chain không xác nhận file bạn tải lên.',
+          result.pdfSignatures && result.pdfSignatures.signatureCount > 0
+            ? 'SHA-256 của file này khác hash tài liệu đã lưu. Phần chữ ký số bên dưới cho biết chữ ký nào bị ảnh hưởng. Các mục Đạt về bản ghi gốc và giao dịch trên chain không xác nhận file bạn tải lên.'
+            : 'SHA-256 của file này khác hash tài liệu đã lưu. Các mục Đạt về bản ghi gốc và giao dịch trên chain không xác nhận file bạn tải lên.',
       };
     }
     if (result.checks.uploadedFileMatchesDocument === true) {
@@ -183,7 +200,23 @@ export function getVerificationCheckItems(
   const isFinalPdf = result.targetType === 'FINAL_ARTIFACT';
   const hasUploadedFile = result.uploadedFileHash !== null;
 
+  const signatureItems: VerificationCheckItem[] =
+    hasUploadedFile && result.checks.pdfSignaturesValid !== undefined
+      ? [
+          {
+            key: 'pdfSignaturesValid',
+            label: 'Chữ ký số trong PDF hợp lệ',
+            description:
+              result.checks.pdfSignaturesValid === null
+                ? 'File này không chứa chữ ký số (PDF bằng chứng kiểu cũ hoặc không phải PDF đã ký).'
+                : 'Mọi chữ ký số PAdES còn nguyên vẹn, dùng chứng thư do CA nội bộ cấp và không có thay đổi sau chữ ký cuối.',
+            value: result.checks.pdfSignaturesValid,
+          },
+        ]
+      : [];
+
   return [
+    ...signatureItems,
     {
       key: 'uploadedFileMatchesDocument',
       label: isFinalPdf
