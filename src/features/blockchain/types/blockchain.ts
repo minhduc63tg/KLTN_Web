@@ -171,6 +171,8 @@ export interface PdfSignatureCheck {
 }
 
 export interface PdfSignatureVerification {
+  /** False when the verifying server has no internal demo CA root configured. */
+  trustAnchorAvailable?: boolean;
   parsable: boolean;
   signatureCount: number;
   allSignaturesValid: boolean;

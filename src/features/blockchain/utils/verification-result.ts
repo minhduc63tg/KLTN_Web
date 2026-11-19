@@ -207,9 +207,12 @@ export function getVerificationCheckItems(
             key: 'pdfSignaturesValid',
             label: 'Chữ ký số trong PDF hợp lệ',
             description:
-              result.checks.pdfSignaturesValid === null
-                ? 'File này không chứa chữ ký số (PDF bằng chứng kiểu cũ hoặc không phải PDF đã ký).'
-                : 'Mọi chữ ký số PAdES còn nguyên vẹn, dùng chứng thư do CA nội bộ cấp và không có thay đổi sau chữ ký cuối.',
+              result.checks.pdfSignaturesValid === null &&
+              result.pdfSignatures?.trustAnchorAvailable === false
+                ? 'Máy chủ xác minh chưa nạp chứng thư gốc của CA nội bộ nên chưa xác nhận được người ký. Nội dung đã ký vẫn được kiểm tra ở phần chữ ký số bên dưới.'
+                : result.checks.pdfSignaturesValid === null
+                  ? 'File này không chứa chữ ký số (PDF bằng chứng kiểu cũ hoặc không phải PDF đã ký).'
+                  : 'Mọi chữ ký số PAdES còn nguyên vẹn, dùng chứng thư do CA nội bộ cấp và không có thay đổi sau chữ ký cuối.',
             value: result.checks.pdfSignaturesValid,
           },
         ]

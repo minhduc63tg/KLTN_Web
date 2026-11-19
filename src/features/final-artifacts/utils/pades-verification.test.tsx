@@ -196,3 +196,34 @@ describe('PAdES signatures in final-PDF verification', () => {
     ).toBe(false);
   });
 });
+
+describe('verification server without the internal demo CA root', () => {
+  it('blames the server configuration, not the uploaded file', () => {
+    const result = normalizeFinalArtifactVerification(
+      uploaded(
+        {
+          pdfSignatures: {
+            ...validReport,
+            trustAnchorAvailable: false,
+            allSignaturesValid: false,
+            signatures: validReport.signatures.map((s) => ({
+              ...s,
+              chainTrusted: false,
+            })),
+          },
+        },
+        { pdfSignaturesValid: null },
+      ),
+    );
+    const item = getVerificationCheckItems(result).find(
+      (check) => check.key === 'pdfSignaturesValid',
+    );
+    expect(item?.value).toBeNull();
+    expect(item?.description).toContain('chưa nạp chứng thư gốc');
+    const markup = renderToStaticMarkup(
+      <VerificationResultCard result={result} />,
+    );
+    expect(markup).toContain('Máy chủ chưa nạp chứng thư gốc CA nội bộ');
+    expect(markup).toContain('không phải lỗi của file');
+  });
+});

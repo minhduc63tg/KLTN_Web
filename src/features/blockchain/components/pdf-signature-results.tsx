@@ -44,6 +44,17 @@ export function PdfSignatureResults({
         ) : null}
       </div>
 
+      {report.trustAnchorAvailable === false ? (
+        <Alert className="border-warning/30 bg-warning-soft/40">
+          <AlertTitle>Máy chủ chưa nạp chứng thư gốc CA nội bộ</AlertTitle>
+          <AlertDescription>
+            Đây là lỗi cấu hình máy chủ, không phải lỗi của file: chưa có thư
+            mục PKI (npm run pki:init / PKI_DIR) nên không xác nhận được người
+            ký. Tính toàn vẹn của nội dung đã ký vẫn được kiểm tra bên dưới.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {!report.parsable ? (
         <Alert className="border-destructive/25 bg-destructive/5">
           <AlertTitle>Không đọc được cấu trúc PDF</AlertTitle>
