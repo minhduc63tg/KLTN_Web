@@ -134,7 +134,7 @@ export function DashboardPage() {
               aria-hidden="true"
               className={cn('size-4', period.className)}
             />
-            <span className="capitalize">{formatDashboardDate(now)}</span>
+            <span>{formatDashboardDate(now)}</span>
           </span>
         }
         title={`${getDashboardGreeting(now)}${user?.fullName ? `, ${user.fullName}` : ''}`}

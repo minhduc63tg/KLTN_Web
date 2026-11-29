@@ -5,7 +5,7 @@ const rateLimitedMessage =
 
 const messages: Record<string, string> = {
   AI_NOT_CONFIGURED:
-    'Backend chưa cấu hình Gemini API. Hãy kiểm tra GEMINI_API_KEY rồi khởi động lại server.',
+    'Dịch vụ AI chưa được cấu hình trên hệ thống. Vui lòng liên hệ quản trị viên.',
   AI_CHAT_RATE_LIMITED: rateLimitedMessage,
   AI_CHAT_TIMEOUT: 'AI trả lời quá thời gian cho phép. Vui lòng thử lại.',
   AI_CHAT_UNAVAILABLE:

@@ -26,7 +26,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { FileInput } from '@/components/ui/file-input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import {
   signDocumentSchema,
@@ -208,11 +208,11 @@ export function GuestSignatureForm({
             render={({ field }) => (
               <FormField
                 error={form.formState.errors.signature?.message}
-                hint="PNG hoặc JPEG, tối đa 5 MiB. Backend lưu và hash chính bytes này."
+                hint="PNG hoặc JPEG, tối đa 5 MiB. Hệ thống lưu nguyên ảnh và tính mã băm để làm bằng chứng ký."
                 id="guest-signature-file"
                 label="Ảnh chữ ký"
               >
-                <Input
+                <FileInput
                   accept={signatureImageAccept}
                   aria-invalid={Boolean(form.formState.errors.signature)}
                   disabled={!documentReady || form.formState.isSubmitting}
@@ -222,7 +222,11 @@ export function GuestSignatureForm({
                   onBlur={field.onBlur}
                   onChange={(event) => field.onChange(event.target.files?.[0])}
                   ref={field.ref}
-                  type="file"
+                  fileName={
+                    selectedSignature instanceof File
+                      ? selectedSignature.name
+                      : undefined
+                  }
                 />
               </FormField>
             )}
