@@ -13,7 +13,7 @@ describe('AI extraction error message', () => {
           code: 'AI_SOURCE_FILE_UNMANAGED',
         }),
       ),
-    ).toContain('không có file do server quản lý');
+    ).toContain('không có tệp do hệ thống quản lý');
     expect(
       getAiExtractionErrorMessage(
         new ApiError('Internal message', {
