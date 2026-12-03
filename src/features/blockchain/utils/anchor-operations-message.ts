@@ -28,7 +28,7 @@ const messages: Record<string, string> = {
   ANCHOR_REBROADCAST_NOT_ALLOWED:
     'Chưa đủ điều kiện gửi lại an toàn hoặc đã hết lượt gửi lại. Hãy tải lại và kiểm tra bản ghi.',
   BLOCKCHAIN_WALLET_BUSY:
-    'Một tiến trình khác đang chuẩn bị giao dịch cho cùng ví. Hãy thử lại sau.',
+    'Backend khác đang chuẩn bị giao dịch cho cùng ví. Hãy thử lại sau.',
   BLOCKCHAIN_WALLET_HISTORY_CHANGED:
     'RPC không còn phản ánh lịch sử ví đã xác nhận. Kiểm tra sai mạng hoặc Hardhat node bị reset trước khi tiếp tục.',
   ANCHOR_PREPARATION_FAILED:

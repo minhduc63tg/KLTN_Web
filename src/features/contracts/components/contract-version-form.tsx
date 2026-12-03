@@ -21,7 +21,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { FileInput } from '@/components/ui/file-input';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { formatFileSize } from '@/lib/formatters/file-size';
@@ -72,8 +72,8 @@ export function ContractVersionForm({
         </CardTitle>
         <CardDescription>
           {initialVersion
-            ? 'Tải tài liệu đầu tiên để hoàn tất việc tạo hợp đồng. Tệp được lưu nguyên bản và hệ thống tự tính mã SHA-256.'
-            : 'Hệ thống sẽ lưu nguyên bản tệp, tính mã SHA-256 và tự cấp số phiên bản.'}
+            ? 'Tải tài liệu đầu tiên để hoàn tất việc tạo hợp đồng. File được lưu nguyên bản và backend tự tính SHA-256.'
+            : 'Backend sẽ lưu file nguyên bản, tính SHA-256 và cấp số phiên bản tự động.'}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -107,7 +107,7 @@ export function ContractVersionForm({
                     id="version-file"
                     label="Tệp tài liệu"
                   >
-                    <FileInput
+                    <Input
                       accept={documentFileAccept}
                       aria-invalid={Boolean(form.formState.errors.file)}
                       disabled={form.formState.isSubmitting}
@@ -118,11 +118,7 @@ export function ContractVersionForm({
                         field.onChange(event.target.files?.[0])
                       }
                       ref={field.ref}
-                      fileName={
-                        selectedFile instanceof File
-                          ? selectedFile.name
-                          : undefined
-                      }
+                      type="file"
                     />
                   </FormField>
                 )}

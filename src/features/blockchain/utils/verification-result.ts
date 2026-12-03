@@ -27,21 +27,6 @@ export interface VerificationPresentation {
   alertDescription: string;
 }
 
-/**
- * Lowercases a label for use mid-sentence while keeping acronyms such as
- * "PDF" or "QR" intact ("Bản ghi PDF cuối" -> "bản ghi PDF cuối").
- */
-export function toInlineLabel(label: string): string {
-  return label
-    .split(' ')
-    .map((word) =>
-      word.length > 1 && word === word.toLocaleUpperCase('vi-VN')
-        ? word
-        : word.toLocaleLowerCase('vi-VN'),
-    )
-    .join(' ');
-}
-
 export function getVerificationTargetLabel(
   target: VerificationTargetType,
 ): string {
@@ -209,9 +194,9 @@ export function normalizeVerificationResult(
 export function getVerificationCheckItems(
   result: VerificationDisplayResult,
 ): VerificationCheckItem[] {
-  const documentLabel = toInlineLabel(
-    getVerificationTargetLabel(result.targetType),
-  );
+  const documentLabel = getVerificationTargetLabel(
+    result.targetType,
+  ).toLowerCase();
   const isFinalPdf = result.targetType === 'FINAL_ARTIFACT';
   const hasUploadedFile = result.uploadedFileHash !== null;
 

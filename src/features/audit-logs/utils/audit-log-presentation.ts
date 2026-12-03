@@ -169,10 +169,9 @@ export function getAuditLogPresentation(log: AuditLog): AuditLogPresentation {
         description: 'Kết quả trích xuất đã được lưu để người dùng xem xét.',
       };
     default:
-      // Unknown action codes are internal identifiers; never show them raw.
       return {
         title: 'Đã ghi nhận hoạt động',
-        description: 'Một thao tác trên hồ sơ đã được ghi vào nhật ký.',
+        description: log.action.replaceAll('_', ' ').toLocaleLowerCase('vi-VN'),
       };
   }
 }

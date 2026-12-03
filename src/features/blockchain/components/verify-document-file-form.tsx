@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { FileInput } from '@/components/ui/file-input';
+import { Input } from '@/components/ui/input';
 import { formatFileSize } from '@/lib/formatters/file-size';
 import {
   documentFileAccept,
@@ -93,7 +93,7 @@ export function VerifyDocumentFileForm({
                 id={inputId}
                 label="File cần đối chiếu"
               >
-                <FileInput
+                <Input
                   accept={isFinalPdf ? finalPdfFileAccept : documentFileAccept}
                   disabled={disabled || form.formState.isSubmitting}
                   id={inputId}
@@ -105,9 +105,7 @@ export function VerifyDocumentFileForm({
                     onFileChange?.();
                   }}
                   ref={field.ref}
-                  fileName={
-                    selectedFile instanceof File ? selectedFile.name : undefined
-                  }
+                  type="file"
                 />
               </FormField>
             )}

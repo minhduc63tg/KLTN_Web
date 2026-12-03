@@ -137,7 +137,7 @@ export function AnchorOperationCard({
                 <AlertDialogHeader>
                   <AlertDialogTitle>Gửi lại giao dịch đã lưu?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Áp dụng cho {operation.documentLabel ?? batch.id}. Hệ thống
+                    Áp dụng cho {operation.documentLabel ?? batch.id}. Backend
                     sẽ kiểm tra lại rồi chỉ gửi nguyên giao dịch đã ký: cùng
                     hash, nonce và phí. Không tạo anchor mới, không tự tăng phí;
                     gửi lại có thể không giải quyết được phí quá thấp hoặc nonce

@@ -22,7 +22,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { FileInput } from '@/components/ui/file-input';
 import { Input } from '@/components/ui/input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { formatFileSize } from '@/lib/formatters/file-size';
@@ -152,7 +151,7 @@ export function AppendixForm({
           </FormSection>
 
           <FormSection
-            description="Hệ thống lưu nguyên bản tệp và tự tính mã SHA-256 từ chính nội dung tệp."
+            description="Backend lưu file nguyên bản và tự tính SHA-256 từ bytes được tải lên."
             icon={FileUp}
             title="Tài liệu xác thực"
           >
@@ -166,7 +165,7 @@ export function AppendixForm({
                 <AlertDescription>
                   {fileRequired
                     ? 'Chọn PDF, PNG hoặc JPEG tối đa 20 MiB. Không cần nhập URL hay hash thủ công.'
-                    : 'Chỉ chọn file mới khi muốn thay tài liệu. Hệ thống sẽ thay tệp và mã băm cùng lúc để tránh dữ liệu không khớp.'}
+                    : 'Chỉ chọn file mới khi muốn thay tài liệu. Backend sẽ thay URL và hash cùng lúc để tránh dữ liệu không khớp.'}
                 </AlertDescription>
               </Alert>
               {currentFile ? (
@@ -199,7 +198,7 @@ export function AppendixForm({
                     id="appendix-file"
                     label={fileRequired ? 'Tệp phụ lục' : 'Tệp thay thế'}
                   >
-                    <FileInput
+                    <Input
                       accept={documentFileAccept}
                       aria-invalid={Boolean(form.formState.errors.file)}
                       disabled={form.formState.isSubmitting}
@@ -210,11 +209,7 @@ export function AppendixForm({
                         field.onChange(event.target.files?.[0])
                       }
                       ref={field.ref}
-                      fileName={
-                        selectedFile instanceof File
-                          ? selectedFile.name
-                          : undefined
-                      }
+                      type="file"
                     />
                   </FormField>
                 )}

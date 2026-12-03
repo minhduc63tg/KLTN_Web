@@ -2,13 +2,13 @@ import { ApiError } from '@/lib/api/api-error';
 
 const messages: Record<string, string> = {
   AI_NOT_CONFIGURED:
-    'Dịch vụ AI chưa được cấu hình trên hệ thống. Vui lòng liên hệ quản trị viên.',
+    'Backend chưa cấu hình Gemini API. Hãy kiểm tra GEMINI_API_KEY rồi khởi động lại server.',
   CONTRACT_NOT_EDITABLE:
     'Không thể chạy AI cho hợp đồng này (đã lưu trữ hoặc không còn chỉnh sửa được).',
   CONTRACT_VERSION_NOT_FOUND:
     'Không tìm thấy phiên bản hợp đồng hoặc bạn không có quyền truy cập.',
   AI_SOURCE_FILE_UNMANAGED:
-    'Phiên bản này không có tệp do hệ thống quản lý. Hãy tải lại tài liệu để sử dụng AI.',
+    'Phiên bản này không có file do server quản lý. Hãy upload lại tài liệu để sử dụng AI.',
   AI_SOURCE_FILE_UNSUPPORTED:
     'File nguồn không phải PDF, PNG hoặc JPEG hợp lệ nên AI không thể xử lý.',
   AI_SOURCE_FILE_HASH_MISMATCH:

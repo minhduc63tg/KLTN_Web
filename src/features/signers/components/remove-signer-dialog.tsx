@@ -64,8 +64,8 @@ export function RemoveSignerDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Xoá người ký “{signer.fullName}”?</AlertDialogTitle>
           <AlertDialogDescription>
-            Người ký đang chờ sẽ bị xoá khỏi tài liệu. Mã lời mời hiện có của
-            người ký khách cũng sẽ không còn sử dụng được.
+            Người ký đang chờ sẽ bị xoá khỏi tài liệu. Invitation token hiện có
+            của người ký khách cũng sẽ không còn sử dụng được.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <OperationError message={errorMessage} />

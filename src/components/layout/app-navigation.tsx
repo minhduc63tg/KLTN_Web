@@ -135,11 +135,7 @@ export function AppNavigation({
                     <span
                       className={cn(
                         'min-w-5 rounded-full border px-1.5 py-0.5 text-center text-[0.6875rem] leading-none font-semibold tabular-nums',
-                        // Soft primary (dark blue on a 10% tint) vanishes on the
-                        // navy sidebar, so the dark tone uses a solid badge.
-                        isDark && count.tone === 'primary'
-                          ? 'border-blue-400 bg-blue-500 text-white'
-                          : toneBadgeClass[count.tone],
+                        toneBadgeClass[count.tone],
                       )}
                       title={count.label}
                     >

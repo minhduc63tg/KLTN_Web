@@ -78,10 +78,6 @@ export function getRouteBreadcrumbs(pathname: string): BreadcrumbItem[] {
     return [...items, { label: 'Chi tiết' }];
   }
 
-  if (section === 'admin' && segments[2] === 'blockchain') {
-    return [{ label: 'Quản trị' }, { label: 'Vận hành blockchain' }];
-  }
-
   if (section === 'admin' && segments[2] === 'users') {
     const items: BreadcrumbItem[] = [
       { label: 'Quản trị' },
