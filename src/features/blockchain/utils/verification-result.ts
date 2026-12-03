@@ -11,7 +11,6 @@ export type VerificationCheckKey =
   | 'merkleProofValid'
   | 'transactionConfirmed'
   | 'onChainRootMatches'
-  | 'executorTrusted'
   | 'pdfSignaturesValid';
 
 export interface VerificationCheckItem {
@@ -71,7 +70,6 @@ export function getVerificationPresentation(
       VERIFIED: '',
       TRANSACTION_REVERTED: '',
       EVIDENCE_MISMATCH: '',
-      EXECUTOR_MISMATCH: '',
     }[result.blockchainStatus];
   if (
     unavailableEvidence &&
@@ -129,7 +127,7 @@ export function getVerificationPresentation(
           ? 'File khớp PDF cuối, nhưng xác minh blockchain chưa đạt'
           : 'File khớp bản gốc, nhưng xác minh blockchain chưa đạt',
         alertDescription:
-          'SHA-256 của file tải lên khớp tài liệu đã lưu, nhưng có kiểm tra về Merkle proof, giao dịch hoặc ví ghi nhận không đạt.',
+          'SHA-256 của file tải lên khớp tài liệu đã lưu, nhưng có kiểm tra về Merkle proof hoặc giao dịch không đạt.',
       };
     }
     return {
@@ -190,7 +188,6 @@ export function normalizeVerificationResult(
         merkleProofValid: response.checks.merkleProofValid,
         transactionConfirmed: response.checks.transactionConfirmed,
         onChainRootMatches: response.checks.onChainRootMatches,
-        executorTrusted: response.checks.executorTrusted,
       },
     };
   }
@@ -205,7 +202,6 @@ export function normalizeVerificationResult(
       merkleProofValid: response.checks.merkleProofValid,
       transactionConfirmed: response.checks.transactionConfirmed,
       onChainRootMatches: response.checks.onChainRootMatches,
-      executorTrusted: response.checks.executorTrusted,
     },
   };
 }
@@ -297,21 +293,5 @@ export function getVerificationCheckItems(
           : 'Root trong smart contract khớp root của bản ghi anchor.',
       value: result.checks.onChainRootMatches,
     },
-    // Older backends do not report the executor check; hide the row instead of showing it as pending.
-    ...(result.checks.executorTrusted === undefined
-      ? []
-      : [
-          {
-            key: 'executorTrusted' as const,
-            label: 'Ví ghi nhận là ví dịch vụ đã công bố',
-            description:
-              result.checks.executorTrusted === null
-                ? 'Chưa đọc được giao dịch trên chain nên chưa đối chiếu được ví ghi nhận.'
-                : result.checks.executorTrusted
-                  ? 'Địa chỉ ví đã gửi giao dịch ghi nhận nằm trong danh sách ví dịch vụ được công bố.'
-                  : 'Giao dịch ghi nhận được gửi từ một ví không thuộc danh sách ví dịch vụ đã công bố; không chấp nhận bằng chứng này.',
-            value: result.checks.executorTrusted,
-          },
-        ]),
   ];
 }
