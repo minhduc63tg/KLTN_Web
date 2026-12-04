@@ -55,6 +55,23 @@ interface ContractExtractionPanelProps {
   version: ContractVersion;
 }
 
+const amountFormatter = new Intl.NumberFormat('vi-VN');
+
+/** Shows the amount only when one was found; a currency alone is not a value. */
+function formatContractValue(
+  totalValue: string | null,
+  currency: string | null,
+): string {
+  const amount = totalValue?.trim();
+  if (!amount) return 'Không tìm thấy';
+
+  // Digits only: "45.000" is already Vietnamese-grouped, not the decimal 45.
+  const formatted = /^\d+$/.test(amount)
+    ? amountFormatter.format(Number(amount))
+    : amount;
+  return currency?.trim() ? `${formatted} ${currency.trim()}` : formatted;
+}
+
 function TextList({ empty, items }: { empty: string; items: string[] }) {
   return items.length ? (
     <ul className="text-muted-foreground list-disc space-y-2 pl-5 text-sm leading-6">
@@ -149,8 +166,7 @@ function Result({ result }: { result: ContractExtractionResponse }) {
             </p>
             <p>
               <span className="text-foreground font-medium">Giá trị:</span>{' '}
-              {[data.totalValue, data.currency].filter(Boolean).join(' ') ||
-                'Không tìm thấy'}
+              {formatContractValue(data.totalValue, data.currency)}
             </p>
           </CardContent>
         </Card>
@@ -365,7 +381,7 @@ export function ContractExtractionPanel({
               </span>
               <div>
                 <CardTitle id="ai-extraction-title">
-                  AI contract extraction
+                  Trích xuất hợp đồng bằng AI
                 </CardTitle>
                 <CardDescription className="mt-1">
                   Gemini đọc chính file của phiên bản này, kiểm tra lại SHA-256

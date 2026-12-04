@@ -29,6 +29,7 @@ import {
   getVerificationCheckItems,
   getVerificationPresentation,
   getVerificationTargetLabel,
+  toInlineLabel,
 } from '../utils/verification-result';
 
 export function VerificationResultCard({
@@ -80,11 +81,11 @@ export function VerificationResultCard({
               <CardTitle>
                 {hasUploadedFile
                   ? 'Kết quả đối chiếu file và blockchain'
-                  : `Kết quả xác minh ${recordLabel.toLowerCase()}`}
+                  : `Kết quả xác minh ${toInlineLabel(recordLabel)}`}
               </CardTitle>
               <CardDescription className="mt-1">
                 {hasUploadedFile
-                  ? `File tải lên được đối chiếu với ${targetLabel.toLowerCase()} và bằng chứng trên chain.`
+                  ? `File tải lên được đối chiếu với ${toInlineLabel(targetLabel)} và bằng chứng trên chain.`
                   : `${targetLabel} được đối chiếu qua hash đã lưu, Merkle proof và giao dịch trên chain.`}
               </CardDescription>
             </div>
@@ -140,7 +141,7 @@ export function VerificationResultCard({
           <PdfSignatureResults report={result.pdfSignatures} />
         ) : null}
 
-        <section aria-label={`Bằng chứng của ${recordLabel.toLowerCase()}`}>
+        <section aria-label={`Bằng chứng của ${toInlineLabel(recordLabel)}`}>
           <h3 className="text-sm font-semibold">{recordLabel} và blockchain</h3>
           <p className="text-muted-foreground mt-1 text-xs leading-5">
             Các mục Đạt ở đây xác nhận hash đã lưu và giao dịch trên chain;

@@ -26,6 +26,11 @@ const longDateFormatter = new Intl.DateTimeFormat('vi-VN', {
   year: 'numeric',
 });
 
+/**
+ * Sentence case: only the first letter is raised. CSS `capitalize` would also
+ * turn "tháng" into "Tháng", which is not how Vietnamese dates are written.
+ */
 export function formatDashboardDate(date: Date = new Date()): string {
-  return longDateFormatter.format(date);
+  const value = longDateFormatter.format(date);
+  return value.charAt(0).toLocaleUpperCase('vi-VN') + value.slice(1);
 }

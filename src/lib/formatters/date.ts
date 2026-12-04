@@ -1,10 +1,17 @@
+// One numeric style everywhere (dd/mm/yyyy), matching formatDateOnly, instead
+// of the abbreviated "12 thg 11, 2026" that `dateStyle: 'medium'` produces.
 const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'medium',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
 });
 
 const dateTimeFormatter = new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
 });
 
 export function formatDate(value: string): string {

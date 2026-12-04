@@ -15,7 +15,7 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { FileInput } from '@/components/ui/file-input';
 import { FormApiError } from '@/features/auth/components/form-api-error';
 import { loadRegisteredSigningDocument } from '@/features/signers/api/signer-api';
 import { signatureImageAccept } from '@/lib/validation/signature-image';
@@ -128,11 +128,11 @@ export function RegisteredSignDialog({
             render={({ field }) => (
               <FormField
                 error={form.formState.errors.signature?.message}
-                hint="PNG hoặc JPEG, tối đa 5 MiB. Backend lưu và hash chính bytes này."
+                hint="PNG hoặc JPEG, tối đa 5 MiB. Hệ thống lưu nguyên ảnh và tính mã băm để làm bằng chứng ký."
                 id={`signature-file-${signer.id}`}
                 label="Ảnh chữ ký"
               >
-                <Input
+                <FileInput
                   accept={signatureImageAccept}
                   aria-invalid={Boolean(form.formState.errors.signature)}
                   disabled={!documentReady || form.formState.isSubmitting}
@@ -141,7 +141,11 @@ export function RegisteredSignDialog({
                   onBlur={field.onBlur}
                   onChange={(event) => field.onChange(event.target.files?.[0])}
                   ref={field.ref}
-                  type="file"
+                  fileName={
+                    selectedSignature instanceof File
+                      ? selectedSignature.name
+                      : undefined
+                  }
                 />
               </FormField>
             )}

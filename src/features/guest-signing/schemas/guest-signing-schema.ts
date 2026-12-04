@@ -10,8 +10,8 @@ export const guestInvitationSchema = z.object({
     .pipe(
       z
         .string()
-        .min(32, 'Invitation token phải có ít nhất 32 ký tự.')
-        .max(256, 'Invitation token không được vượt quá 256 ký tự.'),
+        .min(32, 'Mã lời mời phải có ít nhất 32 ký tự.')
+        .max(256, 'Mã lời mời không được vượt quá 256 ký tự.'),
     ),
 });
 
