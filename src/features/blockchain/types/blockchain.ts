@@ -84,7 +84,8 @@ export type BlockchainVerificationStatus =
   | 'DEPLOYMENT_MISMATCH'
   | 'TRANSACTION_REVERTED'
   | 'PENDING_CONFIRMATIONS'
-  | 'EVIDENCE_MISMATCH';
+  | 'EVIDENCE_MISMATCH'
+  | 'EXECUTOR_MISMATCH';
 
 export interface BlockchainVerificationMetadata {
   blockchainStatus?: BlockchainVerificationStatus;
@@ -99,6 +100,8 @@ export interface ContractVersionVerificationChecks {
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
   onChainRootMatches: boolean | null;
+  /** The on-chain executor is a published service wallet (absent on older backends). */
+  executorTrusted?: boolean | null;
 }
 
 export interface ContractVersionVerificationResponse extends BlockchainVerificationMetadata {
@@ -122,6 +125,8 @@ export interface AppendixVerificationChecks {
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
   onChainRootMatches: boolean | null;
+  /** The on-chain executor is a published service wallet (absent on older backends). */
+  executorTrusted?: boolean | null;
 }
 
 export interface AppendixVerificationResponse extends BlockchainVerificationMetadata {
@@ -148,6 +153,8 @@ export interface VerificationChecks {
   merkleProofValid: boolean;
   transactionConfirmed: boolean;
   onChainRootMatches: boolean | null;
+  /** The on-chain executor is a published service wallet (absent on older backends). */
+  executorTrusted?: boolean | null;
   /**
    * Uploaded final PDF only: every PAdES signature is valid and nothing follows the last one.
    * Null when the file carries no certificate-based signature; absent for other targets.

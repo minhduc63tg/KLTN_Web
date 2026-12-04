@@ -25,6 +25,7 @@ export function normalizeFinalArtifactVerification(
       merkleProofValid: response.checks.merkleProofValid,
       transactionConfirmed: response.checks.transactionConfirmed,
       onChainRootMatches: response.checks.onChainRootMatches,
+      executorTrusted: response.checks.executorTrusted,
       // Kept undefined for responses without signature checking: the item is then hidden.
       pdfSignaturesValid: response.checks.pdfSignaturesValid,
     },

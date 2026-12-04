@@ -56,6 +56,7 @@ export interface FinalArtifactVerification extends BlockchainVerificationMetadat
     merkleProofValid: boolean;
     transactionConfirmed: boolean;
     onChainRootMatches: boolean | null;
+    executorTrusted?: boolean | null;
     pdfSignaturesValid?: boolean | null;
   };
   pdfSignatures?: PdfSignatureVerification | null;
